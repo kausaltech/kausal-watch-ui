@@ -33,8 +33,8 @@ importers:
         specifier: ^11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1)
       '@kausal/themes':
-        specifier: 0.9.2
-        version: 0.9.2
+        specifier: 0.9.3
+        version: 0.9.3
       '@mui/material':
         specifier: ^7.3.11
         version: 7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -458,8 +458,8 @@ importers:
         version: 5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(csso@4.2.0)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.6))
     optionalDependencies:
       '@kausal-private/themes-private':
-        specifier: 0.6.3
-        version: 0.6.3
+        specifier: 0.6.4
+        version: 0.6.4
 
   kausal_common:
     dependencies:
@@ -477,7 +477,7 @@ importers:
         version: 6.0.3(lodash@4.18.1)(marked@4.3.0)(react-dom@19.3.1(react@19.3.1))(react-responsive-carousel@3.2.23)(react@19.3.1)(supports-color@8.1.1)
       '@kausal/themes':
         specifier: '*'
-        version: 0.9.2
+        version: 0.9.3
       '@mui/material':
         specifier: '>=7'
         version: 7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2627,11 +2627,11 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@kausal-private/themes-private@0.6.3':
-    resolution: {integrity: sha512-VJKcGXQpseJHOmeSvG0qIRbMWmXfusuu7AGxtpOxAC/mH2M727aZLvJAL9qN8pNYOMApsdU3ZrfJF8F/reCNLA==}
+  '@kausal-private/themes-private@0.6.4':
+    resolution: {integrity: sha512-loz78SJwi2z9xTEBxTWLaL8yDlpYhK0qmdA40Z6bd03uK0rWtg2Vq/r988IRLXchqnyoEygL1VeJljokjB2FiA==}
 
-  '@kausal/themes@0.9.2':
-    resolution: {integrity: sha512-CGJDiPdTws8SZ8FM48jdPiXiSbcCTo1lHZy74lrdKMBJ9GQqTdkZXLm2sbXoqIhM/zZnuekedHj3tVDKrahD8A==}
+  '@kausal/themes@0.9.3':
+    resolution: {integrity: sha512-XyHQfeS2VR5NH1MXQc9BP8WBotb8KTOuwJBMzQynoUwT4GmPrhlfHPfJ7eFVEg+To7eFL6qCPUGLTxXAhOiYog==}
 
   '@linaria/core@4.5.4':
     resolution: {integrity: sha512-vMs/5iU0stxjfbBCxobIgY+wSQx4G8ukNwrhjPVD+6bF9QrTwi5rl0mKaCMxaGMjnfsLRiiM3i+hnWLIEYLdSg==}
@@ -11978,10 +11978,10 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@kausal-private/themes-private@0.6.3':
+  '@kausal-private/themes-private@0.6.4':
     optional: true
 
-  '@kausal/themes@0.9.2': {}
+  '@kausal/themes@0.9.3': {}
 
   '@linaria/core@4.5.4(supports-color@8.1.1)':
     dependencies:

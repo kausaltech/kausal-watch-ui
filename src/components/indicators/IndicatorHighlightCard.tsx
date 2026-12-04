@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 
+import type { Theme } from '@kausal/themes/types';
 import { useTranslations } from 'next-intl';
 import { readableColor } from 'polished';
 
@@ -8,17 +9,22 @@ import { titleHyphenation } from '@common/themes/styles/hyphenation';
 import { getActionTermContext, getIndicatorTermContext } from '@/common/i18n';
 import { IndicatorLink } from '@/common/links';
 import useNumberFormatter from '@/common/numbers';
+import { cardHoverShadow, cardRestingShadow } from '@/components/common/Card';
 import { Card, CardBody, CardImgOverlay, CardTitle } from '@/components/common/CardParts';
+import { getSectionCardTextColor, getSectionColors } from '@/components/contentblocks/colorUtils';
 import { usePlan } from '@/context/plan';
 
 import { getIndicatorTranslation } from './IndicatorCard';
+
+const getCardTextColor = (theme: Theme) =>
+  getSectionCardTextColor(theme, 'indicatorHighlights', theme.neutralDark);
 
 const IndicatorType = styled.div`
   margin-bottom: 0.5em;
   text-align: left;
   font-size: ${(props) => props.theme.fontSizeSm};
   font-family: ${(props) => `${props.theme.fontFamilyTiny}, ${props.theme.fontFamilyFallback}`};
-  color: ${(props) => props.theme.neutralDark};
+  color: ${({ theme }) => getCardTextColor(theme)};
 `;
 
 const IndicatorBg = styled.div<{ $level?: string | null }>`
@@ -40,17 +46,19 @@ const IndicatorBg = styled.div<{ $level?: string | null }>`
 
 const StyledCard = styled(Card)`
   width: 100%;
-  background-color: ${(props) => props.theme.themeColors.white};
+  background-color: ${({ theme }) =>
+    getSectionColors(theme, 'indicatorHighlights').cardBackground || theme.themeColors.white};
   transition: all 0.5s ease;
   border-width: ${(props) => props.theme.cardBorderWidth};
   border-radius: ${(props) => props.theme.cardBorderRadius};
   overflow: hidden;
+  box-shadow: ${({ theme }) => cardRestingShadow(theme)};
   a {
-    color: ${(props) => props.theme.neutralDark};
+    color: ${({ theme }) => getCardTextColor(theme)};
   }
   &:hover {
     transform: translateY(-5px);
-    box-shadow: 4px 4px 8px rgba(82, 90, 101, 0.5);
+    box-shadow: ${({ theme }) => cardHoverShadow(theme)};
   }
 `;
 
@@ -82,7 +90,7 @@ const IndicatorUnit = styled.span`
 const StyledCardTitle = styled(CardTitle)`
   margin-bottom: 0;
   font-size: ${(props) => props.theme.fontSizeMd};
-  color: ${(props) => props.theme.neutralDark};
+  color: ${({ theme }) => getCardTextColor(theme)};
   text-align: left;
   ${titleHyphenation}
 `;

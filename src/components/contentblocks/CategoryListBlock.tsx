@@ -1,3 +1,4 @@
+import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
 import type { Theme } from '@kausal/themes/types';
@@ -14,7 +15,7 @@ import { SectionHeader } from '@/components/contentblocks/ActionListBlock';
 import { useFallbackCategories } from '@/context/categories';
 import { CATEGORY_FRAGMENT } from '@/fragments/category.fragment';
 
-import { getReadableThemeTextColor } from './colorUtils';
+import { getReadableThemeTextColor, getSectionCardTextColor, getSectionColors } from './colorUtils';
 
 const getColor = (theme: Theme, darkFallback = theme.themeColors.black) =>
   theme.section.categoryList?.color ||
@@ -22,6 +23,9 @@ const getColor = (theme: Theme, darkFallback = theme.themeColors.black) =>
 
 const getBackgroundColor = (theme: Theme) =>
   theme.section.categoryList?.background || theme.neutralLight;
+
+const getCardTextColor = (theme: Theme, darkColor: string) =>
+  getSectionCardTextColor(theme, 'categoryList', darkColor);
 
 const CategoryListSection = styled.div`
   background-color: ${({ theme }) => getBackgroundColor(theme)};
@@ -81,13 +85,13 @@ const CategoryListHeader = styled(SectionHeader)`
 `;
 
 const CardHeader = styled.h3`
-  color: ${(props) => props.theme.textColor.primary};
+  color: ${({ theme }) => getCardTextColor(theme, theme.textColor.primary)};
   font-size: ${(props) => props.theme.fontSizeMd};
   line-height: ${(props) => props.theme.lineHeightMd};
 `;
 
 const Identifier = styled.span`
-  color: ${(props) => props.theme.textColor.tertiary};
+  color: ${({ theme }) => getCardTextColor(theme, theme.textColor.tertiary)};
 `;
 
 export type CategoryListBlockCategory = {
@@ -122,6 +126,9 @@ interface CategoryListBlockProps extends CommonContentBlockProps {
 }
 
 export default function CategoryListBlock(props: CategoryListBlockProps) {
+  const theme = useTheme();
+  const { cardBackground } = getSectionColors(theme, 'categoryList');
+  const cardColor = getCardTextColor(theme, theme.themeColors.black);
   const fallbackCategories = useFallbackCategories();
   const { id = '', fallbackImage, heading, lead, categories: providedCategories } = props;
   const categories: CategoryListBlockCategory[] = providedCategories ?? fallbackCategories;
@@ -190,6 +197,8 @@ export default function CategoryListBlock(props: CategoryListBlockProps) {
                         imageAlign={getCardImage(cat).alignment}
                         imageType={getCardImage(cat).type}
                         colorEffect={cat.color ?? undefined}
+                        customBackgroundColor={cardBackground}
+                        customColor={cardColor}
                         altText={cat.image?.altText}
                       >
                         <div>

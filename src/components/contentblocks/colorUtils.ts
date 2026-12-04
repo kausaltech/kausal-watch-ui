@@ -1,3 +1,4 @@
+import type { Theme } from '@kausal/themes/types';
 import { getContrast, readableColor } from 'polished';
 
 export const getReadableThemeTextColor = (
@@ -14,6 +15,25 @@ export const getReadableThemeTextColor = (
   } catch {
     return darkColor ?? '#000';
   }
+};
+
+type SectionColorKey = 'actionHighlights' | 'indicatorHighlights' | 'categoryList';
+
+type SectionColors = {
+  background?: string;
+  color?: string;
+  cardBackground?: string;
+};
+
+// Typed loosely: older themes lack these settings
+export const getSectionColors = (theme: Theme, key: SectionColorKey): SectionColors =>
+  (theme.section as unknown as Partial<Record<SectionColorKey, SectionColors>>)[key] ?? {};
+
+// Without a card background the card keeps its default colors
+export const getSectionCardTextColor = (theme: Theme, key: SectionColorKey, darkColor: string) => {
+  const { cardBackground } = getSectionColors(theme, key);
+  if (!cardBackground) return darkColor;
+  return getReadableThemeTextColor(cardBackground, darkColor, theme.themeColors.white);
 };
 
 /**
