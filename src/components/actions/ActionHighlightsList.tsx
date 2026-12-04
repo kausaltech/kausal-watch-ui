@@ -20,7 +20,7 @@ import { ActionListLink } from '@/common/links';
 import Button from '@/components/common/Button';
 import ErrorMessage from '@/components/common/ErrorMessage';
 import { Col, type ColProps, Row } from '@/components/common/layout/LayoutGrid';
-import { getReadableThemeTextColor } from '@/components/contentblocks/colorUtils';
+import { getReadableThemeTextColor, getSectionColors } from '@/components/contentblocks/colorUtils';
 import EmbedContext from '@/context/embed';
 
 import Icon from '../common/Icon';
@@ -90,7 +90,10 @@ const ListHeader = styled(Col, transientOptions)<{
     padding: 0;
     color: ${(props) =>
       getReadableThemeTextColor(
-        props.$embed?.active ? props.theme.themeColors.white : props.theme.neutralLight,
+        props.$embed?.active
+          ? props.theme.themeColors.white
+          : getSectionColors(props.theme, 'actionHighlights').background ||
+              props.theme.neutralLight,
         props.theme.headingsColor,
         props.theme.themeColors.white
       )};

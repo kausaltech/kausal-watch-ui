@@ -1,34 +1,31 @@
 import styled from '@emotion/styled';
 
-import { readableColor } from 'polished';
+import type { Theme } from '@kausal/themes/types';
 
 import type { CommonContentBlockProps } from '@/common/blocks.types';
 import ActionHighlightsList from '@/components/actions/ActionHighlightsList';
 import { Container } from '@/components/common/layout/LayoutGrid';
 import { usePlan } from '@/context/plan';
 
+import { getReadableThemeTextColor, getSectionColors } from './colorUtils';
+
+const getBackgroundColor = (theme: Theme) =>
+  getSectionColors(theme, 'actionHighlights').background || theme.neutralLight;
+
 const ActionsSection = styled.div`
-  background-color: ${(props) => props.theme.neutralLight};
+  background-color: ${({ theme }) => getBackgroundColor(theme)};
   position: relative;
   padding: var(--block-padding-bottom) 0 var(--block-padding-bottom);
-  color: ${(props) =>
-    readableColor(
-      props.theme.neutralLight,
-      props.theme.themeColors.black,
-      props.theme.themeColors.white
+  color: ${({ theme }) =>
+    getSectionColors(theme, 'actionHighlights').color ||
+    getReadableThemeTextColor(
+      getBackgroundColor(theme),
+      theme.themeColors.black,
+      theme.themeColors.white
     )};
 
   .container {
     text-align: center;
-  }
-
-  h2 {
-    color: ${(props) =>
-      readableColor(
-        props.theme.neutralLight,
-        props.theme.headingsColor,
-        props.theme.themeColors.white
-      )};
   }
 `;
 
