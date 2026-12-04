@@ -2,6 +2,8 @@ import * as nextJestModule from 'next/jest.js';
 
 import type { Config } from 'jest';
 
+import { getExtensionsServerEntry } from './configs/private-extensions.ts';
+
 /*
  * `next/jest` wires up the SWC transformer, the CSS/image/font/`server-only`
  * mocks, `.env` loading and the `node_modules`/`.next` ignore patterns for us.
@@ -27,6 +29,7 @@ const withNextConfig = nextJest({ dir: './' })({
   moduleNameMapper: {
     // Path aliases from tsconfig.json (specific before general)
     '^@/public/(.*)$': '<rootDir>/public/$1',
+    '^@private-extensions/server$': `<rootDir>/${getExtensionsServerEntry(import.meta.dirname)}`,
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@common/(.*)$': '<rootDir>/kausal_common/src/$1',
   },

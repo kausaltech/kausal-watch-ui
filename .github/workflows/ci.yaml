@@ -5,9 +5,18 @@ jobs:
   unit-test:
     runs-on: ubuntu-latest
     steps:
+      # The deploy key also reads private/extensions, so the tests, lint and
+      # type check cover it. Its `update = none` makes `submodules: true` skip
+      # it; --checkout overrides that.
       - uses: actions/checkout@v7
         with:
-          submodules: true
+          ssh-key: ${{ secrets.PRIVATE_SUBMODULE_DEPLOY_KEY }}
+      - name: Check out submodules
+        run: |
+          if ssh_command=$(git config --local core.sshCommand); then
+            export GIT_SSH_COMMAND="$ssh_command"
+          fi
+          git submodule update --init --recursive --checkout
       - uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b
         with:
           runtime: node
@@ -82,6 +91,7 @@ jobs:
       NPM_PASSWORD: ${{ secrets.NPM_PASSWORD }}
       DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
       DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+      PRIVATE_SUBMODULE_DEPLOY_KEY: ${{ secrets.PRIVATE_SUBMODULE_DEPLOY_KEY }}
 
   test:
     needs: [build]

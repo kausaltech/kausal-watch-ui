@@ -175,6 +175,23 @@ The `kausal_common/` directory is a git submodule containing shared code. After 
 git submodule update --init --recursive
 ```
 
+### Optional private extensions
+
+`private/extensions` is a private submodule with `update = none`, so public and
+recursive clones leave it empty. Check it out explicitly with
+`git submodule update --init --checkout private/extensions`.
+
+The app reaches it only through `@private-extensions/server`, a server-side
+module that implements `WatchExtensions` from `src/extensions/types.ts`: extra
+main menu items, pages under the plan root (served through the CMS catch-all
+route, ahead of CMS pages) and extra translation messages. Without the
+submodule the alias resolves to `src/extensions/fallback-server.ts`, which adds
+nothing. Type checking, linting, Jest and GraphQL codegen include the module
+whenever it is checked out; its operation types are generated into its own
+`src/__generated__/`. Never import from `private/` in public code other than
+through that alias, and never describe what the extensions contain in this
+repository: it is public.
+
 ## Code Conventions
 
 - **Components:** PascalCase (`Header.tsx`)
@@ -234,7 +251,7 @@ Known variants and their base languages:
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 

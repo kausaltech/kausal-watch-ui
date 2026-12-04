@@ -12,7 +12,9 @@
       "@/public/*": ["../public/*"],
       "@/*": ["../src/*"],
       "@common/*": ["../kausal_common/src/*"],
-      "@generated/*": ["../src/common/__generated__/*"]
+      "@generated/*": ["../src/common/__generated__/*"],
+      // The contract is src/extensions/types.ts; the private module is checked against it
+      "@private-extensions/server": ["../src/extensions/fallback-server.ts"]
     },
     "checkJs": true,
     "allowImportingTsExtensions": true,
@@ -25,6 +27,7 @@
     "../next-env.d.ts",
     "../src",
     "../kausal_common/src",
+    "../private/*/src",
     ".next/types/**/*.ts"
   ],
   "exclude": ["../src/embed", "../src/stories"]

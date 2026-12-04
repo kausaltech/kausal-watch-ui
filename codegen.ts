@@ -3,6 +3,7 @@ import type { TypeScriptPluginConfig } from '@graphql-codegen/typescript';
 import type { TypeScriptDocumentsPluginConfig } from '@graphql-codegen/typescript-operations';
 
 import pathsApolloConfig from './apollo-paths.config.cjs';
+import { PRIVATE_EXTENSIONS_DIR, hasPrivateExtensions } from './configs/private-extensions.ts';
 import graphqlConfig from './graphql.config.ts';
 
 const scalars = {
@@ -37,6 +38,13 @@ const tsoConfig = {
 
 const watchConfigDocs = [
   ...graphqlConfig.documents.filter((include) => !include.includes('e2e-tests')),
+  ...graphqlConfig.exclude.map((exclude) => `!${exclude}`),
+  `!./${PRIVATE_EXTENSIONS_DIR}/**`,
+];
+
+/** The private extensions keep their operation types in their own repository. */
+const privateExtensionsDocs = [
+  `./${PRIVATE_EXTENSIONS_DIR}/src/**/*.{js,jsx,ts,tsx,mjs}`,
   ...graphqlConfig.exclude.map((exclude) => `!${exclude}`),
 ];
 
@@ -116,6 +124,16 @@ const config: CodegenConfig = {
       plugins: ['typescript'],
       config: schemaTypesConfig,
     },
+    ...(hasPrivateExtensions(import.meta.dirname)
+      ? {
+          [`${PRIVATE_EXTENSIONS_DIR}/src/__generated__/graphql.ts`]: {
+            schema: watchSchema,
+            documents: privateExtensionsDocs,
+            plugins: [{ add: { content: '/* istanbul ignore file */' } }, 'typescript-operations'],
+            config: tsoConfig,
+          },
+        }
+      : {}),
     'e2e-tests/__generated__/graphql.ts': {
       schema: watchSchema,
       plugins: ['typescript-operations'],

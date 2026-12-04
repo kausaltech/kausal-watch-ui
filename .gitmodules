@@ -1,3 +1,7 @@
 [submodule "kausal_common"]
 	path = kausal_common
 	url = https://github.com/kausaltech/kausal-ui-common.git
+[submodule "private/extensions"]
+	path = private/extensions
+	url = git@github.com:kausaltech/kausal-watch-ui-extensions.git
+	update = none

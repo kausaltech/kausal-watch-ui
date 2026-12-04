@@ -1,6 +1,8 @@
 import * as Sentry from '@sentry/nextjs';
 import { getRequestConfig } from 'next-intl/server';
 
+import { getExtensionMessages } from '@/extensions';
+
 import {
   DEFAULT_LOCALE,
   LOCALE_FILES,
@@ -44,6 +46,7 @@ async function importLocales(locale: string): Promise<Messages> {
     for (const file of LOCALE_FILES) {
       messages = { ...messages, ...(await importLocale(chainLocale, file)) };
     }
+    messages = { ...messages, ...(await getExtensionMessages(chainLocale)) };
   }
   return messages;
 }

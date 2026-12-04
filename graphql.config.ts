@@ -22,7 +22,7 @@ export function getSchema() {
   return getLocalSchema() ?? getRemoteSchema();
 }
 const JS = '*.{js,jsx,ts,tsx,mjs}';
-const documentDirs = ['src', 'e2e-tests', 'kausal_common/src'];
+const documentDirs = ['src', 'e2e-tests', 'kausal_common/src', 'private/extensions/src'];
 
 const config = {
   schema: getSchema(),

@@ -19,7 +19,9 @@ import type { GlobalNavProps } from '@/components/common/GlobalNav';
 import GlobalNav from '@/components/common/GlobalNav';
 import SkipToContent from '@/components/common/SkipToContent';
 import { usePlan } from '@/context/plan';
+import type { ExtensionNavItem } from '@/extensions/types';
 import { getMetaTitles } from '@/utils/metadata';
+import { stripSlashes } from '@/utils/urls';
 
 import TopToolBar from './common/TopToolBar';
 import { useCustomComponent } from './paths/custom';
@@ -93,7 +95,14 @@ function createLocalizeMenuItem(currentLocale: string, primaryLocale: string) {
   };
 }
 
-function Header() {
+type HeaderProps = {
+  /** Menu items for sections served by private extensions, which have no backend page. */
+  extensionNavItems?: ExtensionNavItem[];
+};
+
+const NO_EXTENSION_NAV_ITEMS: ExtensionNavItem[] = [];
+
+function Header({ extensionNavItems = NO_EXTENSION_NAV_ITEMS }: HeaderProps) {
   const pathname = usePathname();
   const locale = useLocale();
   const plan = usePlan();
@@ -122,8 +131,18 @@ function Header() {
       const staticPages = getMenuStructure(pageMenuItems, pageMenuItems[rootItemIndex].parent!.id);
       if (staticPages) links = links.concat(staticPages);
     }
+    for (const item of extensionNavItems) {
+      links.push({
+        id: item.id,
+        name: item.name,
+        slug: stripSlashes(item.path),
+        urlPath: locale === plan.primaryLanguage ? item.path : `/${locale}${item.path}`,
+        active: false,
+        children: null,
+      });
+    }
     return links;
-  }, [locale, plan.mainMenu, plan.primaryLanguage]);
+  }, [locale, plan.mainMenu, plan.primaryLanguage, extensionNavItems]);
 
   setActivePages(navLinks, pathname, activeBranch);
 

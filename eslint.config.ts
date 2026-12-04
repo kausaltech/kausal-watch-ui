@@ -11,7 +11,7 @@ import {
   getStorybookConfig,
 } from './kausal_common/configs/eslint.ts';
 
-const SOURCE_DIRS = ['src', 'kausal_common/src'];
+const SOURCE_DIRS = ['src', 'kausal_common/src', 'private/extensions/src'];
 
 /** Code that renders Paths impact-model data, fetched from the Paths API. */
 const PATHS_DIRS = [

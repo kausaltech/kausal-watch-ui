@@ -6,6 +6,7 @@ import withNextIntl from 'next-intl/plugin';
 import type { Options as SassOptions } from 'sass';
 import type * as Webpack from 'webpack';
 
+import { getExtensionsServerEntry } from './configs/private-extensions.ts';
 import { getNextConfig } from './kausal_common/configs/common-next-config.ts';
 import { wrapWithSentryConfig } from './kausal_common/configs/sentry-next-config.ts';
 import { getWildcardDomains } from './kausal_common/src/env/runtime.ts';
@@ -17,6 +18,7 @@ process.env.NEXT_TELEMETRY_DISABLED = '1';
 initializeThemes(__dirname);
 
 const baseConfig = getNextConfig(__dirname);
+const extensionsServerEntry = getExtensionsServerEntry(__dirname);
 
 let nextConfig: NextConfig = {
   ...baseConfig,
@@ -25,6 +27,7 @@ let nextConfig: NextConfig = {
     resolveAlias: {
       ...baseConfig.turbopack?.resolveAlias,
       '@/public/*': './public/*',
+      '@private-extensions/server': extensionsServerEntry,
     },
   },
   webpack: (cfg: Webpack.Configuration, context) => {
@@ -38,6 +41,7 @@ let nextConfig: NextConfig = {
         '@/public': path.join(__dirname, 'public'),
       };
       for (const [key, value] of Object.entries(alias)) reordered[key] = value;
+      reordered['@private-extensions/server$'] = path.join(__dirname, extensionsServerEntry);
       result.resolve.alias = reordered;
     }
     return result;

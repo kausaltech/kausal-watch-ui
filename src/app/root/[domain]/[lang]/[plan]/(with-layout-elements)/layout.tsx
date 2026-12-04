@@ -3,11 +3,12 @@ import type { ReactNode } from 'react';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import PathsSettingsPanel from '@/components/paths/toolbar/PathsSettingsPanel';
+import { getExtensionNavItems } from '@/extensions';
 
 import { JsonLd } from './JsonLd';
 
 type Props = {
-  params: Promise<{ domain: string; plan: string }>;
+  params: Promise<{ domain: string; lang: string; plan: string }>;
   children: ReactNode;
 };
 
@@ -19,12 +20,13 @@ export default async function Layout(props: Props) {
   const params = await props.params;
 
   const { children } = props;
+  const extensionNavItems = await getExtensionNavItems(params.plan, params.lang);
 
   return (
     <>
       <JsonLd domain={params.domain} />
       <div style={{ minHeight: '100vh' }}>
-        <Header />
+        <Header extensionNavItems={extensionNavItems} />
         {/* Focusable, so that the skip link moves keyboard and screen reader focus here */}
         <main id="main" tabIndex={-1} style={{ outline: 'none' }} data-testid="root-layout">
           {children}

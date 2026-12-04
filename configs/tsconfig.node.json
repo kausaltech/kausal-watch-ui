@@ -6,6 +6,7 @@
     "../*.mjs",
     "../*.cjs",
     "../*.js",
+    "./*.ts",
     "../kausal_common/configs/*.ts",
     "../kausal_common/scripts/*.js"
   ],
