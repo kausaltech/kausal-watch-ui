@@ -29,4 +29,4 @@ minimumReleaseAgeExclude:
 publicHoistPattern:
   - '@kausal/themes'
   - '@kausal-private/themes-private'
-storeDir: ./.pnpm-store
+storeDir: .pnpm-store
