@@ -65,6 +65,10 @@ const StyledActionCardLink = styled(ActionLink)`
       text-decoration: underline;
     }
   }
+
+  @media print {
+    color: ${(props) => props.theme.neutralDark};
+  }
 `;
 
 const ReadyBadge = styled(Badge)`
@@ -80,6 +84,11 @@ const StyledCardTitle = styled(CardTitle)`
   text-align: left;
   ${titleHyphenation}
   margin-bottom: 0;
+
+  /* Card prints on white */
+  @media print {
+    color: ${(props) => props.theme.neutralDark};
+  }
 `;
 
 const ImgArea = styled.div<{ $bgcolor?: string }>`

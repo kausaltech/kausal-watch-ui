@@ -25,6 +25,10 @@ const IndicatorType = styled.div`
   font-size: ${(props) => props.theme.fontSizeSm};
   font-family: ${(props) => `${props.theme.fontFamilyTiny}, ${props.theme.fontFamilyFallback}`};
   color: ${({ theme }) => getCardTextColor(theme)};
+
+  @media print {
+    color: ${(props) => props.theme.neutralDark};
+  }
 `;
 
 const IndicatorBg = styled.div<{ $level?: string | null }>`
@@ -60,6 +64,15 @@ const StyledCard = styled(Card)`
     transform: translateY(-5px);
     box-shadow: ${({ theme }) => cardHoverShadow(theme)};
   }
+
+  /* Card prints on white */
+  @media print {
+    background-color: #fff;
+
+    a {
+      color: ${(props) => props.theme.neutralDark};
+    }
+  }
 `;
 
 const IndicatorValue = styled.div<{ $level?: string | null }>`
@@ -93,6 +106,10 @@ const StyledCardTitle = styled(CardTitle)`
   color: ${({ theme }) => getCardTextColor(theme)};
   text-align: left;
   ${titleHyphenation}
+
+  @media print {
+    color: ${(props) => props.theme.neutralDark};
+  }
 `;
 
 type IndicatorHighlightCardProps = {

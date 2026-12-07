@@ -51,6 +51,14 @@ const CategoryListSection = styled.div`
         text-decoration: underline;
       }
     }
+
+    /* Card prints on white */
+    @media print {
+      .card {
+        background-color: #fff;
+        color: ${({ theme }) => theme.themeColors.black};
+      }
+    }
   }
 
   ul {
@@ -88,10 +96,18 @@ const CardHeader = styled.h3`
   color: ${({ theme }) => getCardTextColor(theme, theme.textColor.primary)};
   font-size: ${(props) => props.theme.fontSizeMd};
   line-height: ${(props) => props.theme.lineHeightMd};
+
+  @media print {
+    color: ${(props) => props.theme.textColor.primary};
+  }
 `;
 
 const Identifier = styled.span`
   color: ${({ theme }) => getCardTextColor(theme, theme.textColor.tertiary)};
+
+  @media print {
+    color: ${(props) => props.theme.textColor.tertiary};
+  }
 `;
 
 export type CategoryListBlockCategory = {
