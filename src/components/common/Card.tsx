@@ -1,10 +1,17 @@
 import styled from '@emotion/styled';
 
+import type { Theme } from '@kausal/themes/types';
 import { transparentize } from 'polished';
 
 import { transientOptions } from '@common/themes/styles/styled';
 
 import { Card as BSCard, CardBody } from '@/components/common/CardParts';
+
+export const cardRestingShadow = (theme: Theme) =>
+  `2px 2px 8px ${transparentize(0.9, theme.themeColors.dark)}`;
+
+export const cardHoverShadow = (theme: Theme) =>
+  `4px 4px 8px ${transparentize(0.8, theme.themeColors.dark)}`;
 
 const StyledCard = styled(BSCard, transientOptions)<{
   $customColor?: string;
@@ -17,7 +24,7 @@ const StyledCard = styled(BSCard, transientOptions)<{
   border-radius: ${(props) => props.theme.cardBorderRadius};
   background-color: ${(props) => props.$customBackgroundColor || props.theme.themeColors.white};
   color: ${(props) => (props.$customColor ? props.$customColor : props.theme.themeColors.black)};
-  box-shadow: 2px 2px 8px ${(props) => transparentize(0.9, props.theme.themeColors.dark)};
+  box-shadow: ${({ theme }) => cardRestingShadow(theme)};
 
   &.negative {
   }
@@ -39,7 +46,7 @@ const StyledCard = styled(BSCard, transientOptions)<{
 
     &:hover {
       transform: translateY(-5px);
-      box-shadow: 4px 4px 8px ${(props) => transparentize(0.8, props.theme.themeColors.dark)};
+      box-shadow: ${({ theme }) => cardHoverShadow(theme)};
     }
   }
 

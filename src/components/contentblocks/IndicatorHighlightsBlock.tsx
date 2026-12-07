@@ -5,9 +5,13 @@ import { Container } from '@/components/common/layout/LayoutGrid';
 import IndicatorHighlightsList from '@/components/indicators/IndicatorHighlightsList';
 import { usePlan } from '@/context/plan';
 
+import { getSectionColors } from './colorUtils';
+
 const IndicatorsSection = styled.div`
-  background-color: ${(props) => props.theme.themeColors.white};
-  color: ${(props) => props.theme.neutralDark};
+  background-color: ${({ theme }) =>
+    getSectionColors(theme, 'indicatorHighlights').background || theme.themeColors.white};
+  color: ${({ theme }) =>
+    getSectionColors(theme, 'indicatorHighlights').color || theme.neutralDark};
   position: relative;
   padding: ${(props) => props.theme.spaces.s600} 0;
 

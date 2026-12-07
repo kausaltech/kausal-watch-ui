@@ -16,6 +16,7 @@ import { IndicatorListLink } from '@/common/links';
 import Button from '@/components/common/Button';
 import Icon from '@/components/common/Icon';
 import { Col, Row } from '@/components/common/layout/LayoutGrid';
+import { getReadableThemeTextColor, getSectionColors } from '@/components/contentblocks/colorUtils';
 import { usePlan } from '@/context/plan';
 
 import IndicatorHighlightCard from './IndicatorHighlightCard';
@@ -48,9 +49,12 @@ const ListHeader = styled(Col)`
   h2 {
     text-align: center;
     padding: ${(props) => props.theme.spaces.s100};
-    border-radius: ${(props) => props.theme.cardBorderRadius};
-    background-color: ${(props) => props.theme.themeColors.white};
-    color: ${(props) => props.theme.headingsColor};
+    color: ${({ theme }) =>
+      getReadableThemeTextColor(
+        getSectionColors(theme, 'indicatorHighlights').background || theme.themeColors.white,
+        theme.headingsColor,
+        theme.themeColors.white
+      )};
     margin-bottom: ${(props) => props.theme.spaces.s300};
     font-size: ${(props) => props.theme.fontSizeLg};
 
