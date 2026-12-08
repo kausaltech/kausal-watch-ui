@@ -149,42 +149,35 @@ export const PATHS_INSTANCE_SETTINGS: Record<string, PathsInstanceSettings> = {
         node: 'net_emissions',
         goal: 'net_emissions/emission_scope:indirect',
         disclaimer:
-          'Für die indirekten Emissionen in den Bereichen Ernährung und Konsum sowie teilweise im Bereich Mobilität (ca. 25%) im Jahr 2024 wurden die Vorjahreswerte übernommen, da keine neuen Daten verfügbar waren.',
+          'Für die indirekten Emissionen in den Bereichen Ernährung und Konsum sowie teilweise im Bereich Mobilität (ca. 8%) in den Jahren 2024 und 2025 wurden die Werte für 2023 übernommen, da keine neuen Daten verfügbar waren.',
       },
       {
         year: 2025,
         node: 'food_consumption_emissions',
         goal: 'net_emissions/emission_scope:indirect',
         disclaimer:
-          'Für die indirekten Emissionen der Ernährung im Jahr 2024 wurden die Vorjahreswerte übernommen, da keine neuen Daten verfügbar waren.',
+          'Für die indirekten Emissionen der Ernährung in den Jahren 2024 und 2025 wurden die Werte für 2023 übernommen, da keine neuen Daten verfügbar waren.',
       },
       {
         year: 2025,
         node: 'other_consumption_emissions',
         goal: 'net_emissions/emission_scope:indirect',
         disclaimer:
-          'Für die indirekten Emissionen des Konsums im Jahr 2024 wurden die Vorjahreswerte übernommen, da keine neuen Daten verfügbar waren.',
+          'Für die indirekten Emissionen des Konsums in den Jahren 2024 und 2025 wurden die Werte für 2023 übernommen, da keine neuen Daten verfügbar waren.',
       },
       {
         year: 2025,
         node: 'transportation_emissions',
         goal: 'net_emissions/emission_scope:indirect',
         disclaimer:
-          'Für die indirekten Emissionen der Mobilität der Stadtbevölkerung ausserhalb des Stadtgebiets (exkl. Flugzeug) und der Neufahrzeuge im Jahr 2024 wurden die Vorjahreswerte übernommen, da keine neuen Daten verfügbar waren.',
-      },
-      {
-        year: 2025,
-        node: 'transportation_emissions_outside_city',
-        goal: 'net_emissions/emission_scope:indirect',
-        disclaimer:
-          'Für die indirekten Emissionen der Mobilität der Stadtbevölkerung ausserhalb des Stadtgebiets (exkl. Flugzeug) im Jahr 2024 wurden die Vorjahreswerte übernommen, da keine neuen Daten verfügbar waren.',
+          'Für die indirekten Emissionen der Neufahrzeuge in den Jahren 2024 und 2025 wurden die Werte für 2023 übernommen, da keine neuen Daten verfügbar waren.',
       },
       {
         year: 2025,
         node: 'new_vehicle_emissions',
         goal: 'net_emissions/emission_scope:indirect',
         disclaimer:
-          'Für die indirekten Emissionen der Mobilität der Neufahrzeuge im Jahr 2024 wurden die Vorjahreswerte übernommen, da keine neuen Daten verfügbar waren.',
+          'Für die indirekten Emissionen der Mobilität der Neufahrzeuge in den Jahren 2024 und 2025 wurden die Werte für 2023 übernommen, da keine neuen Daten verfügbar waren.',
       },
     ],
     colorAdjust: {
