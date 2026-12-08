@@ -97,8 +97,9 @@ export function deriveIndicatorGraphModel({
   // the source also keeps them out of the table and the y-axis bounds.
   // Goals are always dated, so they have no place on a category axis either.
   const suppressOverlays = normalizeByPopulation || compareTo != null;
+  const hasCategoryAxis = allTraces.some((trace) => trace.xType === 'category');
   const [goalTraces, goalBounds] =
-    suppressOverlays || !hasTimeDimension
+    suppressOverlays || hasCategoryAxis
       ? [[], null]
       : generateGoalTraces(indicator, scenarios, i18n);
   const [trendTrace, trendBounds] =
