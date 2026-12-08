@@ -18,6 +18,7 @@ import useNumberFormatter from '@/common/numbers';
 import HighlightValue from '@/components/paths/HighlightValue';
 import type { PathsInstanceType } from '@/components/providers/PathsProvider';
 import { useYearRange } from '@/utils/paths/hooks/usePathsSettings';
+import { getRelativeChange } from '@/utils/paths/relative-change';
 
 const ValuesContainer = styled.div`
   display: flex;
@@ -183,11 +184,8 @@ function getEmissions(
         label: latestLabel,
         year: lastHistoricalYear,
         change:
-          latestValue !== null &&
-          lastHistoricalYear > referenceYear &&
-          referenceValue &&
-          referenceValue !== latestValue
-            ? (latestValue - referenceValue) / Math.abs(referenceValue)
+          lastHistoricalYear > referenceYear
+            ? getRelativeChange(referenceValue, latestValue)
             : null,
       },
       reference: {
@@ -195,11 +193,8 @@ function getEmissions(
         label: referenceLabel,
         year: referenceYear,
         change:
-          referenceValue !== null &&
-          lastHistoricalYear < referenceYear &&
-          latestValue &&
-          latestValue !== referenceValue
-            ? (referenceValue - latestValue) / Math.abs(latestValue)
+          lastHistoricalYear < referenceYear
+            ? getRelativeChange(latestValue, referenceValue)
             : null,
       },
     });
