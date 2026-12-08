@@ -128,6 +128,19 @@ describe('deriveIndicatorGraphModel', () => {
     expect(model.goalTraces).toEqual([]);
   });
 
+  it('keeps dated goals when undimensioned data has a single date', () => {
+    const model = deriveIndicatorGraphModel({
+      ...base,
+      indicator: makeIndicator({ values: [value('2020-01-01', 100, 1)] }),
+      preferNormalizeByPopulation: NORMALIZE_PREFER_DISABLED,
+    });
+    expect(model.hasTimeDimension).toBe(false);
+    expect(model.traces[0].xType).toBe('time');
+    expect(model.goalTraces).toHaveLength(1);
+    expect(model.goalTraces[0].x).toEqual(['2030-1-1']);
+    expect(model.goalTraces[0].y).toEqual([40]);
+  });
+
   it('normalizes and suppresses overlays when a comparison is selected', () => {
     const model = deriveIndicatorGraphModel({
       ...base,
