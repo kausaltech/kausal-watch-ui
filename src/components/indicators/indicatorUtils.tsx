@@ -76,6 +76,10 @@ const compareLevelIndex = (a: IndicatorListIndicator, b: IndicatorListIndicator)
   return aIdx - bIdx;
 };
 
+/** Digit runs compare as numbers: "G1.9" before "G1.10" */
+const compareNames = (a: IndicatorListIndicator, b: IndicatorListIndicator) =>
+  a.name.localeCompare(b.name, undefined, { numeric: true });
+
 export function sortIndicators(
   sortingOrder: Sort[],
   hierarchy: Hierarchy | null | undefined,
@@ -92,7 +96,7 @@ export function sortIndicators(
         case 'level':
           return dir * compareLevelIndex(a, b);
         case 'name':
-          return dir * a.name.localeCompare(b.name);
+          return dir * compareNames(a, b);
         case 'organization':
           return dir * a.organization.name.localeCompare(b.organization.name);
         case 'category': {
@@ -118,7 +122,7 @@ export function sortIndicators(
   if (sortState) {
     const dir = dirFactor(sortState.direction);
     if (sortState.key === 'name') {
-      sortedIndicators.sort((a, b) => dir * a.name.localeCompare(b.name));
+      sortedIndicators.sort((a, b) => dir * compareNames(a, b));
     } else if (sortState.key === 'level') {
       sortedIndicators.sort((a, b) => dir * compareLevelIndex(a, b));
     }

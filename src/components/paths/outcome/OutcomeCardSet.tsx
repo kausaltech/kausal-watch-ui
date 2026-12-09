@@ -17,7 +17,7 @@ type CardSetProps = {
 
 const CardSet = styled.div<CardSetProps>`
   position: relative;
-  padding-bottom: ${(props) => (props.$haschildren ? '190px' : '1rem')};
+  padding-bottom: ${(props) => (props.$haschildren ? '0' : '1rem')};
   background-color: ${({ theme }) => theme.cardBackground.secondary};
   box-shadow: 3px 3px 12px rgba(33, 33, 33, 0.15);
 
@@ -27,16 +27,16 @@ const CardSet = styled.div<CardSetProps>`
 `;
 
 const SubNodes = styled.div`
-  padding: 0.5rem;
+  padding: 0.5rem 0.5rem 0;
 `;
+// Cards grow with their content; the padding holds the active card's extension
 const CardDeck = styled.div`
-  position: absolute;
+  position: relative;
   display: flex;
+  align-items: stretch;
   overflow-x: auto;
-  overflow-y: visible;
-  width: calc(100% - 1rem);
-  bottom: -1rem;
-  height: 206px;
+  margin: 0.5rem 0 -1rem;
+  padding-bottom: 36px;
   z-index: 1;
   scroll-behavior: smooth;
 `;

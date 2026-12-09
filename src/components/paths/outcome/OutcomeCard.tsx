@@ -12,9 +12,12 @@ import type { OutcomeNodeFieldsFragment } from '@/common/__generated__/paths/gra
 import useNumberFormatter from '@/common/numbers';
 import DashCard from '@/components/paths/DashCard';
 
-const StyledTab = styled.div<{ $disabled: boolean }>`
+const StyledTab = styled.div<{ $disabled: boolean; $active: boolean }>`
   flex: 0 0 175px;
-  margin: 0 0.25rem 0;
+  display: flex;
+  flex-direction: column;
+  // The active card reaches down to the next card set
+  margin: 0 0.25rem ${(props) => (props.$active ? '-36px' : '0')};
   cursor: ${(props) => (props.$disabled ? 'default' : 'pointer')};
   opacity: ${(props) => (props.$disabled ? 0.5 : 1)};
   pointer-events: ${(props) => (props.$disabled ? 'none' : 'auto')};
@@ -43,7 +46,10 @@ const Title = styled.div`
 `;
 
 const Name = styled.h2`
-  margin-bottom: 0;
+  // Outranks the outcome block's h2 margin
+  && {
+    margin-bottom: 0;
+  }
   font-size: 1rem;
 `;
 
@@ -101,7 +107,7 @@ const ProportionBarBar = styled.div<{ $size: number; $color: string }>`
 
 const ProportionBarContainer = styled.div<{ $active: boolean }>`
   position: absolute;
-  height: 170px;
+  top: 0;
   bottom: ${(props) => (props.$active ? '36px' : '0')};
   left: 0;
   width: 12px;
@@ -202,6 +208,7 @@ const OutcomeCard = (props: OutcomeCardProps) => {
       role="tab"
       tabIndex={0}
       $disabled={disabled}
+      $active={active}
       onMouseEnter={() => (disabled ? undefined : onHover(node.id))}
       onMouseLeave={() => (disabled ? undefined : onHover(undefined))}
       onClick={disabled ? undefined : handleClickTab}

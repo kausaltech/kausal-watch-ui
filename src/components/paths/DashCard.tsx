@@ -6,7 +6,10 @@ const CardWithState = styled.div`
   position: relative;
   border: 0;
   border-radius: 0;
-  height: 170px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 170px;
 
   .card-body {
     display: flex;
@@ -65,7 +68,6 @@ const CardWithState = styled.div`
     background-color: ${({ theme }) => theme.cardBackground.secondary};
     // border-radius: ${(props) => props.theme.cardBorderRadius} ${(props) =>
       props.theme.cardBorderRadius} 0 0;
-    height: 206px;
     padding-bottom: 36px;
     box-shadow: 3px 3px 12px rgba(33, 33, 33, 0.15);
 
