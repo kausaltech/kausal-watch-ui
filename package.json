@@ -188,16 +188,16 @@
     "url": "https://github.com/kausaltech/kausal-watch-ui"
   },
   "engines": {
-    "node": "26.8.1"
+    "node": "26.15.0"
   },
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "26.8.1",
+      "version": "26.15.0",
       "onFail": "warn"
     }
   },
-  "packageManager": "pnpm@11.25.0",
+  "packageManager": "pnpm@12.28.0",
   "optionalDependencies": {
     "@kausal-private/themes-private": "0.6.4"
   },

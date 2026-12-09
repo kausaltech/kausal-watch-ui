@@ -85,7 +85,7 @@ jobs:
         with:
           submodules: recursive
 
-      - uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b
+      - uses: pnpm/setup@v3.2.0
         with:
           runtime: node
           cache: true
