@@ -37,7 +37,6 @@ import ActionListFilters from '@/components/actions/ActionListFilters';
 import ErrorPage from '@/components/common/ErrorPage';
 import RichText from '@/components/common/RichText';
 import { Col, Container, Row } from '@/components/common/layout/LayoutGrid';
-import { usePaths } from '@/context/paths/paths';
 import { usePlan } from '@/context/plan';
 import { useWorkflowSelector } from '@/context/workflow-selector';
 import {
@@ -475,11 +474,8 @@ const ActionList = (props: ActionListProps) => {
   const t = useTranslations();
   const theme = useTheme();
   const plan = usePlan();
-  const pathsInstance = usePaths();
-  // TODO: Remove the paths check once we have a proper way to check if the dashboard is supported.
-  // The dashboard table columns are configured on the action list page in the
-  // admin UI; without any columns the table would render empty, so hide the tab.
-  const supportDashboard = !pathsInstance && columns.length > 0;
+  // Columns are configured in the admin UI; no columns hides the tab.
+  const supportDashboard = columns.length > 0;
 
   const displayDashboard =
     supportDashboard &&
