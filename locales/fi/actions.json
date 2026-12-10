@@ -63,13 +63,12 @@
     "other": "Muut",
     "inactive-actions": "Epäaktiiviset toimenpiteet",
     "no-action-version-available": "{versionType}-versiota ei ole saatavilla",
-    "n-more-actions": "Plus {count} muut {context, select, CASE_STUDY {{count, plural, =1 {case study} other {case studies}}} STRATEGIA {{count, plural, =1 {strategy} other {strategies}}} muut {{count, plural, =1 {action} other {actions}}}}",
-    "action-dependencies": "{context, select, CASE_STUDY {Tapaustutkimuksen riippuvuudet} STRATEGIA {Strategian riippuvuudet} muut {Toimen riippuvuudet}}",
+    "n-more-actions": "Lisäksi {count} {context, select, CASE_STUDY {{count, plural, =1 {muu tapaustutkimus} other {muuta tapaustutkimusta}}} STRATEGY {{count, plural, =1 {muu strategia} other {muuta strategiaa}}} other {{count, plural, =1 {muu toimenpide} other {muuta toimenpidettä}}}}",
+    "action-dependencies": "{context, select, CASE_STUDY {Tapaustutkimuksen riippuvuudet} STRATEGY {Strategian riippuvuudet} other {Toimen riippuvuudet}}",
     "logo": "Logo",
     "actions-continuous": "Jatkuvat toimenpiteet",
     "actions-non-continuous": "Ei-jatkuvat toimenpiteet",
     "filter-action-type": "Toimenpiteen tyyppi",
-    "see-all-actions": "Kaikki toimet",
     "download": "Lataa",
     "download-chart-png": "Kaavio PNG-kuvana"
 }

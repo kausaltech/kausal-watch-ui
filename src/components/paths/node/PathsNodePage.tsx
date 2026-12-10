@@ -126,7 +126,7 @@ function PathsNodePageContent({ nodeId }: Props) {
           <HeaderCard $refetching={refetching}>
             {node.__typename === 'ActionNode' && (
               <Typography variant="overline" component="p">
-                {t('action')}
+                {t('paths-action')}
               </Typography>
             )}
             <h1>{node.name}</h1>

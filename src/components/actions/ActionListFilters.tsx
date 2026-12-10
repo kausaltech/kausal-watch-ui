@@ -1459,7 +1459,8 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
           const showAllLabelOverride =
             'showAllLabel' in block ? asNonEmptyString(block.showAllLabel) : undefined;
           const label = fieldLabel ?? t('filter-action-type');
-          const showAllLabel = showAllLabelOverride ?? t('see-all-actions');
+          const showAllLabel =
+            showAllLabelOverride ?? t('see-all-actions', getActionTermContext(plan));
           const options: ActionListFilterOption[] = [
             { id: 'continuous', label: t('actions-continuous') },
             { id: 'non_continuous', label: t('actions-non-continuous') },
