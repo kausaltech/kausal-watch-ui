@@ -42,8 +42,8 @@
     "actions-status": "Ενέργειες ανά κατάσταση",
     "actions-status-help": "Δράσεις που εξελίσσονται σύμφωνα με τον προγραμματισμό",
     "actions-updated": "Ενεργές δράσεις τελευταία ενημέρωση",
-    "actions-updated-help-days": "Ενέργειες που έχουν ενημερωθεί τις τελευταίες {μετρημένες} ημέρες",
-    "actions-updated-help-months": "Ενέργειες που έχουν ενημερωθεί κατά τους τελευταίους {αριθμός, πληθυντικός, =1 {μήνας} άλλους {# μήνες}}",
+    "actions-updated-help-days": "Ενέργειες που έχουν ενημερωθεί τις τελευταίες {count} ημέρες",
+    "actions-updated-help-months": "Ενέργειες που έχουν ενημερωθεί κατά τους τελευταίους {count, plural, =1 {μήνα} other {# μήνες}}",
     "emission-scopes": "Πεδία εκπομπής",
     "inactive-actions": "Ανενεργές ενέργειες",
     "no-defined-indicators": "Δεν έχουν καθοριστεί δείκτες",
@@ -73,7 +73,6 @@
     "actions-continuous": "Συνεχείς ενέργειες",
     "actions-non-continuous": "Μη συνεχείς ενέργειες",
     "filter-action-type": "Τύπος ενέργειας",
-    "see-all-actions": "Όλες οι δράσεις",
     "download": "Λήψη",
     "download-chart-png": "Γράφημα ως PNG"
 }

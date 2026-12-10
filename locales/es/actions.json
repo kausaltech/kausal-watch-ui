@@ -66,7 +66,6 @@
     "actions-continuous": "Acciones en curso",
     "actions-non-continuous": "Acciones no continuas",
     "filter-action-type": "Tipo de acción",
-    "see-all-actions": "Todas las acciones",
     "action-dependencies": "{context, select, CASE_STUDY {Dependencias del estudio de caso} STRATEGY {Dependencias de la estrategia} other {Dependencias de la acción}}",
     "action-end-date": "Fin",
     "action-leadParagraph": "Párrafo principal",

@@ -273,7 +273,7 @@ function GlobalNav(props: GlobalNavProps) {
               </div>
               <NavbarToggler
                 onClick={() => toggleOpen(!isOpen)}
-                aria-label={isOpen ? t('nav-menu-close') : t('nav-menu-open')}
+                aria-label={isOpen ? t('paths-nav-menu-close') : t('paths-nav-menu-open')}
                 aria-controls="global-navigation-bar"
                 aria-expanded={isOpen}
                 type="button"

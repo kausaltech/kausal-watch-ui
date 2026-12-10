@@ -1,6 +1,5 @@
 {
-  "action-impact": "Massnahmenauswirkungen",
-  "action": "Massnahmen",
+  "paths-action": "Massnahmen",
   "actions": "Massnahmen",
   "actions-available": "Massnahmen in Szenario",
   "actions-influencing-this": "Für die Abschätzung der zukünftigen {sector} berücksichtigte Handlungsfelder",
@@ -20,7 +19,7 @@
   "table-unit": "Masseinheit",
   "tco2-e-inhabitant": "t CO<sub>2</sub>-Äquivalente/Einw./a",
   "ktco2-e": "kt CO<sub>2</sub>-Äquivalente/a",
-  "nav-menu-open": " Navigation öffnen",
-  "nav-menu-close": " Navigation schliessen",
+  "paths-nav-menu-open": " Navigation öffnen",
+  "paths-nav-menu-close": " Navigation schliessen",
   "calculated-emissions": "Berechnete Emissionen"
 }

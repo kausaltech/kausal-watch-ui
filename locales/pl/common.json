@@ -13,5 +13,15 @@
     "select-option-disabled": "Opcja {label} jest niedostępna. Wybierz inną opcję.",
     "select-options-cleared": "Wszystkie wybrane opcje zostały usunięte.",
     "select-value-focused": "Wartość {label} aktywna, {index} z {total}.",
-    "select-option-focused": "{label}{selected, select, true {, wybrana} other {}}{disabled, select, true {, niedostępna} other {}}, {index} z {total}."
+    "select-option-focused": "{label}{selected, select, true {, wybrana} other {}}{disabled, select, true {, niedostępna} other {}}, {index} z {total}.",
+    "action": "Działanie",
+    "back-to-top": "Powrót do góry",
+    "loading": "Ładowanie",
+    "nav-footer": "Stopka",
+    "published-on": "Opublikowano",
+    "read-more": "Czytaj więcej",
+    "front-page": "Strona główna",
+    "actions-as-list": "Lista",
+    "supported-by": "Wspierane przez",
+    "close": "Zamknij"
 }
