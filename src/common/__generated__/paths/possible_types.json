@@ -1,17 +1,42 @@
 {
   "possibleTypes": {
+    "ActivateFrameworkOrganizationPayload": [
+      "ActivateOrganizationResult",
+      "OperationInfo"
+    ],
+    "AddActionHookPayload": [
+      "ActionNode",
+      "Node",
+      "OperationInfo"
+    ],
     "AddInputPortPayload": [
       "InputPortType",
+      "OperationInfo"
+    ],
+    "AddInventoryYearPayload": [
+      "AddInventoryYearResult",
       "OperationInfo"
     ],
     "AddOutputPortPayload": [
       "OperationInfo",
       "OutputPortType"
     ],
+    "AddPersonGroupMemberPayload": [
+      "OperationInfo",
+      "PersonGroup"
+    ],
     "AddUserToInstancePayload": [
       "OperationInfo",
       "User",
       "UserNotFoundError"
+    ],
+    "AnyNodeType": [
+      "ActionNode",
+      "Node"
+    ],
+    "AssignOrganizationRolePayload": [
+      "OperationInfo",
+      "OrganizationAccessGrant"
     ],
     "BeginInvocationPayload": [
       "BeginAssistantInvocationPayload",
@@ -22,12 +47,26 @@
       "DatasetPortType",
       "OperationInfo"
     ],
+    "ClearInstanceGoalPayload": [
+      "InstanceType",
+      "OperationInfo"
+    ],
     "CompleteInvocationPayload": [
       "AssistantInvocationType",
       "OperationInfo"
     ],
     "CreateActionGroupPayload": [
       "ActionGroupType",
+      "OperationInfo"
+    ],
+    "CreateActionOnNodesPayload": [
+      "ConstraintViolations",
+      "CreateActionOnNodesResult",
+      "OperationInfo"
+    ],
+    "CreateActionPayload": [
+      "ConstraintViolations",
+      "CreateActionResult",
       "OperationInfo"
     ],
     "CreateDataPointCommentPayload": [
@@ -76,12 +115,29 @@
       "Node",
       "OperationInfo"
     ],
+    "CreatePayload": [
+      "OperationInfo",
+      "Submission"
+    ],
+    "CreatePersonGroupPayload": [
+      "OperationInfo",
+      "PersonGroup"
+    ],
     "CreateScenarioPayload": [
       "OperationInfo",
       "ScenarioType"
     ],
     "CreateSourceReferencePayload": [
       "DatasetSourceReference",
+      "OperationInfo"
+    ],
+    "DatasetFinding": [
+      "DatasetPlausibilityFinding",
+      "DatasetValidationViolation"
+    ],
+    "DeleteActionHookPayload": [
+      "ActionNode",
+      "Node",
       "OperationInfo"
     ],
     "DeleteDataPointsPayload": [
@@ -100,6 +156,10 @@
       "ModelDeletePayload",
       "OperationInfo"
     ],
+    "DiscardPayload": [
+      "DiscardSubmissionResult",
+      "OperationInfo"
+    ],
     "EditableEntity": [
       "ActionNode",
       "DatasetPortType",
@@ -109,6 +169,13 @@
     "FailInvocationPayload": [
       "AssistantInvocationType",
       "OperationInfo"
+    ],
+    "FinalisePayload": [
+      "ConstraintViolations",
+      "DatasetValidationViolations",
+      "NodeValueValidationViolations",
+      "OperationInfo",
+      "Submission"
     ],
     "InitializeThreadPayload": [
       "AssistantThreadType",
@@ -120,11 +187,18 @@
     ],
     "InstanceProblem": [
       "ConstraintConflict",
-      "DatasetValidationViolation"
+      "DataEntryDefinitionProblem",
+      "DatasetValidationViolation",
+      "NodeValueValidationViolation"
     ],
     "InviteUserToInstancePayload": [
       "InstanceInvitation",
       "OperationInfo"
+    ],
+    "MetricQualifier": [
+      "CoveredScoreQualifierType",
+      "ReportingQualifierType",
+      "SourcesQualifierType"
     ],
     "NodeConfigUnion": [
       "ActionConfigType",
@@ -146,6 +220,7 @@
     ],
     "ParameterInterface": [
       "BoolParameterType",
+      "ChoiceParameterType",
       "NumberParameterType",
       "StringParameterType",
       "UnknownParameterType"
@@ -182,29 +257,78 @@
     ],
     "PublishModelInstancePayload": [
       "ConstraintViolations",
+      "DataEntryDefinitionProblems",
       "DatasetValidationViolations",
       "InstanceType",
+      "NodeValueValidationViolations",
       "OperationInfo"
+    ],
+    "ReactivateOrganizationRolePayload": [
+      "OperationInfo",
+      "OrganizationAccessGrant"
     ],
     "RegisterUserPayload": [
       "OperationInfo",
       "RegisterUserResult"
     ],
+    "RemoveInventoryYearPayload": [
+      "InventoryYearNotEmpty",
+      "OperationInfo",
+      "RemoveInventoryYearResult"
+    ],
+    "RemovePersonGroupMemberPayload": [
+      "OperationInfo",
+      "PersonGroup"
+    ],
+    "RenamePersonGroupPayload": [
+      "OperationInfo",
+      "PersonGroup"
+    ],
     "RenameThreadPayload": [
       "AssistantThreadType",
       "OperationInfo"
+    ],
+    "RequestReviewPayload": [
+      "OperationInfo",
+      "Submission"
     ],
     "ResolveDataPointCommentPayload": [
       "DataPointComment",
       "OperationInfo"
     ],
+    "ReturnToDraftPayload": [
+      "OperationInfo",
+      "Submission"
+    ],
     "SaveMessagePayload": [
       "AssistantMessageType",
+      "OperationInfo"
+    ],
+    "SetDatasetGroupRolePayload": [
+      "DatasetGroupGrant",
+      "OperationInfo"
+    ],
+    "SetFormulaPayload": [
+      "ActionNode",
+      "Node",
+      "OperationInfo"
+    ],
+    "SetInputPortBindingsPayload": [
+      "ConstraintViolations",
+      "ModelDeletePayload",
+      "OperationInfo"
+    ],
+    "SetInstanceGoalPayload": [
+      "InstanceType",
       "OperationInfo"
     ],
     "SetInstanceLockedPayload": [
       "OperationInfo",
       "SetInstanceLockedResult"
+    ],
+    "SetInstanceParameterPayload": [
+      "InstanceType",
+      "OperationInfo"
     ],
     "SetMetricValidationRulesPayload": [
       "MetricValidationRulesResult",
@@ -242,6 +366,7 @@
       "IntegerBlock",
       "ListBlock",
       "PageChooserBlock",
+      "ParameterPanelBlock",
       "RawHTMLBlock",
       "ReferenceProgressBarBlock",
       "RegexBlock",
@@ -255,6 +380,10 @@
       "TextBlock",
       "TimeBlock",
       "URLBlock"
+    ],
+    "SuspendOrganizationRolePayload": [
+      "OperationInfo",
+      "OrganizationAccessGrant"
     ],
     "UnresolveDataPointCommentPayload": [
       "DataPointComment",
@@ -327,8 +456,11 @@
       "OperationInfo",
       "ScenarioType"
     ],
+    "UpgradeFrameworkTemplatePayload": [
+      "InstanceType",
+      "OperationInfo"
+    ],
     "ValidationRule": [
-      "AllowedCombinationsRule",
       "DimensionSumRule",
       "NoGapsRule",
       "RequiredCombinationsRule",

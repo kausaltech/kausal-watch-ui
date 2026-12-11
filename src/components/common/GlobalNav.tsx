@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import type { Breakpoints } from '@mui/material/styles';
-
 import { css, useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
 import type { Theme } from '@kausal/themes/types';
-import { useScrollPosition } from '@n8tb1t/use-scroll-position';
+import { useBodyScrollPosition } from '@n8tb1t/use-scroll-position';
 import debounce from 'lodash-es/debounce';
 import { useLocale, useTranslations } from 'next-intl';
 import { transparentize } from 'polished';
@@ -27,7 +26,6 @@ import PlanSelector from '@/components/plans/PlanSelector';
 import { selectSwitcherPlans } from '@/components/plans/relatedPlans';
 import PlanVersionSelector from '@/components/versioning/PlanVersionSelector';
 import { usePlan } from '@/context/plan';
-
 import type { NavItem as AppNavItem, NavItems } from '../Header';
 import PledgeNavUser from '../pledge/PledgeNavUser';
 import Icon, { type ValidIconName } from './Icon';
@@ -719,16 +717,13 @@ const useStickyNavigation = (isStickyEnabled: boolean = false) => {
     };
   }, [isStickyEnabled, theme]);
 
-  useScrollPosition(
+  useBodyScrollPosition(
     ({ prevPos, currPos }) => {
       if (isStickyEnabled && !isOpen) {
         setIsNavFixed(currPos.y > prevPos.y && currPos.y < -70);
       }
     },
-    [isStickyEnabled, isOpen, isNavFixed],
-    undefined,
-    false,
-    100
+    { wait: 100 }
   );
 
   return {

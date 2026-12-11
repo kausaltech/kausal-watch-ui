@@ -111,6 +111,8 @@ const handleRequest = auth(async (request: NextAuthRequest) => {
   const hostUrl = new URL(`${protocol}://${host}`);
 
   const requestScope = Sentry.getIsolationScope();
+  const activeSpan = Sentry.getActiveSpan();
+  const requestSpan = activeSpan && Sentry.getRootSpan(activeSpan);
 
   if (request.nextUrl.pathname === HEALTH_CHECK_PUBLIC_PATH) {
     return NextResponse.json({ status: 'OK' });
@@ -138,6 +140,7 @@ const handleRequest = auth(async (request: NextAuthRequest) => {
   }
 
   requestScope.setTag('plan.hostname', hostname);
+  requestSpan?.setAttribute('plan.hostname', hostname);
 
   if (pathname === '/_invalidate-middleware-cache') {
     clearHostnameCache();
@@ -185,6 +188,7 @@ const handleRequest = auth(async (request: NextAuthRequest) => {
   const otherLanguages = 'otherLanguages' in parsedPlan ? parsedPlan.otherLanguages : [];
 
   requestScope.setTag('plan.identifier', planIdentifier ?? 'restricted');
+  requestSpan?.setAttribute('plan.identifier', planIdentifier ?? 'restricted');
   requestScope.setTag('locale', parsedLocale);
 
   if (isLegacyPathStructure(pathname, parsedLocale, parsedPlan)) {

@@ -154,6 +154,7 @@ const Card = (props: CardProps) => {
             sizes={imageSrcSet ? imageSizes : undefined}
             alt={altText ?? ''}
             $imageAlign={imageAlign}
+            loading="lazy"
             data-testid="card-image"
           />
         </ImgArea>

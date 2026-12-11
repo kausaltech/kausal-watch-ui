@@ -19,11 +19,45 @@ export type Scalars = {
 
 export type ActionConfigInput = {
   decisionLevel?: InputMaybe<DecisionLevel>;
+  formula?: InputMaybe<Scalars['String']['input']>;
   group?: InputMaybe<Scalars['UUID']['input']>;
   noEffectValue?: InputMaybe<Scalars['Float']['input']>;
   nodeClass: Scalars['String']['input'];
-  parent?: InputMaybe<Scalars['String']['input']>;
+  parent?: InputMaybe<Scalars['UUID']['input']>;
 };
+
+/** One effect of the new action: the node it acts on, and the source of its numbers. */
+export type ActionEffectInput = {
+  /** Label of the action's output port (and new metric); defaults to the target's name. */
+  label?: InputMaybe<Scalars['String']['input']>;
+  /** Omitted: a new dataset with all categories. */
+  source?: InputMaybe<EffectSourceInput>;
+  /** The node the action acts on. It must have a single output port. */
+  targetNodeId: Scalars['UUID']['input'];
+};
+
+/** Where an effect lands. `outputPort`: on what a node gives its consumers, through a hook, in the years after the last historical year. `additiveInputOf`: into the additive input of a node of this instance, through an edge, in every year. */
+export type ActionEffectTargetInput = {
+  additiveInputOf?: InputMaybe<Scalars['UUID']['input']>;
+  outputPort?: InputMaybe<OutputPortRefInput>;
+};
+
+/** The action acts on another node's output port: its own output port is added to it. */
+export type ActionHookInput = {
+  /** The action's output port; may be omitted when the action has a single output. */
+  fromPortId?: InputMaybe<Scalars['UUID']['input']>;
+  /** ABSOLUTE: the action gives an amount in the target's unit. RELATIVE: it gives a share without a unit, -0.3 for -30 %, of the target's value before any action. Ignored when removing a hook. */
+  mode?: ActionHookMode;
+  /** The node the action acts on. */
+  targetNodeId: Scalars['UUID']['input'];
+  /** May be omitted when the node has a single output. */
+  targetPortId?: InputMaybe<Scalars['UUID']['input']>;
+};
+
+export enum ActionHookMode {
+  Absolute = 'ABSOLUTE',
+  Relative = 'RELATIVE'
+}
 
 /** An enumeration. */
 export enum ActionSortOrder {
@@ -35,9 +69,15 @@ export enum ActionSortOrder {
   Standard = 'STANDARD'
 }
 
-export type AllowedCombinationsRuleInput = {
-  enforcement: DatasetRuleEnforcement;
-};
+export enum AggregationBasis {
+  PublishedSum = 'PUBLISHED_SUM'
+}
+
+export enum AggregationExclusionReason {
+  NotFinal = 'NOT_FINAL',
+  NoInstance = 'NO_INSTANCE',
+  NoSubmission = 'NO_SUBMISSION'
+}
 
 export type AssignDimensionInput = {
   category: Scalars['String']['input'];
@@ -134,6 +174,19 @@ export type CompleteAssistantInvocationInput = {
   totalTokens?: InputMaybe<Scalars['Int']['input']>;
 };
 
+/** One effect of the new action: where it lands, and where its numbers come from. */
+export type CreateActionEffectInput = {
+  /** Label of the action's output port (and new metric); defaults to the target's name. */
+  label?: InputMaybe<Scalars['String']['input']>;
+  /** ABSOLUTE: a signed amount in the target's unit. RELATIVE: a share without a unit, -0.3 for -30 %, of the target's value before any action; only on an `outputPort` target. */
+  mode?: ActionHookMode;
+  /** Omitted: a new dataset with all categories. */
+  source?: InputMaybe<EffectSourceInput>;
+  target: ActionEffectTargetInput;
+  /** Cells to write into the new dataset, beside the zero it gets in the start year: a target value for one year, or a whole series. The years between are interpolated and the last value is held. Only with a new dataset. */
+  values?: InputMaybe<Array<EffectValueInput>>;
+};
+
 export type CreateActionGroupInput = {
   color?: InputMaybe<Scalars['String']['input']>;
   /** Optional UUID for the new action group. */
@@ -142,6 +195,29 @@ export type CreateActionGroupInput = {
   name: Scalars['String']['input'];
   nextSibling?: InputMaybe<Scalars['UUID']['input']>;
   previousSibling?: InputMaybe<Scalars['UUID']['input']>;
+};
+
+export type CreateActionInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  effects: Array<CreateActionEffectInput>;
+  /** UUID of the action group. */
+  group?: InputMaybe<Scalars['UUID']['input']>;
+  /** Derived from the name when omitted. */
+  identifier?: InputMaybe<Scalars['ID']['input']>;
+  name: Scalars['String']['input'];
+  /** Year of the zeros in the new dataset; defaults to the instance's last historical year. */
+  startYear?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type CreateActionOnNodesInput = {
+  effects: Array<ActionEffectInput>;
+  /** UUID of the action group. */
+  group?: InputMaybe<Scalars['UUID']['input']>;
+  /** Derived from the name when omitted. */
+  identifier?: InputMaybe<Scalars['ID']['input']>;
+  name: Scalars['String']['input'];
+  /** Year of the zeros in the new dataset; defaults to the instance's last historical year. */
+  startYear?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type CreateDataPointCommentInput = {
@@ -154,7 +230,11 @@ export type CreateDataPointCommentInput = {
 export type CreateDataPointInput = {
   date: Scalars['Date']['input'];
   dimensionCategoryIds?: InputMaybe<Array<Scalars['UUID']['input']>>;
+  /** How the value was obtained. */
+  evidenceKind?: InputMaybe<DataEvidenceKind>;
   metricId: Scalars['UUID']['input'];
+  /** Grade from one of the dataset's quality schemes. */
+  qualityLevelId?: InputMaybe<Scalars['UUID']['input']>;
   value?: InputMaybe<Scalars['Float']['input']>;
 };
 
@@ -173,9 +253,10 @@ export type CreateDatasetInput = {
   id?: InputMaybe<Scalars['UUID']['input']>;
   /** Optional identifier, unique within the instance. */
   identifier?: InputMaybe<Scalars['String']['input']>;
-  /** Metrics (value columns) of the dataset; at least one is required. */
-  metrics: Array<CreateDatasetMetricInput>;
+  /** Metrics for a new schema. Omit when using schemaId. */
+  metrics?: Array<CreateDatasetMetricInput>;
   name: Scalars['String']['input'];
+  schemaId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 export type CreateDatasetMetricInput = {
@@ -242,7 +323,6 @@ export type CreateNodeInput = {
   name?: Scalars['String']['input'];
   nodeGroup?: InputMaybe<Scalars['ID']['input']>;
   order?: InputMaybe<Scalars['Int']['input']>;
-  outputDimensions?: InputMaybe<Array<Scalars['String']['input']>>;
   outputMetrics?: InputMaybe<Array<OutputMetricInput>>;
   outputPorts?: InputMaybe<Array<OutputPortInput>>;
   params?: InputMaybe<Scalars['JSON']['input']>;
@@ -251,24 +331,46 @@ export type CreateNodeInput = {
   tags?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
+/** A scenario is created from a name. It gets no identifier, unless it takes a role, and is known by its UUID. Its parameter values are set with `setInstanceParameter`. */
 export type CreateScenarioInput = {
-  allActionsEnabled?: Scalars['Boolean']['input'];
-  identifier: Scalars['String']['input'];
-  instanceId: Scalars['ID']['input'];
-  kind?: Scalars['String']['input'];
+  /** Whether an action the scenario does not name is enabled. Defaults to the value of the scenario copied from, or else to false. */
+  allActionsEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  /** A scenario whose parameter values the new one starts with. They are copied once: the new scenario does not follow later changes to it. */
+  copyFrom?: InputMaybe<Scalars['UUID']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  /** Optional UUID for the new scenario. */
+  id?: InputMaybe<Scalars['UUID']['input']>;
+  isSelectable?: Scalars['Boolean']['input'];
+  /** The role the scenario takes: BASELINE or PROGRESS_TRACKING, when the instance has none yet. */
+  kind?: InputMaybe<ScenarioKind>;
   name: Scalars['String']['input'];
 };
+
+export enum DataEvidenceKind {
+  Estimated = 'ESTIMATED',
+  ExplicitZero = 'EXPLICIT_ZERO',
+  Observed = 'OBSERVED',
+  ProviderDefault = 'PROVIDER_DEFAULT'
+}
 
 export enum DataPointCommentReviewState {
   Resolved = 'RESOLVED',
   Unresolved = 'UNRESOLVED'
 }
 
-/** BLOCK_EDIT rules reject mutations that introduce new violations; BLOCK_PUBLISH rules allow edits but block publication while violations remain. */
-export enum DatasetRuleEnforcement {
-  BlockEdit = 'BLOCK_EDIT',
-  BlockPublish = 'BLOCK_PUBLISH'
+/** A group's role on a dataset. Viewers may read it, editors may also change its data. ADMIN, which also allows deleting the dataset, can be read but not granted: deleting datasets is left to instance admins. */
+export enum DatasetGrantRole {
+  Admin = 'ADMIN',
+  Editor = 'EDITOR',
+  Viewer = 'VIEWER'
 }
+
+/** A metric of an existing instance dataset. It must hold changes, not levels. */
+export type DatasetSourceInput = {
+  datasetId: Scalars['UUID']['input'];
+  /** May be omitted when the dataset has a single metric. */
+  metricId?: InputMaybe<Scalars['UUID']['input']>;
+};
 
 export enum DatasetSourceReferenceTarget {
   All = 'ALL',
@@ -320,7 +422,7 @@ export enum DimensionKind {
 
 export type DimensionSumRuleInput = {
   dimension: Scalars['String']['input'];
-  enforcement: DatasetRuleEnforcement;
+  enforcement: ValidationRuleEnforcement;
   target?: Scalars['Float']['input'];
   tolerance?: Scalars['Float']['input'];
 };
@@ -329,6 +431,39 @@ export type DimensionSumRuleInput = {
 export type EdgeTransformationInput = {
   assignDimension?: InputMaybe<AssignDimensionInput>;
   filterDimension?: InputMaybe<FilterDimensionInput>;
+};
+
+/** How much of the model editor the user may use: FULL is the whole editor; DATASETS, for a dataset contributor, is the datasets granted to them and the read-only context their editor needs. */
+export enum EditorAccess {
+  Datasets = 'DATASETS',
+  Full = 'FULL'
+}
+
+/** The categories of one dimension that an effect touches. */
+export type EffectCategoriesInput = {
+  categoryIds: Array<Scalars['UUID']['input']>;
+  dimensionId: Scalars['UUID']['input'];
+};
+
+/** One category of one dimension. */
+export type EffectCategoryInput = {
+  categoryId: Scalars['UUID']['input'];
+  dimensionId: Scalars['UUID']['input'];
+};
+
+/** Where an effect's numbers come from. They are added to the target, so they must be changes, not levels. */
+export type EffectSourceInput = {
+  dataset?: InputMaybe<DatasetSourceInput>;
+  newDataset?: InputMaybe<NewDatasetSourceInput>;
+  node?: InputMaybe<OutputPortRefInput>;
+};
+
+/** One cell of a new effect's data. */
+export type EffectValueInput = {
+  /** One category for each dimension of the effect; empty when it has none. */
+  categories?: Array<EffectCategoryInput>;
+  value: Scalars['Float']['input'];
+  year: Scalars['Int']['input'];
 };
 
 export type EnsureUnitInput = {
@@ -401,6 +536,32 @@ export enum FrameworksMeasureTemplatePriorityChoices {
   Medium = 'MEDIUM'
 }
 
+/** One year of a goal. */
+export type GoalValueInput = {
+  /** An amount in the node's unit; or, with a reference year, the change relative to that year's value: -0.65 is a reduction of 65 %. */
+  value: Scalars['Float']['input'];
+  year: Scalars['Int']['input'];
+};
+
+export enum IndicatorComposition {
+  None = 'NONE',
+  Sum = 'SUM',
+  WeightedMean = 'WEIGHTED_MEAN'
+}
+
+export enum IndicatorStatus {
+  Computed = 'COMPUTED',
+  NotComputable = 'NOT_COMPUTABLE'
+}
+
+export type InputPortBindingInput = {
+  datasetId?: InputMaybe<Scalars['UUID']['input']>;
+  metricId?: InputMaybe<Scalars['UUID']['input']>;
+  sourceNodeId?: InputMaybe<Scalars['UUID']['input']>;
+  sourcePortId?: InputMaybe<Scalars['UUID']['input']>;
+  transformations?: InputMaybe<Array<DatasetTransformationInput>>;
+};
+
 export type InputPortInput = {
   id?: InputMaybe<Scalars['UUID']['input']>;
   identifier?: InputMaybe<Scalars['String']['input']>;
@@ -426,8 +587,18 @@ export type InstanceContext = {
   version?: InputMaybe<Scalars['UUID']['input']>;
 };
 
+/** An instance's goal for an outcome node. */
+export type InstanceGoalInput = {
+  label?: InputMaybe<Scalars['String']['input']>;
+  /** If given, the values are changes relative to the node's value in this year, which has to be an inventory year of the instance. Omitted: the values are amounts. */
+  referenceYear?: InputMaybe<Scalars['Int']['input']>;
+  /** One or more years after the last inventory year. */
+  values: Array<GoalValueInput>;
+};
+
 export enum InstanceMemberRole {
   Admin = 'ADMIN',
+  Editor = 'EDITOR',
   Reviewer = 'REVIEWER',
   SuperAdmin = 'SUPER_ADMIN',
   Viewer = 'VIEWER'
@@ -469,8 +640,14 @@ export type NzcCityEssentialData = {
   temperature: LowHigh;
 };
 
+/** A new dataset owned by the action, with a zero in the start year for every kept category. */
+export type NewDatasetSourceInput = {
+  /** Narrowing of the target's categories, per dimension; a dimension not named keeps all of them. */
+  categories?: InputMaybe<Array<EffectCategoriesInput>>;
+};
+
 export type NoGapsRuleInput = {
-  enforcement?: DatasetRuleEnforcement;
+  enforcement?: ValidationRuleEnforcement;
 };
 
 export type NodeConfigInput = {
@@ -518,6 +695,12 @@ export enum OperationMessageKind {
   Warning = 'WARNING'
 }
 
+export enum OrganizationAccessRole {
+  Admin = 'ADMIN',
+  Editor = 'EDITOR',
+  Viewer = 'VIEWER'
+}
+
 export type OutputMetricInput = {
   columnId?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['String']['input'];
@@ -529,6 +712,7 @@ export type OutputMetricInput = {
 
 export type OutputPortInput = {
   columnId?: InputMaybe<Scalars['String']['input']>;
+  /** Asserted exact dimensions; null infers them from the inputs, an empty list asserts a scalar. */
   dimensions?: InputMaybe<Array<Scalars['String']['input']>>;
   id?: InputMaybe<Scalars['UUID']['input']>;
   identifier?: InputMaybe<Scalars['String']['input']>;
@@ -542,13 +726,48 @@ export type OutputPortInput = {
   unit: Scalars['String']['input'];
 };
 
-export type PipelineConfigInput = {
-  operations?: Array<PipelineOperationInput>;
+/** An output port of a node. */
+export type OutputPortRefInput = {
+  nodeId: Scalars['UUID']['input'];
+  /** May be omitted when the node has a single output. */
+  portId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
-export type PipelineOperationInput = {
-  operation: Scalars['String']['input'];
+export enum ParameterOwner {
+  Framework = 'FRAMEWORK',
+  Instance = 'INSTANCE'
+}
+
+/** A value for one parameter, in the field that matches its type. */
+export type ParameterValueInput = {
+  boolValue?: InputMaybe<Scalars['Boolean']['input']>;
+  id: Scalars['ID']['input'];
+  numberValue?: InputMaybe<Scalars['Float']['input']>;
+  stringValue?: InputMaybe<Scalars['String']['input']>;
 };
+
+export type PipelineConfigInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  operations: Scalars['JSON']['input'];
+  outputRef?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Whether each selected cell is checked, or their sum per year. */
+export enum PlausibilityAggregation {
+  Cell = 'CELL',
+  Sum = 'SUM'
+}
+
+export enum PlausibilityDenominator {
+  None = 'NONE',
+  Population = 'POPULATION'
+}
+
+/** Whether the bounds apply to the value, or to its ratio to an earlier year. */
+export enum PlausibilityReference {
+  Absolute = 'ABSOLUTE',
+  PreviousYear = 'PREVIOUS_YEAR'
+}
 
 /** Which slice of an instance to resolve. `PUBLISHED` (default) serves the latest published revision; `DRAFT` serves the editor's in-progress state and requires edit permission on the instance. */
 export enum PreviewMode {
@@ -564,7 +783,7 @@ export enum PrimaryLayoutClass {
   Outcome = 'OUTCOME'
 }
 
-/** How a problem is presented; every problem blocks publication. */
+/** How a problem or advisory finding is presented. */
 export enum ProblemSeverity {
   Error = 'ERROR',
   Warning = 'WARNING'
@@ -585,23 +804,14 @@ export type RenameColumnInput = {
 };
 
 export type RenameItemInput = {
+  allowMissing?: Scalars['Boolean']['input'];
   column: Scalars['String']['input'];
   newItem: Scalars['String']['input'];
   oldItem: Scalars['String']['input'];
 };
 
-export type RequiredCombinationGroupInput = {
-  combinations: Array<Scalars['UUID']['input']>;
-  id: Scalars['String']['input'];
-};
-
-export type RequiredCombinationsRuleInput = {
-  enforcement: DatasetRuleEnforcement;
-  groups: Array<RequiredCombinationGroupInput>;
-};
-
 export type RequiresMetricRuleInput = {
-  enforcement: DatasetRuleEnforcement;
+  enforcement: ValidationRuleEnforcement;
   metric: Scalars['String']['input'];
 };
 
@@ -622,9 +832,26 @@ export type SetForecastFromInput = {
   year: Scalars['Int']['input'];
 };
 
+/** Who may change a shape that a framework template declares. */
+export enum ShapeOwner {
+  Framework = 'FRAMEWORK',
+  Instance = 'INSTANCE'
+}
+
 export type SimpleConfigInput = {
   nodeClass: Scalars['String']['input'];
 };
+
+export enum SubmissionKind {
+  Inventory = 'INVENTORY'
+}
+
+export enum SubmissionStatus {
+  Draft = 'DRAFT',
+  Final = 'FINAL',
+  InReview = 'IN_REVIEW',
+  Superseded = 'SUPERSEDED'
+}
 
 export type TagOperationInput = {
   tag: Scalars['String']['input'];
@@ -645,10 +872,12 @@ export type UpdateDataPointCommentInput = {
   text?: InputMaybe<Scalars['String']['input']>;
 };
 
+/** Changes to a data point's value and evidence. Its coordinates (date, metric, dimension categories) are its identity and cannot be changed; to move a value, delete the data point and create a new one. */
 export type UpdateDataPointInput = {
-  date?: InputMaybe<Scalars['Date']['input']>;
-  dimensionCategoryIds?: InputMaybe<Array<Scalars['UUID']['input']>>;
-  metricId?: InputMaybe<Scalars['UUID']['input']>;
+  /** How the value was obtained; null clears it. A confirmed zero (EXPLICIT_ZERO) requires the value to be zero, and must be cleared or changed in the same write that changes the value. */
+  evidenceKind?: InputMaybe<DataEvidenceKind>;
+  /** Grade from one of the dataset's quality schemes; null clears it. */
+  qualityLevelId?: InputMaybe<Scalars['UUID']['input']>;
   value?: InputMaybe<Scalars['Float']['input']>;
 };
 
@@ -734,7 +963,6 @@ export type UpdateNodeInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   nodeGroup?: InputMaybe<Scalars['ID']['input']>;
   order?: InputMaybe<Scalars['Int']['input']>;
-  outputDimensions?: InputMaybe<Array<Scalars['String']['input']>>;
   outputMetrics?: InputMaybe<Array<OutputMetricInput>>;
   outputPorts?: InputMaybe<Array<OutputPortInput>>;
   params?: InputMaybe<Scalars['JSON']['input']>;
@@ -753,6 +981,7 @@ export type UpdateNodeLayoutInput = {
 /** Partial update of one output port. Unset fields are left untouched. */
 export type UpdateOutputPortInput = {
   columnId?: InputMaybe<Scalars['String']['input']>;
+  /** Asserted exact dimensions; null infers them from the inputs, an empty list asserts a scalar. */
   dimensions?: InputMaybe<Array<Scalars['String']['input']>>;
   identifier?: InputMaybe<Scalars['String']['input']>;
   isEditable?: InputMaybe<Scalars['Boolean']['input']>;
@@ -766,11 +995,16 @@ export type UpdateOutputPortInput = {
 export type UpdateScenarioInput = {
   allActionsEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
-  kind?: InputMaybe<Scalars['String']['input']>;
+  isSelectable?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
-  parameterOverrides?: InputMaybe<Scalars['JSON']['input']>;
-  scenarioId: Scalars['ID']['input'];
 };
+
+/** Which operation a validation problem blocks. BLOCK_EDIT rejects edits that introduce it; BLOCK_PUBLISH allows edits but blocks publication; BLOCK_SUBMISSION allows edits and publication but blocks finalising a submission. Each tier also blocks the ones after it. */
+export enum ValidationRuleEnforcement {
+  BlockEdit = 'BLOCK_EDIT',
+  BlockPublish = 'BLOCK_PUBLISH',
+  BlockSubmission = 'BLOCK_SUBMISSION'
+}
 
 export type ValidationRuleInput = {
   /** The rule; set exactly one variant field. */
@@ -781,16 +1015,15 @@ export type ValidationRuleInput = {
 
 /** One validation rule; exactly one variant field must be set. */
 export type ValidationRuleSpecInput = {
-  allowedCombinations?: InputMaybe<AllowedCombinationsRuleInput>;
   dimensionSum?: InputMaybe<DimensionSumRuleInput>;
   noGaps?: InputMaybe<NoGapsRuleInput>;
-  requiredCombinations?: InputMaybe<RequiredCombinationsRuleInput>;
   requiresMetric?: InputMaybe<RequiresMetricRuleInput>;
   valueRange?: InputMaybe<ValueRangeRuleInput>;
 };
 
 export type ValueRangeRuleInput = {
-  enforcement: DatasetRuleEnforcement;
+  allowZero?: Scalars['Boolean']['input'];
+  enforcement: ValidationRuleEnforcement;
   exclusiveMax?: Scalars['Boolean']['input'];
   exclusiveMin?: Scalars['Boolean']['input'];
   max?: InputMaybe<Scalars['Float']['input']>;

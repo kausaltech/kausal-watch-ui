@@ -430,7 +430,7 @@ export class PlanContext {
   async waitForLoadingFinished(page: Page) {
     await expect(page.locator('*[aria-busy=true]')).toHaveCount(0, { timeout: 30000 });
     await page.waitForLoadState('networkidle');
-    expect(this.failedAssetRequests, 'Some assets failed to load').toEqual([]);
+    expect(this.failedAssetRequests, 'No assets failed to load').toEqual([]);
   }
 
   async checkAccessibility(page: Page) {

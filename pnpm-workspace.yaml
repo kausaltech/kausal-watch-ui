@@ -13,6 +13,7 @@ allowBuilds:
   esbuild: false
   iframe-resizer: false
   libxmljs2: false
+  protobufjs: true
   sharp: false
   unrs-resolver: false
 hoistPattern:
@@ -31,3 +32,6 @@ publicHoistPattern:
   - '@kausal/themes'
   - '@kausal-private/themes-private'
 storeDir: .pnpm-store
+permissions:
+  '@apollo/client':
+    skills: false

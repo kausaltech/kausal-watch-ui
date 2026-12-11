@@ -1,9 +1,9 @@
+import type * as Types from './schema';
+
 /** Internal type. DO NOT USE DIRECTLY. */
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
-import type * as Types from './schema';
-
 export type SetNormalizationFromWidgetMutation_setNormalizer = { __typename: 'SetNormalizerMutation', ok: boolean };
 
 export type SetNormalizationFromWidgetMutation = { __typename: 'Mutation', setNormalizer: SetNormalizationFromWidgetMutation_setNormalizer };
@@ -15,6 +15,8 @@ export type SetNormalizationFromWidgetMutationVariables = Exact<{
 
 export type SetParameterMutation_setParameter_parameter_BoolParameterType = { __typename: 'BoolParameterType', isCustomized: boolean, boolValue: boolean | null, boolDefaultValue: boolean | null };
 
+export type SetParameterMutation_setParameter_parameter_ChoiceParameterType = { __typename: 'ChoiceParameterType', isCustomized: boolean };
+
 export type SetParameterMutation_setParameter_parameter_NumberParameterType = { __typename: 'NumberParameterType', isCustomized: boolean };
 
 export type SetParameterMutation_setParameter_parameter_StringParameterType = { __typename: 'StringParameterType', isCustomized: boolean };
@@ -23,6 +25,7 @@ export type SetParameterMutation_setParameter_parameter_UnknownParameterType = {
 
 export type SetParameterMutation_setParameter_parameter =
   | SetParameterMutation_setParameter_parameter_BoolParameterType
+  | SetParameterMutation_setParameter_parameter_ChoiceParameterType
   | SetParameterMutation_setParameter_parameter_NumberParameterType
   | SetParameterMutation_setParameter_parameter_StringParameterType
   | SetParameterMutation_setParameter_parameter_UnknownParameterType
@@ -168,6 +171,8 @@ export type ActionParameterFragment_NumberParameterType_unit = { __typename: 'Un
 
 type ActionParameter_BoolParameterType_Fragment = { __typename: 'BoolParameterType', id: string, label: string | null, description: string | null, nodeRelativeId: string | null, isCustomized: boolean, isCustomizable: boolean, boolValue: boolean | null, boolDefaultValue: boolean | null, node: ActionParameterFragment_node | null };
 
+type ActionParameter_ChoiceParameterType_Fragment = { __typename: 'ChoiceParameterType', id: string, label: string | null, description: string | null, nodeRelativeId: string | null, isCustomized: boolean, isCustomizable: boolean, node: ActionParameterFragment_node | null };
+
 type ActionParameter_NumberParameterType_Fragment = { __typename: 'NumberParameterType', minValue: number | null, maxValue: number | null, step: number | null, id: string, label: string | null, description: string | null, nodeRelativeId: string | null, isCustomized: boolean, isCustomizable: boolean, numberValue: number | null, numberDefaultValue: number | null, unit: ActionParameterFragment_NumberParameterType_unit | null, node: ActionParameterFragment_node | null };
 
 type ActionParameter_StringParameterType_Fragment = { __typename: 'StringParameterType', id: string, label: string | null, description: string | null, nodeRelativeId: string | null, isCustomized: boolean, isCustomizable: boolean, stringValue: string | null, stringDefaultValue: string | null, node: ActionParameterFragment_node | null };
@@ -176,6 +181,7 @@ type ActionParameter_UnknownParameterType_Fragment = { __typename: 'UnknownParam
 
 export type ActionParameterFragment =
   | ActionParameter_BoolParameterType_Fragment
+  | ActionParameter_ChoiceParameterType_Fragment
   | ActionParameter_NumberParameterType_Fragment
   | ActionParameter_StringParameterType_Fragment
   | ActionParameter_UnknownParameterType_Fragment
@@ -191,6 +197,8 @@ export type CausalGridNodeFragment_metricDim = { __typename: 'DimensionalMetricT
 
 export type CausalGridNodeFragment_parameters_BoolParameterType = { __typename: 'BoolParameterType', id: string, label: string | null, description: string | null, nodeRelativeId: string | null, isCustomized: boolean, isCustomizable: boolean, boolValue: boolean | null, boolDefaultValue: boolean | null, node: ActionParameterFragment_node | null };
 
+export type CausalGridNodeFragment_parameters_ChoiceParameterType = { __typename: 'ChoiceParameterType', id: string, label: string | null, description: string | null, nodeRelativeId: string | null, isCustomized: boolean, isCustomizable: boolean, node: ActionParameterFragment_node | null };
+
 export type CausalGridNodeFragment_parameters_NumberParameterType = { __typename: 'NumberParameterType', minValue: number | null, maxValue: number | null, step: number | null, id: string, label: string | null, description: string | null, nodeRelativeId: string | null, isCustomized: boolean, isCustomizable: boolean, numberValue: number | null, numberDefaultValue: number | null, unit: ActionParameterFragment_NumberParameterType_unit | null, node: ActionParameterFragment_node | null };
 
 export type CausalGridNodeFragment_parameters_StringParameterType = { __typename: 'StringParameterType', id: string, label: string | null, description: string | null, nodeRelativeId: string | null, isCustomized: boolean, isCustomizable: boolean, stringValue: string | null, stringDefaultValue: string | null, node: ActionParameterFragment_node | null };
@@ -199,6 +207,7 @@ export type CausalGridNodeFragment_parameters_UnknownParameterType = { __typenam
 
 export type CausalGridNodeFragment_parameters =
   | CausalGridNodeFragment_parameters_BoolParameterType
+  | CausalGridNodeFragment_parameters_ChoiceParameterType
   | CausalGridNodeFragment_parameters_NumberParameterType
   | CausalGridNodeFragment_parameters_StringParameterType
   | CausalGridNodeFragment_parameters_UnknownParameterType

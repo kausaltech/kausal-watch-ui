@@ -1,6 +1,5 @@
 import { use } from 'react';
 import type { ReactNode } from 'react';
-
 import { headers } from 'next/headers';
 import Script from 'next/script';
 
@@ -50,10 +49,6 @@ export default function LangLayout(props: Props) {
   return (
     <html lang={params.lang}>
       <body>
-        <Script id="global-this-polyfill" strategy="beforeInteractive">
-          {/* https://github.com/vercel/next.js/discussions/58818 */}
-          {`!function(t){function e(){var e=this||self;e.globalThis=e,delete t.prototype._T_}"object"!=typeof globalThis&&(this?e():(t.defineProperty(t.prototype,"_T_",{configurable:!0,get:e}),_T_))}(Object);`}
-        </Script>
         {/* Provide the public environment variables to the client */}
         <EnvProvider />
         <NextIntlClientProvider locale={params.lang} messages={messages}>

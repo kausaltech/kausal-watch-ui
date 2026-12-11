@@ -293,6 +293,7 @@ const testPlan = (planId: string) => {
     });
 
     test('search', async ({ page, ctx }) => {
+      test.skip(!ctx.plan.features.enableSearch, 'Search is disabled for the plan');
       const searchButton = page.getByTestId('nav-search-btn');
       await expect(searchButton).toBeVisible();
 
