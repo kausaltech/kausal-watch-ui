@@ -4,7 +4,6 @@
 import { NextRequest } from 'next/server';
 
 import { auth } from '@/config/auth';
-
 import { POST } from '../route';
 
 jest.mock('@/config/auth', () => ({ auth: jest.fn() }));
@@ -12,7 +11,7 @@ jest.mock('@common/env', () => ({ getWatchBackendUrl: () => 'https://backend.exa
 jest.mock('@sentry/nextjs', () => ({ captureException: jest.fn() }));
 
 const mockedAuth = auth as unknown as jest.Mock;
-const fetchMock = jest.fn<Promise<Response>, [string, RequestInit]>();
+const fetchMock = jest.fn<Promise<Response>, Parameters<typeof fetch>>();
 
 function exportRequest(body: unknown) {
   return new NextRequest('https://plan.example.com/api/export-actions', {
@@ -61,15 +60,15 @@ describe('POST /api/export-actions', () => {
 
     await POST(exportRequest(validBody));
 
-    const [url, init] = fetchMock.mock.calls[0];
-    const parsed = new URL(url);
+    const request = new Request(...fetchMock.mock.calls[0]);
+    const parsed = new URL(request.url);
     expect(`${parsed.origin}${parsed.pathname}`).toBe(
       'https://backend.example.com/report_export/my-plan/'
     );
     expect(parsed.searchParams.get('actions')).toBe('1,2');
     expect(parsed.searchParams.get('format')).toBe('csv');
     expect(parsed.searchParams.get('fields')).toBe('all');
-    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer id-token');
+    expect(request.headers.get('Authorization')).toBe('Bearer id-token');
   });
 
   it('exports visible columns anonymously without an ID token', async () => {
@@ -79,9 +78,9 @@ describe('POST /api/export-actions', () => {
     const response = await POST(exportRequest({ ...validBody, allFields: false }));
 
     expect(response.status).toBe(200);
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(new URL(url).searchParams.has('fields')).toBe(false);
-    expect(new Headers(init.headers).has('Authorization')).toBe(false);
+    const request = new Request(...fetchMock.mock.calls[0]);
+    expect(new URL(request.url).searchParams.has('fields')).toBe(false);
+    expect(request.headers.has('Authorization')).toBe(false);
   });
 
   it('refuses all fields without an ID token, without calling the backend', async () => {

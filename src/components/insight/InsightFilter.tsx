@@ -1,8 +1,10 @@
 import styled from '@emotion/styled';
 
+import { captureMessage } from '@sentry/nextjs';
 import { useTranslations } from 'next-intl';
 import { Typeahead } from 'react-bootstrap-typeahead';
 import 'react-bootstrap-typeahead/css/Typeahead.css';
+import type { Option } from 'react-bootstrap-typeahead/types/types';
 
 const StyledTypeahead = styled(Typeahead)`
   .rbt-close-content {
@@ -35,7 +37,7 @@ type TypeaheadOption = {
 
 function InsightFilter(props: InsightFilterProps) {
   const t = useTranslations();
-  const { nodes, activeFilterNode } = props;
+  const { nodes, activeFilterNode, onFilterNode } = props;
   const options: TypeaheadOption[] = nodes
     .filter((node) => node.indicator_level === 'strategic' || node.id == activeFilterNode)
     .map((node) => {
@@ -46,16 +48,14 @@ function InsightFilter(props: InsightFilterProps) {
       return out;
     });
 
-  function handleChange(data: TypeaheadOption[]) {
-    const selectedNode = data[0];
-    let nodeId: string | null;
-
-    if (selectedNode) {
-      nodeId = selectedNode.id;
+  function handleChange([node]: Option[]) {
+    if (node === undefined) {
+      onFilterNode(null);
+    } else if (typeof node !== 'string' && typeof node.id === 'string') {
+      onFilterNode(node.id);
     } else {
-      nodeId = null;
+      captureMessage('Invalid insight filter selection', { level: 'warning', extra: { node } });
     }
-    props.onFilterNode(nodeId);
   }
 
   let defaultSelected: TypeaheadOption[];

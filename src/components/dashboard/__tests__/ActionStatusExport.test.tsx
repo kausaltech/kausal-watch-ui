@@ -2,14 +2,13 @@ import userEvent from '@testing-library/user-event';
 import { useSession } from 'next-auth/react';
 
 import { render, screen, waitFor } from '@/tests/test-utils';
-
 import ActionStatusExport from '../ActionStatusExport';
 
 jest.mock('next-auth/react', () => ({ useSession: jest.fn() }));
 jest.mock('@/context/plan', () => ({ usePlan: () => ({ identifier: 'my-plan' }) }));
 
 const mockedUseSession = useSession as unknown as jest.Mock;
-const fetchMock = jest.fn<Promise<Response>, [string, RequestInit]>();
+const fetchMock = jest.fn<Promise<Response>, Parameters<typeof fetch>>();
 const createObjectURL = jest.fn(() => 'blob:export');
 
 const actions = [{ id: '1' }, { id: '2' }];
@@ -86,7 +85,7 @@ describe('ActionStatusExport', () => {
     await waitFor(() => expect(createObjectURL).toHaveBeenCalled());
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('/api/export-actions');
-    expect(JSON.parse(init.body as string)).toEqual({
+    expect(JSON.parse(init?.body as string)).toEqual({
       plan: 'my-plan',
       actions: ['1', '2'],
       format: 'xlsx',

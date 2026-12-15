@@ -18,7 +18,6 @@ import { DEFAULT_SIGNIFICANT_DIGITS } from '@common/utils/format';
 import { IndicatorNonQuantifiedGoal } from '@/common/__generated__/graphql';
 import { escapeHtml } from '@/common/utils';
 import { getDefaultColors } from '@/components/contentblocks/indicator-chart/indicator-chart-colors';
-
 import {
   type TimeResolution,
   compareDates,
@@ -177,15 +176,12 @@ export const resolveValueRounding = (valueRounding: number | null | undefined): 
   valueRounding ?? DEFAULT_SIGNIFICANT_DIGITS;
 
 /**
- * Safely format a number with null/NaN checks.
- * ECharts valueFormatters can receive null values from missing data points.
+ * ECharts supplies a number for category series and [date, value] for time
+ * series. Missing points have no formatted value.
  */
-export const formatNumber = (
-  value: number | null | undefined,
-  formatValue: FormatValue
-): string => {
-  if (value == null || Number.isNaN(value)) return '';
-  return formatValue(value);
+export const formatNumber = (value: unknown, formatValue: FormatValue): string => {
+  const pointValue: unknown = Array.isArray(value) ? value[1] : value;
+  return typeof pointValue === 'number' && !Number.isNaN(pointValue) ? formatValue(pointValue) : '';
 };
 
 /**
@@ -370,7 +366,7 @@ function alignToDates(
 
 /** Series tooltip showing values with the indicator's rounding. */
 const valueTooltip = (formatValue: FormatValue) => ({
-  valueFormatter: (val: number | null) => formatNumber(val, formatValue),
+  valueFormatter: (val: unknown) => formatNumber(val, formatValue),
 });
 
 /** Align time traces to the full axis-date range, padding gaps with nulls. */
@@ -806,16 +802,8 @@ export function buildTimeTooltipFormatter({
         return;
       }
 
-      // Extract value - could be number or [date, value] array
-      let value: number | null = null;
-      if (Array.isArray(typedParam.value)) {
-        value = typedParam.value[1];
-      } else if (typeof typedParam.value === 'number') {
-        value = typedParam.value;
-      }
-
-      if (value !== null && value !== undefined && !Number.isNaN(value)) {
-        const formattedValue = formatNumber(value, formatValue);
+      const formattedValue = formatNumber(typedParam.value, formatValue);
+      if (formattedValue) {
         rows.push(
           `${typedParam.marker || ''} ${escapeHtml(typedParam.seriesName)}: ${formattedValue} ${escapeHtml(yRange.unit)}<br/>`
         );

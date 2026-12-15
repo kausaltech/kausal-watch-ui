@@ -1,7 +1,6 @@
 'use client';
 
 import { type JSX, use, useEffect, useRef } from 'react';
-
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 
@@ -23,7 +22,7 @@ const UnknownWrapper = styled.div`
   padding: ${(props) => props.theme.spaces.s400};
 `;
 
-const EmbedContainer = styled(({ embedType, ...props }) => <Container {...props} />)`
+const EmbedContainer = styled(Container)`
   padding: ${(props) => props.theme.spaces.s150};
 `;
 
@@ -137,7 +136,7 @@ const EmbeddablePage = (props: Props) => {
     <EmbedContext.Provider value={embedContext}>
       <main data-testid="embed-page">
         <div ref={wrapperElement}>
-          <EmbedContainer embedType={embedType}>{component}</EmbedContainer>
+          <EmbedContainer>{component}</EmbedContainer>
         </div>
       </main>
     </EmbedContext.Provider>

@@ -1,7 +1,6 @@
 import React from 'react';
 
 import Alert from '@mui/material/Alert';
-
 import styled from '@emotion/styled';
 
 import { useTranslations } from 'next-intl';
@@ -19,7 +18,6 @@ import {
   mobileScrollableTableWrapperStyles,
   mobileStickyTableStyles,
 } from '@/components/common/stickyTableStyles';
-
 import Icon from '../common/Icon';
 import type { CategoryType, IndicatorListIndicator } from './IndicatorList';
 import IndicatorTableCell from './IndicatorTableCell';
@@ -27,8 +25,6 @@ import IndicatorTableHeader from './IndicatorTableHeader';
 import { groupIndicatorsByCommonCategory, indentationLevel } from './indicatorUtils';
 import type { SortState } from './indicatorUtils';
 import type { Hierarchy } from './process-indicators';
-
-export const isEmptyFilter = (val) => val == null || val === '';
 
 const TableWrapper = styled.div`
   /*div className="mt-5 mb-5 pb-5"*/

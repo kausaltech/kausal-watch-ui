@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
 import type { NextAuthRequest } from 'next-auth';
 import createIntlMiddleware from 'next-intl/middleware';
+import type { Bindings } from 'pino';
 
 import { HEALTH_CHECK_PUBLIC_PATH } from '@common/constants/routes.mjs';
 import { getSpotlightUrl, isLocalDev } from '@common/env';
@@ -60,7 +61,7 @@ function clearSessionCookies(response: NextResponse) {
 function getMiddlewareLogger(request: NextAuthRequest, host: string, pathname: string) {
   const reqId = request.headers.get('X-Correlation-ID') || generateCorrelationID();
   const span = Sentry.getActiveSpan();
-  const spanBindings = {};
+  const spanBindings: Bindings = {};
   if (span) {
     spanBindings[LOGGER_TRACE_ID] = span.spanContext().traceId;
     spanBindings[LOGGER_SPAN_ID] = span.spanContext().spanId;

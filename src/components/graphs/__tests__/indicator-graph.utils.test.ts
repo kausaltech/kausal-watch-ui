@@ -1,5 +1,4 @@
 import { IndicatorNonQuantifiedGoal } from '@/common/__generated__/graphql';
-
 import {
   applyGoalMarkers,
   buildGoalSeries,
@@ -7,6 +6,7 @@ import {
   buildTimeXAxis,
   collectChartDates,
   detectTimeDimension,
+  formatNumber,
   niceTickInterval,
   parseGraphSettings,
   tickSignificantDigits,
@@ -155,6 +155,16 @@ describe('detectTimeDimension', () => {
     expect(detectTimeDimension(noTimeSpec, [{ name: 'Value', x: ['Housing'], y: [1] }], [])).toBe(
       false
     );
+  });
+});
+
+describe('formatNumber', () => {
+  it('formats both scalar and dated values, including zero', () => {
+    const format = (value: number) => value.toFixed(1);
+    expect(formatNumber(12, format)).toBe('12.0');
+    expect(formatNumber(['2026-01-01', 0], format)).toBe('0.0');
+    expect(formatNumber(['2026-01-01', null], format)).toBe('');
+    expect(formatNumber('-', format)).toBe('');
   });
 });
 

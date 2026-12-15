@@ -2,7 +2,6 @@ import type { ReactElement } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import Alert from '@mui/material/Alert';
-
 import type { Theme } from '@emotion/react';
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
@@ -428,8 +427,8 @@ function IndicatorCausalVisualisation({ actionId }: IndicatorCausalVisualisation
       language: locale,
     };
     void aplans
-      .get('insight', { params })
-      .then((result: InsightData) => {
+      .get<InsightData>('insight', { params })
+      .then((result) => {
         setData(result);
         setIsLoaded(true);
       })

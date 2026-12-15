@@ -19,6 +19,12 @@ describe('createTooltipFormatter', () => {
     expect(text).toBe('Housing: 123,000 kt (71%)');
   });
 
+  it('formats each item when ECharts supplies an array', () => {
+    const formatter = createTooltipFormatter(null, seriesData, format, 'kt');
+    expect(formatter(seriesData as Params)).toBe('Housing: 123,000 kt<br/>Transport: 50 kt');
+    expect(formatter([])).toBe('');
+  });
+
   it('omits the unit suffix when the indicator has none', () => {
     const formatter = createTooltipFormatter(null, seriesData, format, '');
     const text = formatter({ name: 'Transport', value: 50, percent: 28.8 } as Params);

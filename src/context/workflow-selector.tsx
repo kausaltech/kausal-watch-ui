@@ -9,7 +9,7 @@ import { SELECTED_WORKFLOW_COOKIE_KEY, WORKFLOW_DEFAULT } from '@/constants/work
 
 interface WorkflowSelectorValue {
   workflow: WorkflowState | null;
-  setWorkflow: React.Dispatch<React.SetStateAction<WorkflowState | null>>;
+  setWorkflow: (workflow: WorkflowState | null) => void;
   workflowStates: PlanContextQuery['workflowStates'];
   loading: boolean;
   setLoading: React.Dispatch<React.SetStateAction<boolean>>;

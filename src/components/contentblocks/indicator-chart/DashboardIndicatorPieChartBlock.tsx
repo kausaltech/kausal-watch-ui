@@ -17,7 +17,6 @@ import useNumberFormatter from '@/common/numbers';
 import { escapeHtml } from '@/common/utils';
 import type { AriaDetail } from '@/components/graphs/indicator-graph-aria';
 import { useChartBackground } from '@/components/graphs/use-chart-background';
-
 import { getDefaultColors } from './indicator-chart-colors';
 import {
   type GraphsTheme,
@@ -163,7 +162,7 @@ export function createTooltipFormatter(
 ) {
   const showPercentage = showSegmentedPercentage(indicator?.unit, seriesData);
 
-  return (tooltipParams: CallbackDataParams) => {
+  const formatItem = (tooltipParams: CallbackDataParams) => {
     // The pie data is plain numbers, but the ECharts callback type is a broad
     // union — narrow before formatting
     const value = typeof tooltipParams.value === 'number' ? formatValue(tooltipParams.value) : '-';
@@ -176,6 +175,9 @@ export function createTooltipFormatter(
 
     return `${nameAndValue} (${Math.round(tooltipParams.percent)}%)`;
   };
+
+  return (params: CallbackDataParams | CallbackDataParams[]) =>
+    Array.isArray(params) ? params.map(formatItem).join('<br/>') : formatItem(params);
 }
 
 const DashboardIndicatorPieChartBlock = ({

@@ -5,7 +5,6 @@ import ButtonGroup from '@mui/material/ButtonGroup';
 import Collapse from '@mui/material/Collapse';
 import IconButton from '@mui/material/IconButton';
 import SvgIcon from '@mui/material/SvgIcon';
-
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
@@ -13,7 +12,7 @@ import escapeStringRegexp from 'escape-string-regexp';
 import { debounce } from 'lodash-es';
 import { useTranslations } from 'next-intl';
 import { readableColor } from 'polished';
-import { createFilter } from 'react-select';
+import { type OnChangeValue, createFilter } from 'react-select';
 
 import { transientOptions } from '@common/themes/styles/styled';
 
@@ -46,18 +45,14 @@ import type {
 } from '@/components/dashboard/ActionList';
 import type { PlanContextType } from '@/context/plan';
 import { usePlan } from '@/context/plan';
-
 import type { IndicatorListIndicator } from '../indicators/IndicatorList';
 
 type MultipleFilterValue = string[];
 type SingleFilterValue = string | undefined;
 
 export type FilterValue = MultipleFilterValue | SingleFilterValue;
-function isMultipleFilterValue(value: FilterValue): value is MultipleFilterValue {
-  return Array.isArray(value);
-}
-function isSingleFilterValue(value: FilterValue): value is SingleFilterValue {
-  return !isMultipleFilterValue(value);
+function firstFilterValue(value: FilterValue): SingleFilterValue {
+  return Array.isArray(value) ? value[0] : value;
 }
 export type Filters<Value extends FilterValue = FilterValue> = {
   [key: string]: Value;
@@ -290,15 +285,15 @@ function ActionListTextInput({
   );
 }
 
-type ActionListDropdownProps<Value extends FilterValue> = {
+type ActionListDropdownProps = {
   id: string;
   label: string;
   helpText?: string;
   showAllLabel?: string;
-  currentValue: Value;
-  onChange: FilterChangeCallback<Value>;
+  currentValue: FilterValue;
+  onChange: FilterChangeCallback<FilterValue>;
   options: SelectDropdownOption[];
-  isMulti: Value extends MultipleFilterValue ? boolean : false;
+  isMulti: boolean;
 };
 
 const filterOption = createFilter({
@@ -309,7 +304,7 @@ const filterOption = createFilter({
   trim: true,
 });
 
-function ActionListDropdownInput<Value extends FilterValue>(props: ActionListDropdownProps<Value>) {
+function ActionListDropdownInput(props: ActionListDropdownProps) {
   const { id, label, helpText, currentValue, onChange, showAllLabel, options, isMulti } = props;
   // check if we need to inverse component colors depending on section bg
   const theme = useTheme();
@@ -317,41 +312,27 @@ function ActionListDropdownInput<Value extends FilterValue>(props: ActionListDro
     readableColor(theme.neutralLight, theme.themeColors.black, theme.themeColors.white) ===
     theme.themeColors.white;
   const callback = useCallback(
-    (
-      option: Value extends MultipleFilterValue
-        ? SelectDropdownOption[]
-        : SelectDropdownOption | null
-    ) => {
-      // Found no way to automatically narrow the type of option (or currentValue)
-      if (isMulti) {
-        (onChange as FilterChangeCallback<MultipleFilterValue>)(
-          id,
-          ((option as SelectDropdownOption[] | null) ?? []).map((o) => o.id)
-        );
-        return;
+    (selection: OnChangeValue<SelectDropdownOption, boolean>) => {
+      if (selection === null || 'id' in selection) {
+        onChange(id, selection?.id);
       } else {
-        (onChange as FilterChangeCallback<SingleFilterValue>)(
+        onChange(
           id,
-          (option as SelectDropdownOption | null)?.id
+          selection.map((option) => option.id)
         );
-        return;
       }
     },
-    [id, onChange, isMulti]
+    [id, onChange]
   );
 
-  let selectedOption: SelectDropdownOption[] | SelectDropdownOption | null;
-  if (isSingleFilterValue(currentValue)) {
-    selectedOption = currentValue ? (options.find((opt) => opt.id === currentValue) ?? null) : null;
-  } else {
-    selectedOption =
-      currentValue.length === 0
-        ? []
-        : options.filter((opt) => currentValue.find((v) => opt.id === v));
-  }
+  // A single selection in the URL can belong to a multi-select.
+  const selectedIds = Array.isArray(currentValue) ? currentValue : [currentValue];
+  const selectedOption = isMulti
+    ? options.filter((option) => selectedIds.includes(option.id))
+    : (options.find((option) => option.id === selectedIds[0]) ?? null);
 
   return (
-    <SelectDropdown<SelectDropdownOption>
+    <SelectDropdown
       label={label}
       id={`${id}-field`}
       name={id}
@@ -460,7 +441,7 @@ function buildBadges(
   return uniqueFilters
     .map((filter) => {
       const rawValue = activeFilters[filter.id];
-      const values = isSingleFilterValue(rawValue) ? [rawValue] : rawValue;
+      const values = Array.isArray(rawValue) ? rawValue : [rawValue];
 
       return values.map((value) => {
         const label = getBadgeLabel(filter, value, activeFilters);
@@ -543,7 +524,7 @@ type FilterItem = ActionListAction | IndicatorListIndicator;
 
 type FilterKind = 'text' | 'select' | 'category-buttons' | 'responsible-party' | 'hidden-toggle';
 
-export type ActionListFilter<Value extends FilterValue = FilterValue> = {
+export type ActionListFilter = {
   id: string;
   kind: FilterKind;
   useValueFilterId?: string;
@@ -556,9 +537,20 @@ export type ActionListFilter<Value extends FilterValue = FilterValue> = {
   label: string;
   helpText?: string;
   showAllLabel: string;
-  filterAction: (value: Value, item: FilterItem) => boolean;
+  filterAction: (value: FilterValue, item: FilterItem) => boolean;
   inputRef?: Ref<HTMLInputElement>;
 };
+
+// A URL can supply one value or several. Category filters handle their own
+// intersection logic. The other filters match any selected value.
+function matchAny(
+  matches: (value: string, item: FilterItem) => boolean
+): ActionListFilter['filterAction'] {
+  return (value, item) => {
+    if (Array.isArray(value)) return value.length === 0 || value.some((v) => matches(v, item));
+    return !value || matches(value, item);
+  };
+}
 
 function createSelectFilter(opts: {
   id: string;
@@ -599,15 +591,7 @@ function createSelectFilter(opts: {
     md,
     lg,
     useValueFilterId,
-    filterAction: (value, item) => {
-      if (Array.isArray(value)) {
-        if (value.length === 0) return true;
-        return value.some((v) => matchesSingle(v, item));
-      }
-
-      if (!value) return true;
-      return matchesSingle(value, item);
-    },
+    filterAction: matchAny(matchesSingle),
   };
 }
 
@@ -615,7 +599,7 @@ function createActionNameFilter(
   plan: PlanContextType,
   t: TFunction,
   actionTerm?: string
-): ActionListFilter<string | undefined> {
+): ActionListFilter {
   const hasActionIdentifiers = plan.features.hasActionIdentifiers;
   const actionTermContext =
     actionTerm === 'INDICATOR' ? getIndicatorTermContext(plan) : getActionTermContext(plan);
@@ -633,9 +617,7 @@ function createActionNameFilter(
     helpText: undefined,
     showAllLabel: t('filter-text-default'),
     inputRef: ref,
-    filterAction: (value, action) => {
-      if (!value) return true;
-
+    filterAction: matchAny((value, action) => {
       const searchStr = escapeStringRegexp(value.toLowerCase());
       let searchTarget = action.name.replace(/\u00AD/g, '').toLowerCase();
 
@@ -644,7 +626,7 @@ function createActionNameFilter(
       }
 
       return searchTarget.search(searchStr) !== -1;
-    },
+    }),
   };
 }
 
@@ -653,7 +635,7 @@ function createContinuousActionFilter(opts: {
   showAllLabel: string;
   options: ActionListFilterOption[];
   helpText?: string;
-}): ActionListFilter<string | undefined> {
+}): ActionListFilter {
   const { label, showAllLabel, options, helpText } = opts;
 
   return {
@@ -668,20 +650,19 @@ function createContinuousActionFilter(opts: {
     label,
     helpText,
     showAllLabel,
-    filterAction: (value, action) => {
-      if (!value) return true;
-      const actionItem = action as ActionListAction;
-      if (value === 'continuous') return actionItem.scheduleContinuous === true;
-      if (value === 'non_continuous') return actionItem.scheduleContinuous === false;
+    filterAction: matchAny((value, action) => {
+      if (action.__typename !== 'Action') return false;
+      if (value === 'continuous') return action.scheduleContinuous === true;
+      if (value === 'non_continuous') return action.scheduleContinuous === false;
       return true;
-    },
+    }),
   };
 }
 
 function createAttributeTypeFilter(
   config: ActionListActionAttributeTypeFilterBlock,
   t: TFunction
-): ActionListFilter<string | undefined> {
+): ActionListFilter {
   const att = config.attributeType;
   const options = att.choiceOptions.map((choice) => ({
     id: choice.id,
@@ -700,14 +681,13 @@ function createAttributeTypeFilter(
     label: att.name,
     helpText: att.helpText ?? undefined,
     showAllLabel: config.showAllLabel || t('filter-all-categories'),
-    filterAction: (value, action) => {
-      if (!value) return true;
-
-      return (action as ActionListAction).attributes.some((actAtt) => {
+    filterAction: matchAny((value, action) => {
+      if (action.__typename !== 'Action') return false;
+      return action.attributes.some((actAtt) => {
         if (actAtt.__typename !== 'AttributeChoice') return false;
         return actAtt.choice?.id === value;
       });
-    },
+    }),
   };
 }
 
@@ -716,7 +696,7 @@ function createCategoryFilter(
   filterByCommonCategory: boolean,
   plan: PlanContextType,
   t: TFunction
-): ActionListFilter<FilterValue> {
+): ActionListFilter {
   const ct = config.categoryType!;
   const style = config.style === 'dropdown' ? 'dropdown' : 'buttons';
   const depth = config.depth ?? (style === 'dropdown' ? 2 : 1);
@@ -790,7 +770,7 @@ function createCategoryFilter(
     helpText: ct.helpText ?? undefined,
     showAllLabel,
     filterAction: (value, action) => {
-      if (isSingleFilterValue(value)) {
+      if (!Array.isArray(value)) {
         return filterSingleCategory(action, value);
       }
       return value.every((v) => filterSingleCategory(action, v));
@@ -807,7 +787,7 @@ function createResponsiblePartyFilter(
     fieldHelpText?: string | null;
     showAllLabel?: string | null;
   }
-): ActionListFilter<string | undefined> {
+): ActionListFilter {
   const orgTermContext = { context: plan.generalContent.organizationTerm };
 
   const sortedOrgs = sortDepthFirst(
@@ -841,12 +821,11 @@ function createResponsiblePartyFilter(
     label,
     helpText,
     showAllLabel,
-    filterAction: (value, action) => {
-      if (!value) return true;
-      const actionItem = action as ActionListAction;
-      if (actionItem.primaryOrg?.id === value) return true;
+    filterAction: matchAny((value, action) => {
+      if (action.__typename !== 'Action') return false;
+      if (action.primaryOrg?.id === value) return true;
 
-      return actionItem.responsibleParties.some((rp) => {
+      return action.responsibleParties.some((rp) => {
         let org: ActionListOrganization | null = rp.organization as ActionListOrganization;
         while (org) {
           if (org.id === value) return true;
@@ -854,11 +833,11 @@ function createResponsiblePartyFilter(
         }
         return false;
       });
-    },
+    }),
   };
 }
 
-function createPrimaryResponsiblePartyFilter(t: TFunction): ActionListFilter<string | undefined> {
+function createPrimaryResponsiblePartyFilter(t: TFunction): ActionListFilter {
   return {
     id: FILTER_IDS.PRIMARY_RESPONSIBLE_PARTY,
     useValueFilterId: FILTER_IDS.RESPONSIBLE_PARTY,
@@ -871,17 +850,16 @@ function createPrimaryResponsiblePartyFilter(t: TFunction): ActionListFilter<str
     label: t('filter-primary-responsible-party'),
     helpText: undefined,
     showAllLabel: '',
-    filterAction: (value, action) => {
-      if (!value) return true;
-      const actionItem = action as ActionListAction;
+    filterAction: matchAny((value, action) => {
+      if (action.__typename !== 'Action') return false;
 
       return (
-        actionItem.primaryOrg?.id === value ||
-        actionItem.responsibleParties.some(
+        action.primaryOrg?.id === value ||
+        action.responsibleParties.some(
           (rp) => rp.role === ActionResponsiblePartyRole.Primary && rp.organization.id === value
         )
       );
-    },
+    }),
   };
 }
 
@@ -923,7 +901,7 @@ const FilterField = React.memo(function FilterField({
           label={filter.label}
           placeholder={filter.showAllLabel}
           onChange={onChange}
-          currentValue={value as string | undefined}
+          currentValue={firstFilterValue(value)}
           inputRef={filter.inputRef}
         />
       </FilterColumn>
@@ -931,7 +909,7 @@ const FilterField = React.memo(function FilterField({
   }
 
   if (filter.kind === 'responsible-party') {
-    const currentValue = value as string | undefined;
+    const currentValue = firstFilterValue(value);
 
     return (
       <FilterColumn sm={filter.sm} md={filter.md} lg={filter.lg} key={filter.id}>
@@ -969,7 +947,7 @@ const FilterField = React.memo(function FilterField({
   }
 
   if (filter.kind === 'category-buttons') {
-    const selectedValue = value as string | undefined;
+    const selectedValue = firstFilterValue(value);
     const showAllSelected = selectedValue === undefined;
 
     return (
@@ -1171,9 +1149,9 @@ function ActionListFilters(props: ActionListFiltersProps) {
                     filter={filter}
                     onChange={updateFilter}
                     value={filterState[filter.id]}
-                    primaryResponsibleParty={
-                      filterState[FILTER_IDS.PRIMARY_RESPONSIBLE_PARTY] as string | undefined
-                    }
+                    primaryResponsibleParty={firstFilterValue(
+                      filterState[FILTER_IDS.PRIMARY_RESPONSIBLE_PARTY]
+                    )}
                   />
                 ))}
                 {section.id === 'main' && (
@@ -1309,16 +1287,13 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
               t('filter-phase-help', getActionTermContext(plan)) ??
               '',
             showAllLabel: asNonEmptyString(phaseBlock.showAllLabel) ?? t('filter-all-phases'),
-            filterAction: (val: string, act: ActionListAction) => {
-              if (act.implementationPhase?.identifier === val) return true;
-              return false;
-            },
           };
           filters.push(
             createSelectFilter({
               ...phaseOpts,
               isMulti: true,
-              matchesSingle: phaseOpts.filterAction,
+              matchesSingle: (val, act) =>
+                act.__typename === 'Action' && act.implementationPhase?.identifier === val,
             })
           );
           break;
@@ -1342,16 +1317,13 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
               t('filter-status-help', getActionTermContext(plan)) ??
               '',
             showAllLabel: asNonEmptyString(statusBlock.showAllLabel) ?? t('filter-all-statuses'),
-            filterAction: (val: string, act: ActionListAction) => {
-              if (act.status?.identifier === val) return true;
-              return false;
-            },
           };
           filters.push(
             createSelectFilter({
               ...statusOpts,
               isMulti: true,
-              matchesSingle: statusOpts.filterAction,
+              matchesSingle: (val, act) =>
+                act.__typename === 'Action' && act.status?.identifier === val,
             })
           );
           break;
@@ -1377,16 +1349,13 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
             showAllLabel:
               asNonEmptyString(primaryOrgBlock.showAllLabel) ??
               t('filter-all-organizations', { context: 'other' }),
-            filterAction: (val: string, act: ActionListAction) => {
-              if (act.primaryOrg?.id === val) return true;
-              return false;
-            },
           };
           filters.push(
             createSelectFilter({
               ...primaryOrgOpts,
               isMulti: true,
-              matchesSingle: primaryOrgOpts.filterAction,
+              matchesSingle: (val, act) =>
+                act.__typename === 'Action' && act.primaryOrg?.id === val,
             })
           );
           break;
@@ -1410,16 +1379,13 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
               t('filter-schedule-help', getActionTermContext(plan)) ??
               '',
             showAllLabel: asNonEmptyString(scheduleBlock.showAllLabel) ?? t('filter-all-schedules'),
-            filterAction: (val: string, act: ActionListAction) => {
-              if (act.schedule.some((sch) => sch.id === val)) return true;
-              return false;
-            },
           };
           filters.push(
             createSelectFilter({
               ...scheduleOpts,
               isMulti: true,
-              matchesSingle: scheduleOpts.filterAction,
+              matchesSingle: (val, act) =>
+                act.__typename === 'Action' && act.schedule.some((sch) => sch.id === val),
             })
           );
           break;
@@ -1441,13 +1407,12 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
               t('filter-plan-help', getActionTermContext(plan)) ??
               '',
             showAllLabel: asNonEmptyString(planFilterBlock.showAllLabel) ?? t('filter-all-plans'),
-            filterAction: (val: string, act: ActionListAction) => act.plan?.id === val,
           };
           filters.push(
             createSelectFilter({
               ...planOpts,
               isMulti: true,
-              matchesSingle: planOpts.filterAction,
+              matchesSingle: (val, act) => act.__typename === 'Action' && act.plan?.id === val,
             })
           );
           break;
@@ -1494,16 +1459,13 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
                   helpText: ('fieldHelpText' in block ? block.fieldHelpText : null) ?? '',
                   showAllLabel:
                     ('showAllLabel' in block ? block.showAllLabel : null) ?? 'All levels',
-                  filterAction: (val: string, act: IndicatorListIndicator) => {
-                    if (act.level === val) return true;
-                    return false;
-                  },
                 };
                 filters.push(
                   createSelectFilter({
                     ...levelOpts,
                     isMulti: true,
-                    matchesSingle: levelOpts.filterAction,
+                    matchesSingle: (val, act) =>
+                      act.__typename === 'Indicator' && act.level === val,
                   })
                 );
                 break;
@@ -1514,15 +1476,12 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
                   options: [],
                   label: ('fieldLabel' in block ? block.fieldLabel : null) ?? t('organization'),
                   showAllLabel: 'This filter is not currently supported',
-                  filterAction: () => {
-                    return false;
-                  },
                 };
                 filters.push(
                   createSelectFilter({
                     ...organizationOpts,
                     isMulti: true,
-                    matchesSingle: organizationOpts.filterAction,
+                    matchesSingle: () => false,
                   })
                 );
                 break;
@@ -1548,16 +1507,12 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
           label: t('filter-impact'),
           helpText: t('filter-impact-help', getActionTermContext(plan)) || '',
           showAllLabel: t('filter-all-impacts'),
-          filterAction: (val: string, act: ActionListAction) => {
-            if (act.impact?.id === val) return true;
-            return false;
-          },
         };
         filters.push(
           createSelectFilter({
             ...opts,
             isMulti: true,
-            matchesSingle: opts.filterAction,
+            matchesSingle: (val, act) => act.__typename === 'Action' && act.impact?.id === val,
           })
         );
       }

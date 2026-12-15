@@ -13,6 +13,7 @@ import Select, {
   type GroupBase,
   type MultiValueProps,
   type NoticeProps,
+  type OnChangeValue,
   type OptionProps,
   type Props as ReactSelectProps,
   type Theme as SelectTheme,
@@ -66,17 +67,17 @@ const DropdownLabel = styled.div<{ $primary: boolean }>`
   line-height: ${(props) => props.theme.lineHeightSm};
 `;
 
-function getSelectStyles<Option extends SelectDropdownOption>(
+function getSelectStyles<Multi extends boolean>(
   theme: Theme,
-  multi: boolean,
+  multi: Multi,
   size: string = ''
-): StylesConfig<Option, boolean> {
+): StylesConfig<SelectDropdownOption, Multi> {
   const suffix = size ? `-${size}` : '';
   const inputHeight =
     `calc((${theme.inputLineHeight}*${theme.fontSizeBase}) +` +
     ` (${theme.inputPaddingY}*2) + (${theme.inputBorderWidth}*2))`;
 
-  const styles: StylesConfig<Option, boolean> = {
+  const styles: StylesConfig<SelectDropdownOption, Multi> = {
     control: (provided, { isDisabled, isFocused }) => ({
       ...provided,
       backgroundColor: `var(--bs-select${isDisabled ? '-disabled' : ''}-bg)`,
@@ -187,7 +188,9 @@ function IndicatorSeparator() {
   return null;
 }
 
-function DropdownIndicator(props: DropdownIndicatorProps<SelectDropdownOption, boolean>) {
+function DropdownIndicator<Multi extends boolean>(
+  props: DropdownIndicatorProps<SelectDropdownOption, Multi>
+) {
   return (
     <components.DropdownIndicator {...props}>
       <span></span>
@@ -199,7 +202,9 @@ function DropdownIndicator(props: DropdownIndicatorProps<SelectDropdownOption, b
  * react-select's clear indicator only reacts to the mouse. This one is also a
  * button that keyboard users can reach and press.
  */
-function ClearIndicator(props: ClearIndicatorProps<SelectDropdownOption, boolean>) {
+function ClearIndicator<Multi extends boolean>(
+  props: ClearIndicatorProps<SelectDropdownOption, Multi>
+) {
   const { clearValue, selectProps, innerProps } = props;
   const clearLabel = useContext(ClearLabelContext);
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -246,7 +251,9 @@ const CountContainer = styled.span`
 
 const Counter = ({ count }: { count: number }) => <CountContainer> + {count}</CountContainer>;
 
-const ValueContainer = (props: ValueContainerProps<SelectDropdownOption, boolean>) => {
+const ValueContainer = <Multi extends boolean>(
+  props: ValueContainerProps<SelectDropdownOption, Multi>
+) => {
   const { children, ...rest } = props;
   const [firstChild, ...remainingChildren] = children as React.ReactNode[];
   const realChildren =
@@ -260,7 +267,7 @@ const ValueContainer = (props: ValueContainerProps<SelectDropdownOption, boolean
   return <components.ValueContainer {...rest}>{realChildren}</components.ValueContainer>;
 };
 
-const MultiValue = (props: MultiValueProps<SelectDropdownOption, boolean>) => {
+const MultiValue = <Multi extends boolean>(props: MultiValueProps<SelectDropdownOption, Multi>) => {
   const { data, ...rest } = props;
   const newData = {
     id: '__combined__',
@@ -270,7 +277,7 @@ const MultiValue = (props: MultiValueProps<SelectDropdownOption, boolean>) => {
   return <components.SingleValue data={newData} {...rest}></components.SingleValue>;
 };
 
-const Option = (props: OptionProps<SelectDropdownOption, boolean>) => {
+const Option = <Multi extends boolean>(props: OptionProps<SelectDropdownOption, Multi>) => {
   const { data, children, options } = props;
   const indent = data.indent ?? 0;
   const isHierarchical: boolean = options.some((o) => 'indent' in o && (o.indent ?? 0) > 0);
@@ -291,7 +298,9 @@ const Option = (props: OptionProps<SelectDropdownOption, boolean>) => {
 };
 
 // A listbox may only contain options, so the message is a disabled one
-const NoOptionsMessage = (props: NoticeProps<SelectDropdownOption, boolean>) => (
+const NoOptionsMessage = <Multi extends boolean>(
+  props: NoticeProps<SelectDropdownOption, Multi>
+) => (
   <components.NoOptionsMessage
     {...props}
     innerProps={{ ...props.innerProps, role: 'option', 'aria-disabled': true }}
@@ -310,8 +319,8 @@ export interface SelectDropdownOption {
   indent?: number;
 }
 
-type SelectDropdownProps<Option extends SelectDropdownOption> = Omit<
-  ReactSelectProps<Option, boolean>,
+type SelectDropdownProps<Multi extends boolean> = Omit<
+  ReactSelectProps<SelectDropdownOption, Multi>,
   'isMulti' | 'value' | 'onChange'
 > & {
   id: string;
@@ -319,14 +328,14 @@ type SelectDropdownProps<Option extends SelectDropdownOption> = Omit<
   size?: string;
   helpText?: string;
   invert?: boolean;
-  isMulti: boolean;
-  value: SelectDropdownOption[] | SelectDropdownOption | null;
-  onChange: (option: SelectDropdownOption[] | SelectDropdownOption | null) => void;
+  isMulti: Multi;
+  value: OnChangeValue<SelectDropdownOption, Multi>;
+  onChange: (option: OnChangeValue<SelectDropdownOption, Multi>) => void;
 };
 
-type SelectAriaLiveMessages = AriaLiveMessages<
+type SelectAriaLiveMessages<Multi extends boolean> = AriaLiveMessages<
   SelectDropdownOption,
-  boolean,
+  Multi,
   GroupBase<SelectDropdownOption>
 >;
 
@@ -339,10 +348,10 @@ function getPosition(items: readonly unknown[] | undefined, item: unknown) {
  * react-select hard-codes its menu notices and screen-reader announcements in
  * English. These follow its defaults, but come from our message files.
  */
-function useSelectMessages(label: string | undefined) {
+function useSelectMessages<Multi extends boolean>(label: string | undefined) {
   const t = useTranslations();
 
-  const ariaLiveMessages: SelectAriaLiveMessages = {
+  const ariaLiveMessages: SelectAriaLiveMessages<Multi> = {
     guidance: (props) => {
       switch (props.context) {
         case 'menu':
@@ -411,9 +420,9 @@ function useSelectMessages(label: string | undefined) {
 }
 
 // Keep the theme hooks alongside react-select's prefix and any caller-supplied classes.
-function getSelectClassNames<Option extends SelectDropdownOption>(
-  classNames: ReactSelectProps<Option, boolean>['classNames']
-): ReactSelectProps<Option, boolean>['classNames'] {
+function getSelectClassNames<Multi extends boolean>(
+  classNames: ReactSelectProps<SelectDropdownOption, Multi>['classNames']
+): ReactSelectProps<SelectDropdownOption, Multi>['classNames'] {
   return {
     ...classNames,
     control: (state) =>
@@ -424,23 +433,13 @@ function getSelectClassNames<Option extends SelectDropdownOption>(
   };
 }
 
-function SelectDropdown<Option extends SelectDropdownOption>(props: SelectDropdownProps<Option>) {
-  const {
-    size,
-    id,
-    label,
-    value,
-    onChange,
-    helpText,
-    invert,
-    isMulti = false,
-    classNames,
-    ...rest
-  } = props;
+function SelectDropdown<Multi extends boolean>(props: SelectDropdownProps<Multi>) {
+  const { size, id, label, value, onChange, helpText, invert, isMulti, classNames, ...rest } =
+    props;
   const theme = useTheme();
   const t = useTranslations();
-  const selectMessages = useSelectMessages(label);
-  const styles = getSelectStyles(theme, props.isMulti === true, size);
+  const selectMessages = useSelectMessages<Multi>(label);
+  const styles = getSelectStyles(theme, isMulti, size);
   const hydrated = useHydrated();
 
   /* Do not wrap the tooltip icon on a new line alone */
@@ -469,7 +468,7 @@ function SelectDropdown<Option extends SelectDropdownOption>(props: SelectDropdo
         <ClearLabelContext.Provider
           value={label ? `${t('filter-clear')}: ${label}` : t('filter-clear')}
         >
-          <Select<SelectDropdownOption, boolean>
+          <Select<SelectDropdownOption, Multi>
             inputId={id}
             isMulti={isMulti}
             components={getCustomComponents(isMulti)}
@@ -492,9 +491,7 @@ function SelectDropdown<Option extends SelectDropdownOption>(props: SelectDropdo
                 />
               );
             }}
-            onChange={(newValue) =>
-              onChange(newValue as SelectDropdownOption[] | SelectDropdownOption | null)
-            }
+            onChange={(selection) => onChange(selection)}
             {...rest}
           />
         </ClearLabelContext.Provider>

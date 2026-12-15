@@ -1,6 +1,5 @@
 import type React from 'react';
 import { type ComponentProps, type PropsWithChildren, type ReactNode, forwardRef } from 'react';
-
 import NextLink, { type LinkProps } from 'next/link';
 
 import { useLocale } from 'next-intl';
@@ -8,7 +7,6 @@ import { useLocale } from 'next-intl';
 import { ACTIONS_PATH, INDICATORS_PATH, MODEL_NODES_PATH } from '@/constants/routes';
 import { usePlan } from '@/context/plan';
 import { isAbsoluteUrl, stripLocaleAndPlan, stripSlashes } from '@/utils/urls';
-
 import type { PlanContextFragment } from './__generated__/graphql';
 import { getCategoryString } from './categories';
 
@@ -70,9 +68,9 @@ export function getActiveBranch(pathname: string, locale: string) {
   return currentRootPath;
 }
 
-export function getIndicatorLinkProps(id) {
+export function getIndicatorLinkProps(id?: string | number) {
   return {
-    href: `/indicators/${id}`,
+    href: id == null ? INDICATORS_PATH : `${INDICATORS_PATH}/${id}`,
   };
 }
 
@@ -87,7 +85,7 @@ export function getActionLinkProps(id: string, planUrl?: string) {
   };
 }
 
-export const replaceHashWithoutScrolling = (hash) =>
+export const replaceHashWithoutScrolling = (hash?: string) =>
   window.history.replaceState(
     {}, // state, not used
     '', // title, not used
@@ -211,7 +209,7 @@ export function ActionListLink(props: PropsWithChildren<OtherLinkProps & ActionL
 ActionListLink.getLinkProps = (opts: ActionListLinkProps, rest?: OtherLinkProps) => {
   const { categoryFilters, organizationFilter, ...other } = opts;
 
-  const query = {};
+  const query: Record<string, string> = {};
   if (categoryFilters) {
     categoryFilters.forEach((f) => (query[getCategoryString(f.typeIdentifier)] = f.categoryId));
   }

@@ -1,7 +1,6 @@
 'use client';
 
 import { type JSX, useCallback, useEffect, useMemo } from 'react';
-
 import { useRouter } from 'next/navigation';
 
 import { css, useTheme } from '@emotion/react';
@@ -48,7 +47,6 @@ import { ACTION_CONTENT_MAIN_BOTTOM } from '@/constants/containers';
 import { type PlanContextType, usePlan } from '@/context/plan';
 import { PRINT_MODE_SELECTOR } from '@/context/print';
 import { useWorkflowSelector } from '@/context/workflow-selector';
-
 import ChangeHistory from '../common/ChangeHistory';
 import ActionHero from './ActionHero';
 import ActionImpact from './ActionImpact';
@@ -182,7 +180,7 @@ const StyledMainBottom = styled(Col)`
 `;
 
 function getMaxImpact(plan: PlanContextType) {
-  const max = plan.actionImpacts.reduce((planMax, item) => {
+  const max = plan.actionImpacts.reduce<number | null>((planMax, item) => {
     const val = parseInt(item.identifier, 10);
     if (!planMax || val > planMax) return val;
     return planMax;

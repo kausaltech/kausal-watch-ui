@@ -22,7 +22,6 @@ import PopoverTip from '@/components/common/PopoverTip';
 import { ACTION_CONTENT_MAIN_BOTTOM } from '@/constants/containers';
 import { usePlan } from '@/context/plan';
 import { useWorkflowSelector } from '@/context/workflow-selector';
-
 import { SectionHeader } from '../../ActionContent';
 import { ActionDependenciesGroup } from './ActionDependenciesGroup';
 
@@ -132,9 +131,8 @@ export function mapActionToDependencyGroups(
     return actionDependencyRoles.find((role) => role.id === roleId)?.name ?? roleId;
   }
 
-  const flatDependencyList = action.allDependencyRelationships.reduce(
-    (groups, relationship) => [...groups, relationship.preceding, relationship.dependent],
-    []
+  const flatDependencyList = action.allDependencyRelationships.flatMap(
+    ({ preceding, dependent }) => [preceding, dependent]
   );
   const uniqueActions = uniqBy(flatDependencyList, 'id');
   const expandedActions = getFullAction

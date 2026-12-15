@@ -1,6 +1,5 @@
 import { IndicatorDesiredTrend } from '@/common/__generated__/graphql';
 import dayjs from '@/common/dayjs';
-
 import type { CategoryType, IndicatorListIndicator } from './IndicatorList';
 import type { Hierarchy } from './process-indicators';
 
@@ -41,26 +40,17 @@ const levels: Record<string, { fi: string; index: number }> = {
 export function groupIndicatorsByHierarchy(
   indicators: IndicatorListIndicator[],
   hierarchy: Hierarchy
-): {
-  nonHierarchicalIndicators: IndicatorListIndicator[];
-  hierarchicalIndicators: IndicatorListIndicator[];
-} {
-  return indicators.reduce(
-    (groups, indicator) =>
-      !!indicator.common && hierarchy[indicator.common.id]
-        ? {
-            ...groups,
-            hierarchicalIndicators: [...groups.hierarchicalIndicators, indicator],
-          }
-        : {
-            ...groups,
-            nonHierarchicalIndicators: [...groups.nonHierarchicalIndicators, indicator],
-          },
-    {
-      nonHierarchicalIndicators: [],
-      hierarchicalIndicators: [],
+) {
+  const nonHierarchicalIndicators: IndicatorListIndicator[] = [];
+  const hierarchicalIndicators: IndicatorListIndicator[] = [];
+  for (const indicator of indicators) {
+    if (indicator.common && hierarchy[indicator.common.id]) {
+      hierarchicalIndicators.push(indicator);
+    } else {
+      nonHierarchicalIndicators.push(indicator);
     }
-  );
+  }
+  return { nonHierarchicalIndicators, hierarchicalIndicators };
 }
 
 /**

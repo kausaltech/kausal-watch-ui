@@ -29,7 +29,7 @@ const ACTION_PATH = '/actions/1';
 const ID_TOKEN = 'visitor-id-token';
 const SESSION_COOKIE = '__Secure-authjs.session-token';
 
-const mockFetch = jest.fn<Promise<Response>, [string, RequestInit]>();
+const mockFetch = jest.fn<Promise<Response>, Parameters<typeof fetch>>();
 
 function makeRequest(cookie?: string) {
   return new NextRequest(`${ORIGIN}/api/export-pdf`, {
@@ -46,7 +46,7 @@ function makeRequest(cookie?: string) {
 
 function getGotenbergForm() {
   expect(mockFetch).toHaveBeenCalledTimes(1);
-  return mockFetch.mock.calls[0][1].body as FormData;
+  return mockFetch.mock.calls[0][1]?.body as FormData;
 }
 
 /**

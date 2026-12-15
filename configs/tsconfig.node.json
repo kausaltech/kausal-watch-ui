@@ -14,8 +14,6 @@
       "@/*": ["./src/*"],
       "@common/*": ["./kausal_common/src/*"]
     },
-    // TODO: enable full `strict` (drop these overrides) — see paths-ui's tsc-baseline workflow
-    "strict": false,
-    "strictNullChecks": true
+    "strict": true
   }
 }

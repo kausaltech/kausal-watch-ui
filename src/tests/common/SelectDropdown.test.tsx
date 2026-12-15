@@ -98,6 +98,28 @@ describe('SelectDropdown', () => {
     ).toBeInTheDocument();
   });
 
+  it('returns all selected options and clears a multi-select to an empty list', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    render(
+      <SelectDropdown
+        id="sector"
+        label="Sector"
+        isMulti
+        isClearable
+        options={options}
+        value={[options[0]]}
+        onChange={onChange}
+      />
+    );
+
+    await user.click(screen.getByLabelText('Sector'));
+    await user.click(screen.getByRole('option', { name: 'Transport' }));
+    expect(onChange).toHaveBeenLastCalledWith(options);
+    await user.click(screen.getByRole('button', { name: 'Clear: Sector' }));
+    expect(onChange).toHaveBeenLastCalledWith([]);
+  });
+
   it('clears the value with the keyboard', async () => {
     const user = userEvent.setup();
     const onChange = jest.fn();

@@ -1,10 +1,14 @@
 import { StrictMode } from 'react';
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { ActionListPage } from '@/app/root/[domain]/[lang]/[plan]/(with-layout-elements)/actions/ActionListPage';
 import { ActionListPageView } from '@/common/__generated__/graphql';
-import type { FilterValue, Filters } from '@/components/actions/ActionListFilters';
+import ActionListFilters, {
+  type FilterValue,
+  type Filters,
+} from '@/components/actions/ActionListFilters';
+import { fireEvent, render, screen } from '@/tests/test-utils';
 
 const mockUpdateSearchParams = jest.fn();
 
@@ -56,4 +60,42 @@ it('syncs the committed tab change once and preserves multi-select filters', () 
 
   fireEvent.click(screen.getByRole('button', { name: 'dashboard' }));
   expect(mockUpdateSearchParams).toHaveBeenCalledTimes(1);
+});
+
+it('keeps a single URL value selected when adding and clearing status filters', async () => {
+  const user = userEvent.setup();
+  const onChange = jest.fn();
+  render(
+    <ActionListFilters
+      activeFilters={{ status: 'started' }}
+      actionCount={2}
+      onChange={onChange}
+      filterSections={[
+        {
+          id: 'main',
+          filters: [
+            {
+              id: 'status',
+              kind: 'select',
+              label: 'Status',
+              isMulti: true,
+              showAllLabel: 'All statuses',
+              options: [
+                { id: 'started', label: 'Started' },
+                { id: 'finished', label: 'Finished' },
+              ],
+              md: 6,
+              lg: 4,
+              filterAction: () => true,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+  await user.click(screen.getByLabelText('Status'));
+  await user.click(screen.getByRole('option', { name: 'Finished' }));
+  expect(onChange).toHaveBeenLastCalledWith('status', ['started', 'finished']);
+  await user.click(screen.getByRole('button', { name: 'Clear: Status' }));
+  expect(onChange).toHaveBeenLastCalledWith('status', []);
 });

@@ -104,7 +104,7 @@ describe('usePreloadedPathsQuery', () => {
           GET_NODE,
           node ? { variables: { node }, fetchPolicy: 'no-cache' } : skipToken
         ),
-      { initialProps: null, wrapper: makeWrapper(preload) }
+      { initialProps: null as string | null, wrapper: makeWrapper(preload) }
     );
 
     const client = result.current.client;

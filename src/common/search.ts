@@ -10,7 +10,6 @@ import type {
 } from '@elastic/search-ui';
 
 import { trackSearch } from '@/components/MatomoAnalytics';
-
 import type {
   PlanContextFragment,
   SearchQuery,
@@ -104,8 +103,8 @@ class WatchSearchAPIConnector implements APIConnector {
     };
   }
 
-  onResultClick(_params): void {}
-  onAutocompleteResultClick(_params): void {}
+  onResultClick(_params: unknown): void {}
+  onAutocompleteResultClick(_params: unknown): void {}
 
   async onSearch(opts: RequestState, _queryConfig: QueryConfig): Promise<ResponseState> {
     const { searchTerm } = opts;

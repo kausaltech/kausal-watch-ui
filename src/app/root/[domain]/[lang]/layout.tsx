@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   robots: deploymentType === 'production' ? undefined : { index: false, follow: false },
 };
 
-async function AsyncAuthProvider({ children }) {
+async function AsyncAuthProvider({ children }: { children: ReactNode }) {
   const session = await auth();
 
   return <AuthProvider session={session}>{children}</AuthProvider>;

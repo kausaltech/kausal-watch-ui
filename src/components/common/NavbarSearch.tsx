@@ -7,7 +7,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-
 import { useRouter } from 'next/navigation';
 
 import styled from '@emotion/styled';
@@ -351,7 +350,13 @@ const NavbarSearch = React.memo(function NavbarSearch() {
         trackUrlState: false,
         hasA11yNotifications: true,
         a11yNotificationMessages: {
-          searchResults: ({ totalResults, searchTerm }) =>
+          searchResults: ({
+            totalResults,
+            searchTerm,
+          }: {
+            totalResults: number;
+            searchTerm: string;
+          }) =>
             `Searching for "${searchTerm}". Showing first ${RESULTS_LIMIT} results out of ${totalResults}.`,
         },
       }}

@@ -273,7 +273,7 @@ function IndicatorGraph({
         axisPointer: {
           type: hasTimeDimension ? 'line' : 'shadow',
         },
-        valueFormatter: (value: number | null) => formatNumber(value, formatValue),
+        valueFormatter: (value: unknown) => formatNumber(value, formatValue),
         formatter: hasTimeDimension
           ? buildTimeTooltipFormatter({
               timeResolution,

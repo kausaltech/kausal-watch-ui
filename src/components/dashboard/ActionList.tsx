@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useMemo } from 'react';
-
+import { useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 
 import Alert from '@mui/material/Alert';
-
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
@@ -43,7 +41,6 @@ import {
   ACTION_TABLE_COLUMN_FRAGMENT,
   ALL_ACTION_LIST_FILTERS,
 } from '@/fragments/action-list.fragment';
-
 import ActionStatusGraphs from './ActionStatusGraphs';
 import type {
   ActionListAction,
@@ -521,13 +518,6 @@ const ActionList = (props: ActionListProps) => {
     return ActionListFilters.constructFilters(opts);
   }, [availableFilters, plan, orgs, primaryOrgs, includeRelatedPlans, t]);
 
-  const handleChange = useCallback(
-    (id: string, val: string | undefined) => {
-      onFilterChange(id, val);
-    },
-    [onFilterChange]
-  );
-
   const actionsWithRps = mapResponsibleParties(actions, orgs);
   const mappedActions: ActionListAction[] = mapActionCategories<
     ActionListCategoryType,
@@ -590,7 +580,7 @@ const ActionList = (props: ActionListProps) => {
                 <ActionListFilters
                   filterSections={filterSections}
                   activeFilters={activeFilters}
-                  onChange={handleChange}
+                  onChange={onFilterChange}
                   actionCount={filteredActions.length}
                 />
               </Col>
@@ -604,7 +594,7 @@ const ActionList = (props: ActionListProps) => {
             <div role="tablist">
               <Tab
                 className={`nav-link ${!displayDashboard ? 'active' : ''}`}
-                onClick={() => handleChange('view', 'list')}
+                onClick={() => onFilterChange('view', 'list')}
                 role="tab"
                 tabIndex={0}
                 aria-selected={!displayDashboard}
@@ -616,7 +606,7 @@ const ActionList = (props: ActionListProps) => {
 
               <Tab
                 className={`nav-link ${displayDashboard ? 'active' : ''}`}
-                onClick={() => handleChange('view', 'dashboard')}
+                onClick={() => onFilterChange('view', 'dashboard')}
                 role="tab"
                 tabIndex={0}
                 aria-selected={displayDashboard}

@@ -36,7 +36,7 @@ const applyStyleOverrides = (
       if (!('paint' in layer) || layer.paint === undefined) {
         return;
       }
-      let labelOverrides = {};
+      let labelOverrides: Record<string, string> = {};
       let layerName = layer.id;
 
       const labelSource = overrides?.labels;
@@ -47,14 +47,15 @@ const applyStyleOverrides = (
           layerName = layerLabels[layer.id] ?? layerName;
         }
       }
-      const { paint } = layer;
+      const paint: Record<string, unknown> = layer.paint;
       for (const key of ['circle-color', 'fill-color', 'line-color']) {
         /* mapboxgl-legend displays the color code for these
            simple one-color layers. Override that for a simpler
            legend.
          */
-        if (typeof paint[key] === 'string') {
-          labelOverrides[paint[key]] = layerName;
+        const color = paint[key];
+        if (typeof color === 'string') {
+          labelOverrides[color] = layerName;
           layerName = ' ';
         }
       }

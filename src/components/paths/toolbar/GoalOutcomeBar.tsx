@@ -30,7 +30,7 @@ import {
   useYearRange,
 } from '@/utils/paths/hooks/usePathsSettings';
 
-const OutcomeBarLoader = (props) => (
+const OutcomeBarLoader = () => (
   <ContentLoader
     uniqueKey="outcome-bar-loader"
     speed={2}
@@ -39,7 +39,6 @@ const OutcomeBarLoader = (props) => (
     viewBox="0 0 500 80"
     backgroundColor="#f4f4f4"
     foregroundColor="#d6d6d6"
-    {...props}
   >
     <rect x="100" y="33" rx="2" ry="2" width="385" height="6" />
     <rect x="100" y="45" rx="2" ry="2" width="385" height="6" />
