@@ -12,7 +12,6 @@ import { getEChartsLocaleStrings } from '@common/components/register-echarts-loc
 
 import useNumberFormatter from '@/common/numbers';
 import { capitalizeFirstLetter } from '@/common/utils';
-
 import { type TimeResolution, datesSpanSingleYear } from './chart-dates';
 import { goalSymbol } from './chart-symbols';
 import { type AriaDetail, buildAriaDescription } from './indicator-graph-aria';
@@ -266,7 +265,8 @@ function IndicatorGraph({
         right: '24',
         bottom: hideLegend ? 24 : 100,
         top: gridTop,
-        containLabel: true,
+        outerBoundsMode: 'same',
+        outerBoundsContain: 'axisLabel',
       },
       tooltip: {
         trigger: 'axis',

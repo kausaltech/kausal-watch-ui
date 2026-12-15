@@ -23,7 +23,6 @@ import {
 import type { AriaDetail } from '@/components/graphs/indicator-graph-aria';
 import { buildTimeTooltipFormatter } from '@/components/graphs/indicator-graph.utils';
 import { useChartBackground } from '@/components/graphs/use-chart-background';
-
 import { getDefaultColors } from './indicator-chart-colors';
 import {
   type GraphsTheme,
@@ -218,7 +217,8 @@ const DashboardIndicatorLineChartBlock = ({
       top: 40,
       // Room for up to ~4 legend rows, as in the pie chart block
       bottom: 100,
-      containLabel: true,
+      outerBoundsMode: 'same',
+      outerBoundsContain: 'axisLabel',
     },
     xAxis: {
       type: 'category',

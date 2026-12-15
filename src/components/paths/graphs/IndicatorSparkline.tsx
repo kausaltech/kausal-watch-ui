@@ -471,7 +471,8 @@ const IndicatorSparkline = (props: IndicatorSparklineProps) => {
       right: 15,
       top: 15,
       bottom: 5,
-      containLabel: true,
+      outerBoundsMode: 'same',
+      outerBoundsContain: 'axisLabel',
     },
     tooltip: {
       trigger: 'axis',
