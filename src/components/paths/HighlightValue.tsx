@@ -1,5 +1,3 @@
-import React from 'react';
-
 import styled from '@emotion/styled';
 
 const TotalValue = styled.div<{ $size?: string; $muted?: boolean }>`

@@ -71,10 +71,10 @@ const getTotalValues = (yearData: {
     // Calculate total and percentages
     const total =
       pieSegmentValues.reduce((sum, value) => {
-        const numSum = sum === null ? 0 : sum;
-        const numValue = value === null ? 0 : value;
+        const numSum = sum ?? 0;
+        const numValue = value ?? 0;
         return numSum + numValue;
-      }, 0) || 0;
+      }, 0) ?? 0;
     totals.push(total);
   });
   return totals;

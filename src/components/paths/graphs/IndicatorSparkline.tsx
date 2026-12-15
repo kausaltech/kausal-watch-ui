@@ -113,7 +113,7 @@ const IndicatorSparkline = (props: IndicatorSparklineProps) => {
   const { maxValue, minValue, nonQuantifiedGoal, nonQuantifiedGoalDate } = indicator;
   const { referenceValue } = indicator;
 
-  const indicatorGoals: Array<IndicatorGoal | null> = indicator.goals || [];
+  const indicatorGoals: Array<IndicatorGoal | null> = indicator.goals ?? [];
   // Totals only, without category values
   const indicatorValues: Array<IndicatorValue> = indicator.values || [];
 
@@ -246,8 +246,8 @@ const IndicatorSparkline = (props: IndicatorSparklineProps) => {
     dimensions: ['date', 'value', 'goal'],
     source: sortedYears.map((year) => ({
       date: year,
-      value: combinedData[year].value !== undefined ? combinedData[year].value : null,
-      goal: combinedData[year].goal !== undefined ? combinedData[year].goal : null,
+      value: combinedData[year].value ?? null,
+      goal: combinedData[year].goal ?? null,
     })),
   };
 
@@ -264,7 +264,7 @@ const IndicatorSparkline = (props: IndicatorSparklineProps) => {
   const dataMin = allValues.length > 0 ? Math.min(...allValues) : 0;
   const dataMax = allValues.length > 0 ? Math.max(...allValues) : 0;
   const actualMin = minValue ?? dataMin;
-  const actualMax = maxValue === null ? dataMax : maxValue;
+  const actualMax = maxValue ?? dataMax;
 
   // Find the index of the reference year in allYears (if referenceValue exists)
   let referenceYearIndex = -1;
@@ -318,7 +318,7 @@ const IndicatorSparkline = (props: IndicatorSparklineProps) => {
       show: true,
       type: 'value',
       position: 'left',
-      max: maxValue === null ? 'dataMax' : maxValue,
+      max: maxValue ?? 'dataMax',
       min: minValue ?? 'dataMin',
       splitNumber: 1, // Only show min and max ticks
       axisLabel: {
@@ -435,11 +435,11 @@ const IndicatorSparkline = (props: IndicatorSparklineProps) => {
                   [
                     {
                       xAxis: goalYearIndex,
-                      yAxis: referenceValue?.value
-                        ? referenceValue.value
-                        : nonQuantifiedGoal === IndicatorNonQuantifiedGoal.Increase
+                      yAxis:
+                        referenceValue?.value ??
+                        (nonQuantifiedGoal === IndicatorNonQuantifiedGoal.Increase
                           ? actualMin
-                          : actualMax,
+                          : actualMax),
                       lineStyle: {
                         color: theme.graphColors.blue030 || '#999999',
                         width: 2,

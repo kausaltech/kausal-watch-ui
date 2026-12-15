@@ -143,7 +143,7 @@ const OutcomeCardSet = ({
 
   const activeGoal = useActiveGoal();
   // We have a different group for indirect emissions (hack)
-  const separateYears = activeGoal?.separateYears || null;
+  const separateYears = activeGoal?.separateYears ?? null;
   const chartType = activeGoal?.defaultOutcomeGraphType || 'bar';
   const colorAdjust = activeGoal?.colorAdjust;
 

@@ -2,7 +2,6 @@ import { ApolloLink, HttpLink } from '@apollo/client';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { ErrorLink } from '@apollo/client/link/error';
 import { captureException } from '@sentry/nextjs';
-import * as Sentry from '@sentry/nextjs';
 import { type DirectiveNode, OperationTypeNode } from 'graphql';
 import { Kind } from 'graphql/language/kinds';
 import { map } from 'rxjs';

@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 
 import Collapse from '@mui/material/Collapse';
-
 import styled from '@emotion/styled';
 
 import { useReactiveVar } from '@apollo/client/react';
@@ -18,7 +17,6 @@ import RangeSelector from '@/components/paths/RangeSelector';
 import ScenarioSelector from '@/components/paths/ScenarioSelector';
 import GoalOutcomeBar from '@/components/paths/toolbar/GoalOutcomeBar';
 import { usePaths } from '@/context/paths/paths';
-
 import NormalizationWidget from '../NormalizationWidget';
 
 const SettingsHeader = styled.div`
@@ -77,7 +75,7 @@ const Card = styled.div`
   padding: 1rem;
 `;
 
-const CompleteSettings = (props) => {
+const CompleteSettings = () => {
   const t = useTranslations();
   const [isDisplayOpen, setIsDisplayOpen] = useState(true);
   const [isScenarioOpen, setIsScenarioOpen] = useState(true);

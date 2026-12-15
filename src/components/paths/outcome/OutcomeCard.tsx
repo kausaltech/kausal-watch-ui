@@ -41,6 +41,7 @@ const Title = styled.div`
   // padding-left: 6px;
   display: -webkit-box;
   -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 `;
@@ -178,12 +179,12 @@ const OutcomeCard = (props: OutcomeCardProps) => {
   }, []);
 
   const displayColor = chroma(color)
-    .brighten(colorAdjust || 0)
+    .brighten(colorAdjust ?? 0)
     .hex();
   //console.log(state);
   const t = useTranslations();
   const formatNumber = useNumberFormatter({ scope: 'paths' });
-  const baseOutcomeValue = getMetricValue(node, startYear) || 0;
+  const baseOutcomeValue = getMetricValue(node, startYear) ?? 0;
   const goalOutcomeValue = getMetricValue(node, endYear);
   const change = getMetricChange(baseOutcomeValue, goalOutcomeValue);
   const lastMeasuredYear =

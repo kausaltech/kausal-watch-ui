@@ -1,7 +1,6 @@
 import { use } from 'react';
 import type { ReactNode } from 'react';
 import { headers } from 'next/headers';
-import Script from 'next/script';
 
 import type { Metadata } from 'next';
 import { NextIntlClientProvider, useMessages } from 'next-intl';

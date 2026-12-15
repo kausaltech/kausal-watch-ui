@@ -10,7 +10,7 @@ type OutcomeNodeDetailsProps = {
 };
 
 export default function OutcomeNodeDetails(props: OutcomeNodeDetailsProps) {
-  const { node, t } = props;
+  const { node } = props;
 
   return (
     <Box sx={{ maxWidth: '700px', mt: 2, mr: 'auto', ml: 2 }}>

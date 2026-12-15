@@ -70,7 +70,7 @@ const ActionNodeSummary = (props: PathsActionNodeContentProps) => {
   const yearRange = useYearRange();
   const pathsAction = new PathsActionNode(node);
 
-  const impact = yearRange ? pathsAction.getYearlyImpact(yearRange[1]) || 0 : 0;
+  const impact = yearRange ? (pathsAction.getYearlyImpact(yearRange[1]) ?? 0) : 0;
 
   return (
     <ValuesContainer>
