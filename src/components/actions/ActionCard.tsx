@@ -8,7 +8,6 @@ import styled from '@emotion/styled';
 import { captureException } from '@sentry/nextjs';
 import { useTranslations } from 'next-intl';
 import { readableColor, transparentize } from 'polished';
-import SVG from 'react-inlinesvg';
 
 import { titleHyphenation } from '@common/themes/styles/hyphenation';
 import { transientOptions } from '@common/themes/styles/styled';
@@ -30,6 +29,7 @@ import { ACTION_CARD_FRAGMENT } from '@/fragments/action-card.fragment';
 import { getMergedName } from '@/utils/action.utils';
 
 import Icon from '../common/Icon';
+import CategoryIcon from './CategoryIcon';
 import { ActionDependenciesBlock } from './blocks/action-dependencies/ActionDependenciesBlock';
 
 const StyledActionLink = styled(ActionLink)`
@@ -46,16 +46,12 @@ const StyledActionLink = styled(ActionLink)`
   }
 `;
 
-const PrimarySvgIcon = styled(SVG)`
+const PrimarySvgIcon = styled(CategoryIcon)`
   position: absolute;
   right: ${(props) => props.theme.spaces.s050};
   top: ${(props) => props.theme.spaces.s050};
   width: ${(props) => props.theme.spaces.s300};
-  fill: white !important;
-  path,
-  stroke {
-    fill: white !important;
-  }
+  --category-icon-fill: white;
 `;
 
 const PrimaryImageIcon = styled.div<{ $imagesrc: string }>`
@@ -69,14 +65,12 @@ const PrimaryImageIcon = styled.div<{ $imagesrc: string }>`
   background-position: center center;
 `;
 
-const SecondaryIcon = styled(SVG, transientOptions)<{ $color: string }>`
+const SecondaryIcon = styled(CategoryIcon, transientOptions)<{ $color: string }>`
   width: ${(props) => props.theme.spaces.s100};
   margin-right: ${(props) => props.theme.spaces.s050};
-  fill: ${(props) => props.$color};
-  path,
-  stroke {
-    fill: ${(props) => props.$color};
-  }
+  --category-icon-fill: ${(props) => props.$color};
+  /* Allow the category title to appear on hover despite the global SVG rule. */
+  pointer-events: auto;
 `;
 
 const SecondaryIconsContainer = styled.div`
