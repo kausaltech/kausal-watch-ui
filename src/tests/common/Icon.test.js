@@ -1,3 +1,4 @@
+import defaultTheme from '../../../public/static/themes/default/theme.json';
 import Icon from '../../components/common/Icon';
 import { render } from '../test-utils';
 
@@ -20,7 +21,25 @@ describe('<Icon />', () => {
     const { container } = render(<Icon name="arrow-right" />);
     const useElement = container.querySelector('use');
 
-    expect(useElement).toHaveAttribute('xlink:href', '#symbol-icon-arrow-right');
+    expect(useElement).toHaveAttribute(
+      'href',
+      `/static/themes/${defaultTheme.iconSpriteFile}#arrow-right`
+    );
+  });
+
+  it('shares the sprite across named icon components', () => {
+    const { container } = render(
+      <>
+        <Icon.Calendar />
+        <Icon.ArrowRight />
+      </>
+    );
+    const refs = Array.from(container.querySelectorAll('use'), (use) => use.getAttribute('href'));
+    expect(refs).toEqual(
+      ['calendar', 'arrow-right'].map(
+        (name) => `/static/themes/${defaultTheme.iconSpriteFile}#${name}`
+      )
+    );
   });
 
   it('applies the provided color', () => {
@@ -28,6 +47,7 @@ describe('<Icon />', () => {
     const useElement = container.querySelector('use');
 
     expect(useElement).toHaveAttribute('fill', 'red');
+    expect(useElement).toHaveAttribute('color', 'red');
   });
 
   it('sets aria-hidden and focusable attributes correctly when alt is provided', () => {

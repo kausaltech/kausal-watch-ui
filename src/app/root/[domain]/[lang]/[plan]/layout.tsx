@@ -14,7 +14,6 @@ import { getRequestOrigin } from '@common/utils/request.server';
 
 import type { WorkflowState } from '@/common/__generated__/graphql';
 import { MatomoAnalytics } from '@/components/MatomoAnalytics';
-import { SharedIcons } from '@/components/common/Icon';
 import IntroModal from '@/components/custom/IntroModal';
 import GlobalIndicatorModalWrapper from '@/components/indicators/GlobalIndicatorModalWrapper';
 import UnpublishedPlan from '@/components/plans/UnpublishedPlan';
@@ -205,7 +204,6 @@ export default async function PlanLayout(props: Props) {
       <TimeZoneProvider locale={params.lang} timeZone={planData.plan.timezone}>
         <ThemeProvider theme={theme}>
           <ThemedGlobalStyles />
-          <SharedIcons />
           {theme.introModal?.videoUrls && <IntroModal videoUrls={theme.introModal.videoUrls} />}
           <PlanProvider plan={planData.plan}>
             <GlobalIndicatorModalWrapper />
