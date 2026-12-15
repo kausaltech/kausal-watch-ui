@@ -1,3 +1,5 @@
+import { lang } from 'next/root-params';
+
 import * as Sentry from '@sentry/nextjs';
 import { getRequestConfig } from 'next-intl/server';
 
@@ -48,8 +50,8 @@ async function importLocales(locale: string): Promise<Messages> {
   return messages;
 }
 
-export default getRequestConfig(async ({ requestLocale }) => {
-  const locale = (await requestLocale) ?? DEFAULT_LOCALE;
+export default getRequestConfig(async ({ locale: localeOverride }) => {
+  const locale = localeOverride ?? (await lang()) ?? DEFAULT_LOCALE;
   const messages = await importLocales(locale);
 
   return {
