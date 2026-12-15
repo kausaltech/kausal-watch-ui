@@ -1,11 +1,11 @@
 import { Suspense, useState } from 'react';
 
 import Collapse from '@mui/material/Collapse';
-
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
 import { NetworkStatus } from '@apollo/client';
+import { skipToken } from '@apollo/client/react';
 import { max, min, sortBy } from 'lodash-es';
 import { useTranslations } from 'next-intl';
 import ContentLoader from 'react-content-loader';
@@ -260,12 +260,16 @@ function GoalOutcomeBarContent(props: GoalOutcomeBarProps) {
   const { loading, error, data, networkStatus } = usePreloadedPathsQuery<
     GetInstanceGoalOutcomeQuery,
     GetInstanceGoalOutcomeQueryVariables
-  >(GET_INSTANCE_GOAL_OUTCOME, {
-    fetchPolicy: 'cache-and-network',
-    notifyOnNetworkStatusChange: true,
-    variables: getGoalOutcomeVariables(activeGoal?.id),
-    skip: !activeGoal?.id,
-  });
+  >(
+    GET_INSTANCE_GOAL_OUTCOME,
+    activeGoal?.id
+      ? {
+          fetchPolicy: 'cache-and-network',
+          notifyOnNetworkStatusChange: true,
+          variables: getGoalOutcomeVariables(activeGoal.id),
+        }
+      : skipToken
+  );
 
   const refetching = networkStatus === NetworkStatus.refetch;
   if (!activeGoal?.id || !activeScenario) return null;

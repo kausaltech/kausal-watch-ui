@@ -1,7 +1,7 @@
 import { type ReactNode, Suspense } from 'react';
 
 import { ApolloClient, ApolloLink, InMemoryCache, NetworkStatus } from '@apollo/client';
-import { ApolloProvider } from '@apollo/client/react';
+import { ApolloProvider, skipToken } from '@apollo/client/react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { parse } from 'graphql';
 import { NextIntlClientProvider } from 'next-intl';
@@ -93,9 +93,41 @@ describe('usePreloadedPathsQuery', () => {
     pathsSessionVersionVar(0);
   });
 
+  it('skips a pending preload and resumes on the same Paths client', async () => {
+    let resolvePreload!: (queries: PathsPreloadedQueries) => void;
+    const preload = new Promise<PathsPreloadedQueries>((resolve) => {
+      resolvePreload = resolve;
+    });
+    const { result, rerender } = renderHook(
+      (node: string | null) =>
+        usePreloadedPathsQuery<NodeQuery, { node: string }>(
+          GET_NODE,
+          node ? { variables: { node }, fetchPolicy: 'no-cache' } : skipToken
+        ),
+      { initialProps: null, wrapper: makeWrapper(preload) }
+    );
+
+    const client = result.current.client;
+    expect(result.current.loading).toBe(false);
+    expect(result.current.data).toBeUndefined();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await act(async () => {
+      rerender('heating');
+      resolvePreload({});
+      await preload;
+    });
+
+    await waitFor(() => expect(result.current.data).toEqual(fetchedNode));
+    expect(result.current.client).toBe(client);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/graphql-paths');
+  });
+
   it('returns the preloaded data without fetching', async () => {
     const result = await renderQuery({ node: 'heating' }, { node: 'heating' });
 
+    expect(result.current.variables).toEqual({ node: 'heating' });
     expect(result.current.data).toEqual(preloadedNode);
     expect(result.current.loading).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();

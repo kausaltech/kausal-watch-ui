@@ -1,16 +1,14 @@
 'use client';
 
 import React from 'react';
-
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
-import { useQuery } from '@apollo/client/react';
+import { skipToken, useQuery } from '@apollo/client/react';
 
 import type { IndicatorDetailsQuery, PlanCategoryTypesQuery } from '@/common/__generated__/graphql';
 import { usePlan } from '@/context/plan';
 import { GET_INDICATOR_DETAILS } from '@/queries/get-indicator';
 import { GET_PLAN_CATEGORY_TYPES } from '@/queries/get-plan-category-types';
-
 import { IndicatorModalBase } from './IndicatorModalBase';
 
 /**
@@ -41,12 +39,10 @@ const GlobalIndicatorModal = () => {
   const indicatorId = searchParams.get('indicator');
 
   // Fetch category types for the modal
-  const { data: categoryTypesData } = useQuery(GET_PLAN_CATEGORY_TYPES, {
-    variables: {
-      plan: plan.identifier,
-    },
-    skip: !indicatorId, // Only fetch when modal is open
-  });
+  const { data: categoryTypesData } = useQuery(
+    GET_PLAN_CATEGORY_TYPES,
+    indicatorId ? { variables: { plan: plan.identifier } } : skipToken
+  );
 
   const usableCategoryTypes: NonNullable<PlanCategoryTypesQuery['plan']>['categoryTypes'] =
     categoryTypesData?.plan?.categoryTypes ?? [];
@@ -57,15 +53,19 @@ const GlobalIndicatorModal = () => {
   );
 
   // Fetch indicator details
-  const { loading, error, data, previousData } = useQuery(GET_INDICATOR_DETAILS, {
-    variables: {
-      plan: indicatorPlanIdentifier,
-      sitePlan: plan.identifier,
-      id: indicatorId ?? null,
-    },
-    fetchPolicy: 'no-cache',
-    skip: !indicatorId,
-  });
+  const { loading, error, data, previousData } = useQuery(
+    GET_INDICATOR_DETAILS,
+    indicatorId
+      ? {
+          variables: {
+            plan: indicatorPlanIdentifier,
+            sitePlan: plan.identifier,
+            id: indicatorId,
+          },
+          fetchPolicy: 'no-cache',
+        }
+      : skipToken
+  );
 
   // Update indicator plan identifier once we have indicator data
   React.useEffect(() => {

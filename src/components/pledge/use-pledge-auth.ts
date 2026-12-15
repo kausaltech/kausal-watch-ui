@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { type TypedDocumentNode, gql } from '@apollo/client';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
-import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
+import { skipToken, useApolloClient, useMutation, useQuery } from '@apollo/client/react';
 
 import type {
   PledgeSignInMutation,
@@ -320,10 +320,10 @@ export function usePledgeNavUser() {
   }, [apolloClient]);
 
   // cache-first because we query the public user in a few places for their email
-  const { data, loading } = useQuery(GET_PUBLIC_USER_NAV, {
-    fetchPolicy: 'cache-first',
-    skip: !isAuthenticated,
-  });
+  const { data, loading } = useQuery(
+    GET_PUBLIC_USER_NAV,
+    isAuthenticated ? { fetchPolicy: 'cache-first' } : skipToken
+  );
 
   // A stored token that no longer resolves to a user (e.g. deleted)
   // resolves publicUser to null rather than erroring — treat that as a stale

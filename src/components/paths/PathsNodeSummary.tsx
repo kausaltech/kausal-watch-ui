@@ -3,6 +3,7 @@ import React, { Suspense, useId, useMemo } from 'react';
 import { useTheme } from '@emotion/react';
 
 import { NetworkStatus } from '@apollo/client';
+import { skipToken } from '@apollo/client/react';
 import { captureException } from '@sentry/nextjs';
 import ContentLoader from 'react-content-loader';
 
@@ -79,12 +80,16 @@ function PathsNodeSummaryContent(props: PathsNodeContentProps) {
   const { data, loading, error, networkStatus } = usePreloadedPathsQuery<
     GetNodeContentQuery,
     GetNodeContentQueryVariables
-  >(GET_NODE_CONTENT, {
-    fetchPolicy: 'no-cache',
-    variables: getNodeContentVariables(node, pathsInstance?.goals, targetNodeId),
-    notifyOnNetworkStatusChange: true,
-    skip: !pathsInstance,
-  });
+  >(
+    GET_NODE_CONTENT,
+    pathsInstance
+      ? {
+          fetchPolicy: 'no-cache',
+          variables: getNodeContentVariables(node, pathsInstance.goals, targetNodeId),
+          notifyOnNetworkStatusChange: true,
+        }
+      : skipToken
+  );
 
   if (!pathsInstance) {
     captureException(new Error('Paths instance not found in context'));

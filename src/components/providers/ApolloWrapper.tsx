@@ -7,7 +7,7 @@ import {
   InMemoryCache,
   SSRMultipartLink,
 } from '@apollo/client-integration-nextjs';
-import { SetContextLink, setContext } from '@apollo/client/link/context';
+import { SetContextLink } from '@apollo/client/link/context';
 import { useApolloClient } from '@apollo/client/react';
 import { disableFragmentWarnings } from 'graphql-tag';
 import { signOut, useSession } from 'next-auth/react';
@@ -18,14 +18,13 @@ import { getWatchGraphQLUrl } from '@common/env';
 
 import possibleTypes from '@/common/__generated__/possible_types.json';
 import { isServer } from '@/common/environment';
-
 import {
   createErrorLink,
   getHttpLink,
   headersMiddleware,
   localeMiddleware,
 } from '../../utils/apollo.utils';
-import { clearPledgeAuth } from '../pledge/use-pledge-auth';
+import { clearPledgeAuth, getPledgeAuthToken } from '../pledge/use-pledge-auth';
 
 const authMiddleware = new SetContextLink(({ sessionToken, headers: initialHeaders = {} }) => {
   return {
@@ -37,10 +36,10 @@ const authMiddleware = new SetContextLink(({ sessionToken, headers: initialHeade
 });
 
 // Injects the pledge bearer token for authenticated public users.
-const pledgeAuthMiddleware = setContext((_, context) => {
-  if (isServer || context.sessionToken) return {};
+const pledgeAuthMiddleware = new SetContextLink((context) => {
+  if (context.sessionToken) return {};
 
-  const pledgeToken = localStorage.getItem('pledge-auth-token');
+  const pledgeToken = getPledgeAuthToken();
 
   if (!pledgeToken) return {};
 

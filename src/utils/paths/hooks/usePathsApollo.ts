@@ -6,7 +6,13 @@ import {
   type OperationVariables,
   type TypedDocumentNode,
 } from '@apollo/client';
-import { useMutation, useQuery, useReactiveVar } from '@apollo/client/react';
+import {
+  type SkipToken,
+  skipToken,
+  useMutation,
+  useQuery,
+  useReactiveVar,
+} from '@apollo/client/react';
 
 import { usePathsApolloClient } from '@/components/providers/PathsApolloProvider';
 import { usePathsPreload } from '@/components/providers/PathsPreloadProvider';
@@ -31,7 +37,7 @@ type PathsQueryResult<TData, TVariables extends OperationVariables> = useQuery.R
  */
 const useQueryWithOptions = useQuery as unknown as <TData, TVariables extends OperationVariables>(
   query: DocumentNode | TypedDocumentNode<TData, TVariables>,
-  options: useQuery.Options<NoInfer<TData>, NoInfer<TVariables>>
+  options: useQuery.Options<NoInfer<TData>, NoInfer<TVariables>> | SkipToken
 ) => PathsQueryResult<TData, TVariables>;
 
 const useMutationWithOptions = useMutation as unknown as <
@@ -44,7 +50,7 @@ const useMutationWithOptions = useMutation as unknown as <
 
 type PathsQueryOptions<TData, TVariables extends OperationVariables> = Omit<
   useQuery.Options<NoInfer<TData>, NoInfer<TVariables>>,
-  'client'
+  'client' | 'skip'
 >;
 
 type PathsMutationOptions<TData, TVariables extends OperationVariables> = Omit<
@@ -65,16 +71,17 @@ export function usePathsQuery<
   query: DocumentNode | TypedDocumentNode<TData, TVariables>,
   // Like `useQuery`, options are required when the query has required variables
   ...[options]: Record<string, never> extends TVariables
-    ? [options?: PathsQueryOptions<TData, TVariables>]
-    : [options: PathsQueryOptions<TData, TVariables>]
+    ? [options?: PathsQueryOptions<TData, TVariables> | SkipToken]
+    : [options: PathsQueryOptions<TData, TVariables> | SkipToken]
 ): PathsQueryResult<TData, TVariables> {
   const client = usePathsApolloClient();
-  const queryOptions = {
-    ...options,
-    client: client ?? undefined,
-    skip: !client || options?.skip,
-  } as useQuery.Options<NoInfer<TData>, NoInfer<TVariables>>;
-  return useQueryWithOptions<TData, TVariables>(query, queryOptions);
+  // A bare skipToken selects the default Watch client, whose Next.js integration
+  // adds React hooks. Keep the same Paths client and hook order when resuming.
+  const queryOptions = options === skipToken ? { fetchPolicy: 'standby' } : options;
+  return useQueryWithOptions<TData, TVariables>(
+    query,
+    client ? ({ ...queryOptions, client } as useQuery.Options<TData, TVariables>) : skipToken
+  );
 }
 
 /**
@@ -117,12 +124,17 @@ export function usePathsMutation<
  * The page's preloaded data for this query and variables, if any. Suspends
  * until it has arrived.
  */
-function usePreloadedPathsData<TData>(query: DocumentNode, variables: OperationVariables) {
+function usePreloadedPathsData<TData>(
+  query: DocumentNode,
+  variables: OperationVariables | undefined
+) {
   const preload = usePathsPreload();
-  const queries = preload ? use(preload.queries) : null;
-  const pending = queries?.[getPreloadKey(query, variables)];
-  const data = pending ? (use(pending) as TData | null) : null;
-  return data !== null && preload ? { data, sessionVersion: preload.sessionVersion } : null;
+  if (!preload || !variables) return null;
+  const queries = use(preload.queries);
+  const pending = queries[getPreloadKey(query, variables)];
+  if (pending === undefined) return null;
+  const data = use(pending) as TData | null;
+  return data !== null ? { data, sessionVersion: preload.sessionVersion } : null;
 }
 
 /**
@@ -141,17 +153,26 @@ export function usePreloadedPathsQuery<
   TVariables extends OperationVariables = OperationVariables,
 >(
   query: DocumentNode | TypedDocumentNode<TData, TVariables>,
-  options: PathsQueryOptions<TData, TVariables> & { variables: TVariables }
+  options: (PathsQueryOptions<TData, TVariables> & { variables: TVariables }) | SkipToken
 ): PathsQueryResult<TData, TVariables> {
-  const preloaded = usePreloadedPathsData<TData>(query, options.variables);
+  const preloaded = usePreloadedPathsData<TData>(
+    query,
+    options === skipToken ? undefined : options.variables
+  );
   const sessionVersion = useReactiveVar(pathsSessionVersionVar);
   const preloadIsCurrent = preloaded !== null && preloaded.sessionVersion === sessionVersion;
 
-  const queryOptions = {
-    ...options,
-    skip: (options.skip ?? false) || preloadIsCurrent,
-  } as PathsQueryOptions<TData, TVariables>;
-  const result = usePathsQuery<TData, TVariables>(query, queryOptions);
+  // Keep the variables available for refetch while the server data is current.
+  const result = usePathsQuery<TData, TVariables>(
+    query,
+    preloadIsCurrent && options !== skipToken
+      ? {
+          ...options,
+          initialFetchPolicy: options.initialFetchPolicy ?? options.fetchPolicy,
+          fetchPolicy: 'standby',
+        }
+      : options
+  );
 
   if (!preloaded) return result;
   if (preloadIsCurrent) {
