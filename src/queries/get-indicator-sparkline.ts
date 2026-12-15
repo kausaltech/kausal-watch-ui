@@ -1,7 +1,15 @@
-import { gql } from '@apollo/client';
+import { type TypedDocumentNode, gql } from '@apollo/client';
+
+import type {
+  IndicatorSparklineGraphDataQuery,
+  IndicatorSparklineGraphDataQueryVariables,
+} from '@/common/__generated__/graphql';
 
 /** What `IndicatorSparkline` reads */
-export const GET_INDICATOR_SPARKLINE = gql`
+export const GET_INDICATOR_SPARKLINE: TypedDocumentNode<
+  IndicatorSparklineGraphDataQuery,
+  IndicatorSparklineGraphDataQueryVariables
+> = gql`
   query IndicatorSparklineGraphData($id: ID, $plan: ID) {
     indicator(plan: $plan, id: $id) {
       id

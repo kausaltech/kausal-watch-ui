@@ -3,6 +3,7 @@ import { type Page, expect } from '@playwright/test';
 
 import type {
   PlaywrightReportComparisonValuesQuery,
+  PlaywrightReportComparisonValuesQueryVariables,
   ReportComparisonProbeFragment,
   ReportComparisonValuesFragment,
 } from '../__generated__/graphql.ts';
@@ -47,7 +48,6 @@ const SNIPPET_LENGTH = 40;
 type AnyBlock = { __typename: string };
 type SectionOf<F> = AnyBlock & { blocks?: readonly (F | AnyBlock | null)[] | null };
 type StreamNodeOf<F> = F | SectionOf<F> | AnyBlock;
-type ValuesQueryResult = PlaywrightReportComparisonValuesQuery;
 
 const REPORT_COMPARISON_VALUES_FRAGMENT = gql`
   fragment ReportComparisonValues on ReportComparisonBlock {
@@ -82,7 +82,10 @@ const REPORT_COMPARISON_VALUES_FRAGMENT = gql`
 
 // Mirrors the production layouts in src/queries/get-action.ts: the block may sit at the
 // top level of the stream or nested inside an ActionContentSectionBlock.
-const VALUES_QUERY = gql`
+const VALUES_QUERY: apolloModule.TypedDocumentNode<
+  PlaywrightReportComparisonValuesQuery,
+  PlaywrightReportComparisonValuesQueryVariables
+> = gql`
   ${REPORT_COMPARISON_VALUES_FRAGMENT}
   query PlaywrightReportComparisonValues($plan: ID!, $action: ID!) {
     plan(id: $plan) {
@@ -167,8 +170,9 @@ async function findActionWithReportData(
   block: ReportComparisonBlockInfo
 ): Promise<ActionWithData | null> {
   for (const action of ctx.plan.actions) {
-    const res = await apolloClient.query<ValuesQueryResult>({
+    const res = await apolloClient.query({
       query: VALUES_QUERY,
+      errorPolicy: 'none',
       variables: { plan: ctx.plan.identifier, action: action.identifier },
       fetchPolicy: 'no-cache',
     });

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { gql } from '@apollo/client';
+import { type TypedDocumentNode, gql } from '@apollo/client';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
 
@@ -13,6 +13,8 @@ import type {
   PledgeSignUpMutationVariables,
   PledgeVerifyPinMutation,
   PledgeVerifyPinMutationVariables,
+  PublicUserForNavQuery,
+  PublicUserForNavQueryVariables,
 } from '@/common/__generated__/graphql';
 import { isServer } from '@/common/environment';
 
@@ -46,7 +48,7 @@ export function clearPledgeAuth(): void {
   window.dispatchEvent(new CustomEvent(PLEDGE_AUTH_CHANGED_EVENT));
 }
 
-const PLEDGE_SIGN_UP = gql`
+const PLEDGE_SIGN_UP: TypedDocumentNode<PledgeSignUpMutation, PledgeSignUpMutationVariables> = gql`
   mutation PledgeSignUp(
     $email: String!
     $termsAccepted: Boolean!
@@ -66,7 +68,7 @@ const PLEDGE_SIGN_UP = gql`
   }
 `;
 
-const PLEDGE_SIGN_IN = gql`
+const PLEDGE_SIGN_IN: TypedDocumentNode<PledgeSignInMutation, PledgeSignInMutationVariables> = gql`
   mutation PledgeSignIn($email: String!, $anonUuid: UUID) {
     pledge {
       signIn(email: $email, anonUuid: $anonUuid) {
@@ -76,7 +78,10 @@ const PLEDGE_SIGN_IN = gql`
   }
 `;
 
-const PLEDGE_VERIFY_PIN = gql`
+const PLEDGE_VERIFY_PIN: TypedDocumentNode<
+  PledgeVerifyPinMutation,
+  PledgeVerifyPinMutationVariables
+> = gql`
   mutation PledgeVerifyPin($email: String!, $pin: String!, $anonUuid: UUID) {
     pledge {
       verifyPin(email: $email, pin: $pin, anonUuid: $anonUuid) {
@@ -110,16 +115,9 @@ export function usePledgeSignIn() {
   const [error, setError] = useState<string | null>(null);
   const [pendingFlow, setPendingFlow] = useState<PendingFlow | null>(null);
 
-  const [signUpMutation] = useMutation<PledgeSignUpMutation, PledgeSignUpMutationVariables>(
-    PLEDGE_SIGN_UP
-  );
-  const [signInMutation] = useMutation<PledgeSignInMutation, PledgeSignInMutationVariables>(
-    PLEDGE_SIGN_IN
-  );
-  const [verifyPinMutation] = useMutation<
-    PledgeVerifyPinMutation,
-    PledgeVerifyPinMutationVariables
-  >(PLEDGE_VERIFY_PIN);
+  const [signUpMutation] = useMutation(PLEDGE_SIGN_UP);
+  const [signInMutation] = useMutation(PLEDGE_SIGN_IN);
+  const [verifyPinMutation] = useMutation(PLEDGE_VERIFY_PIN);
 
   const signUp = useCallback(
     async (
@@ -285,7 +283,10 @@ export function usePledgeSignIn() {
   };
 }
 
-const GET_PUBLIC_USER_NAV = gql`
+const GET_PUBLIC_USER_NAV: TypedDocumentNode<
+  PublicUserForNavQuery,
+  PublicUserForNavQueryVariables
+> = gql`
   query PublicUserForNav {
     publicUser {
       id
@@ -293,8 +294,6 @@ const GET_PUBLIC_USER_NAV = gql`
     }
   }
 `;
-
-type PublicUserNavQuery = { publicUser: { id: string; email: string } | null };
 
 /**
  * Lightweight hook for reading auth state (e.g. in GlobalNav).
@@ -321,7 +320,7 @@ export function usePledgeNavUser() {
   }, [apolloClient]);
 
   // cache-first because we query the public user in a few places for their email
-  const { data, loading } = useQuery<PublicUserNavQuery>(GET_PUBLIC_USER_NAV, {
+  const { data, loading } = useQuery(GET_PUBLIC_USER_NAV, {
     fetchPolicy: 'cache-first',
     skip: !isAuthenticated,
   });

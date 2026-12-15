@@ -1,4 +1,4 @@
-import { gql } from '@apollo/client';
+import { type TypedDocumentNode, gql } from '@apollo/client';
 
 import type {
   GetInstanceContextQuery,
@@ -17,7 +17,10 @@ export const scenarioFragment = gql`
   }
 `;
 
-const GET_INSTANCE_CONTEXT = gql`
+const GET_INSTANCE_CONTEXT: TypedDocumentNode<
+  GetInstanceContextQuery,
+  GetInstanceContextQueryVariables
+> = gql`
   query GetInstanceContext {
     instance {
       id
@@ -62,7 +65,7 @@ export default GET_INSTANCE_CONTEXT;
 export const getPathsInstance = async (pathsInstance: string) =>
   await (
     await getPathsClient(pathsInstance)
-  ).query<GetInstanceContextQuery, GetInstanceContextQueryVariables>({
+  ).query({
     query: GET_INSTANCE_CONTEXT,
     fetchPolicy: 'no-cache',
     variables: {},

@@ -1,4 +1,5 @@
-import React, { memo, useEffect, useState } from 'react';
+import type React from 'react';
+import { memo, useEffect, useState } from 'react';
 
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
@@ -12,12 +13,11 @@ import ContentLoader from 'react-content-loader';
 
 import { Chart, type ECOption } from '@common/components/Chart';
 
-import type {
-  IndicatorSparklineGraphDataQuery,
-  IndicatorSparklineGraphDataQueryVariables,
+import {
+  type IndicatorCategoryRelationshipType,
+  IndicatorNonQuantifiedGoal,
+  type IndicatorSparklineGraphDataQuery,
 } from '@/common/__generated__/graphql';
-import type { IndicatorCategoryRelationshipType } from '@/common/__generated__/graphql';
-import { IndicatorNonQuantifiedGoal } from '@/common/__generated__/graphql';
 import useNumberFormatter from '@/common/numbers';
 import { usePlan } from '@/context/plan';
 import { GET_INDICATOR_SPARKLINE } from '@/queries/get-indicator-sparkline';
@@ -87,10 +87,7 @@ const IndicatorSparkline = (props: IndicatorSparklineProps) => {
     setIsMounted(true);
   }, []);
 
-  const { loading, error, data } = useQuery<
-    IndicatorSparklineGraphDataQuery,
-    IndicatorSparklineGraphDataQueryVariables
-  >(GET_INDICATOR_SPARKLINE, {
+  const { loading, error, data } = useQuery(GET_INDICATOR_SPARKLINE, {
     variables: {
       id: indicatorId,
       plan: plan.identifier,

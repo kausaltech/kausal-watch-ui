@@ -1,4 +1,5 @@
 import * as apolloModule from '@apollo/client';
+import type { TypedDocumentNode } from '@apollo/client';
 import { AxeBuilder } from '@axe-core/playwright';
 import { type Page, expect } from '@playwright/test';
 
@@ -31,7 +32,10 @@ export const apolloClient = new ApolloClient({
   }),
 });
 
-const GET_PLAN_BASICS = gql`
+const GET_PLAN_BASICS: TypedDocumentNode<
+  PlaywrightGetPlanBasicsQuery,
+  PlaywrightGetPlanBasicsQueryVariables
+> = gql`
   query PlaywrightGetPlanBasics($plan: ID!) {
     plan(id: $plan) {
       id
@@ -44,7 +48,10 @@ const GET_PLAN_BASICS = gql`
 
 // Asks what the UI's proxy asks before serving a hostname. Only interface fields, so the
 // answer is the same for a full Plan and for a RestrictedPlanNode.
-const GET_PLAN_AVAILABILITY = gql`
+const GET_PLAN_AVAILABILITY: TypedDocumentNode<
+  PlaywrightGetPlanAvailabilityQuery,
+  PlaywrightGetPlanAvailabilityQueryVariables
+> = gql`
   query PlaywrightGetPlanAvailability($hostname: String) {
     plansForHostname(hostname: $hostname) {
       __typename
@@ -68,7 +75,10 @@ const REPORT_COMPARISON_PROBE_FRAGMENT = gql`
   }
 `;
 
-const GET_PLAN_INFO = gql`
+const GET_PLAN_INFO: TypedDocumentNode<
+  PlaywrightGetPlanInfoQuery,
+  PlaywrightGetPlanInfoQueryVariables
+> = gql`
   ${REPORT_COMPARISON_PROBE_FRAGMENT}
   query PlaywrightGetPlanInfo($plan: ID!, $locale: String!, $clientURL: String!)
   @locale(lang: $locale) {
@@ -405,20 +415,16 @@ export class PlanContext {
   }
 
   static async fromPlanId(planId: string) {
-    const langRes = await apolloClient.query<
-      PlaywrightGetPlanBasicsQuery,
-      PlaywrightGetPlanBasicsQueryVariables
-    >({
+    const langRes = await apolloClient.query({
       query: GET_PLAN_BASICS,
+      errorPolicy: 'none',
       variables: { plan: planId },
     });
     const primaryLanguage = langRes.data.plan!.primaryLanguage;
     const baseURL = getPageBaseUrlToTest(planId);
-    const res = await apolloClient.query<
-      PlaywrightGetPlanInfoQuery,
-      PlaywrightGetPlanInfoQueryVariables
-    >({
+    const res = await apolloClient.query({
       query: GET_PLAN_INFO,
+      errorPolicy: 'none',
       variables: { plan: planId, locale: primaryLanguage, clientURL: baseURL },
     });
     const data = res.data;
@@ -468,11 +474,9 @@ export type PlanAvailability = 'AVAILABLE' | 'SIGN_IN_REQUIRED' | 'UNAVAILABLE' 
  */
 export async function getPlanAvailability(planId: string): Promise<PlanAvailability> {
   const hostname = new URL(getPageBaseUrlToTest(planId)).hostname;
-  const res = await apolloClient.query<
-    PlaywrightGetPlanAvailabilityQuery,
-    PlaywrightGetPlanAvailabilityQueryVariables
-  >({
+  const res = await apolloClient.query({
     query: GET_PLAN_AVAILABILITY,
+    errorPolicy: 'none',
     variables: { hostname },
     fetchPolicy: 'no-cache',
   });
