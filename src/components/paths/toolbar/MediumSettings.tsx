@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Fade, Popover } from '@mui/material';
 
@@ -112,7 +113,7 @@ const YearRangeSelector = (props) => {
     <div className="mb-3">
       <ButtonLabel>{t('comparing-years')}</ButtonLabel>
       <StyledButton
-        className={`btn btn-light ${disabled ? 'disabled' : ''}`}
+        className={`btn btn-light paths-year-range-button ${disabled ? 'disabled' : ''}`}
         aria-expanded={popoverOpen}
         aria-haspopup="dialog"
         ref={setTriggerRef}

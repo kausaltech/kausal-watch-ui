@@ -20,7 +20,7 @@ const DropdownWrapper = styled.div`
   .goal-select__control {
     font-size: 0.9rem !important;
     min-height: auto !important;
-    border-width: 0 !important;
+    border-width: 0;
   }
 
   /* Style the value container to match original padding */
