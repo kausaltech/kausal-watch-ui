@@ -26,8 +26,9 @@ import {
 } from '@/common/__generated__/graphql';
 import type { CategoryHierarchyMember, CategoryTypeHierarchy } from '@/common/categories';
 import { constructCatHierarchy, getCategoryString } from '@/common/categories';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import type { TFunction } from '@/common/i18n';
-import { getActionTermContext, getIndicatorTermContext } from '@/common/i18n';
+import { PlanTermConcept, createTermTranslator } from '@/common/terms';
 import Button from '@/components/common/Button';
 import { FormGroup, Input } from '@/components/common/FormControls';
 import Icon from '@/components/common/Icon';
@@ -44,7 +45,6 @@ import type {
   ActionListPrimaryOrg,
 } from '@/components/dashboard/ActionList';
 import type { PlanContextType } from '@/context/plan';
-import { usePlan } from '@/context/plan';
 import type { IndicatorListIndicator } from '../indicators/IndicatorList';
 
 type MultipleFilterValue = string[];
@@ -359,11 +359,11 @@ export type AdditionalFilterBadge = {
 };
 
 type ActionListFilterBadgesProps = {
-  plan: PlanContextType;
   allFilters: ActionListFilter[];
   activeFilters: Filters;
   actionCount: number;
-  actionCountLabel?: string;
+  /** Whose term to show with the count. Default: action. */
+  countConcept?: PlanTermConcept;
   onReset: (id: string, value: SingleFilterValue) => void;
   buttonColor?: string;
   additionalFilterBadges?: AdditionalFilterBadge[];
@@ -461,16 +461,16 @@ function buildBadges(
 }
 
 function ActionListFilterBadges({
-  plan,
   allFilters,
   activeFilters,
   actionCount,
-  actionCountLabel,
+  countConcept = PlanTermConcept.Action,
   onReset,
   buttonColor,
   additionalFilterBadges = [],
 }: ActionListFilterBadgesProps) {
   const t = useTranslations();
+  const tCount = useTermTranslations(countConcept);
 
   const badges = useMemo(
     () => buildBadges(allFilters, activeFilters, onReset, t),
@@ -481,16 +481,7 @@ function ActionListFilterBadges({
 
   return (
     <FiltersList aria-live="assertive">
-      <span className="count">
-        {
-          /* FIXME: Translation should take number into account */
-          `${actionCount} ${
-            actionCountLabel
-              ? actionCountLabel
-              : t('filter-result-actions', getActionTermContext(plan))
-          }`
-        }
-      </span>
+      <span className="count">{tCount('filter-result-count', { count: actionCount })}</span>
       {allBadges.length > 0 && <span className="visually-hidden">{t('active-filters')}</span>}
       {/* TODO: animate transition */}
       {allBadges.map((item) => (
@@ -601,8 +592,9 @@ function createActionNameFilter(
   actionTerm?: string
 ): ActionListFilter {
   const hasActionIdentifiers = plan.features.hasActionIdentifiers;
-  const actionTermContext =
-    actionTerm === 'INDICATOR' ? getIndicatorTermContext(plan) : getActionTermContext(plan);
+  const tTerm = createTermTranslator(t, plan, {
+    concept: actionTerm === 'INDICATOR' ? PlanTermConcept.Indicator : PlanTermConcept.Action,
+  });
   const ref = createRef<HTMLInputElement>();
 
   return {
@@ -613,7 +605,7 @@ function createActionNameFilter(
     md: 9,
     lg: 6,
     debounce: 150,
-    label: t('filter-text', actionTermContext),
+    label: tTerm('filter-text'),
     helpText: undefined,
     showAllLabel: t('filter-text-default'),
     inputRef: ref,
@@ -697,6 +689,7 @@ function createCategoryFilter(
   plan: PlanContextType,
   t: TFunction
 ): ActionListFilter {
+  const tAction = createTermTranslator(t, plan);
   const ct = config.categoryType!;
   const style = config.style === 'dropdown' ? 'dropdown' : 'buttons';
   const depth = config.depth ?? (style === 'dropdown' ? 2 : 1);
@@ -753,9 +746,7 @@ function createCategoryFilter(
   const filterId = getCategoryString(ct.identifier);
   const showAllLabel =
     config.showAllLabel ||
-    (style === 'dropdown'
-      ? t('filter-all-categories')
-      : t('see-all-actions', getActionTermContext(plan)));
+    (style === 'dropdown' ? t('filter-all-categories') : tAction('see-all-actions'));
 
   return {
     id: filterId,
@@ -788,7 +779,7 @@ function createResponsiblePartyFilter(
     showAllLabel?: string | null;
   }
 ): ActionListFilter {
-  const orgTermContext = { context: plan.generalContent.organizationTerm };
+  const tOrganization = createTermTranslator(t, plan, { concept: PlanTermConcept.Organization });
 
   const sortedOrgs = sortDepthFirst(
     orgs,
@@ -803,11 +794,11 @@ function createResponsiblePartyFilter(
     indent: org.depth,
   }));
 
-  const label = asNonEmptyString(overrides?.fieldLabel) ?? t('filter-organization', orgTermContext);
+  const label = asNonEmptyString(overrides?.fieldLabel) ?? tOrganization('filter-organization');
   const helpText =
-    asNonEmptyString(overrides?.fieldHelpText) ?? t('filter-organization-help', orgTermContext);
+    asNonEmptyString(overrides?.fieldHelpText) ?? tOrganization('filter-organization-help');
   const showAllLabel =
-    asNonEmptyString(overrides?.showAllLabel) ?? t('filter-all-organizations', orgTermContext);
+    asNonEmptyString(overrides?.showAllLabel) ?? tOrganization('filter-all-organizations');
 
   return {
     id: FILTER_IDS.RESPONSIBLE_PARTY,
@@ -1009,7 +1000,7 @@ type ActionListFiltersProps = {
   activeFilters: Filters;
   filterSections: ActionListFilterSection[];
   actionCount: number;
-  actionCountLabel?: string;
+  countConcept?: PlanTermConcept;
   onChange: (filterType: string, val: FilterValue) => void;
   additionalFilterBadges?: AdditionalFilterBadge[];
 };
@@ -1089,7 +1080,7 @@ function ActionListFilters(props: ActionListFiltersProps) {
     filterSections,
     actionCount,
     onChange,
-    actionCountLabel,
+    countConcept,
     additionalFilterBadges = [],
   } = props;
 
@@ -1097,11 +1088,12 @@ function ActionListFilters(props: ActionListFiltersProps) {
   const panelId = useId();
 
   const t = useTranslations();
+
+  const tAction = useTermTranslations();
   const theme = useTheme();
   // theme.neutralLight is the background color of the action list filters
   // Let's make sure that the button color is readable on this background
   const buttonColorName = theme.neutralLight === theme.brandDark ? 'secondary' : 'primary';
-  const plan = usePlan();
 
   const allFilters: ActionListFilter[] = useMemo(
     () => filterSections.flatMap((section) => section.filters),
@@ -1120,7 +1112,7 @@ function ActionListFilters(props: ActionListFiltersProps) {
         }}
         role="search"
         autoComplete="off"
-        aria-label={t('form-action-filters', getActionTermContext(plan))}
+        aria-label={tAction('form-action-filters')}
       >
         <FiltersHeader>{t('actions-filter-by')}</FiltersHeader>
         {filterSections.map((section) => (
@@ -1180,12 +1172,11 @@ function ActionListFilters(props: ActionListFiltersProps) {
         <Row>
           <Col>
             <ActionListFilterBadges
-              plan={plan}
               allFilters={allFilters}
               activeFilters={filterState}
               onReset={resetFilterValue}
               actionCount={actionCount}
-              actionCountLabel={actionCountLabel}
+              countConcept={countConcept}
               additionalFilterBadges={additionalFilterBadges}
               buttonColor={
                 theme.neutralLight === theme.brandDark ? theme.brandLight : theme.brandDark
@@ -1220,6 +1211,9 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
     isIndicatorList = false,
   } = opts;
   const { primaryFilters, mainFilters, advancedFilters } = mainConfig;
+  const tAction = createTermTranslator(t, plan);
+  const tOrganization = createTermTranslator(t, plan, { concept: PlanTermConcept.Organization });
+  const tIndicator = createTermTranslator(t, plan, { concept: PlanTermConcept.Indicator });
 
   function makeSection(
     id: string,
@@ -1250,9 +1244,7 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
         case 'CategoryTypeFilterBlock':
           if (!block.showAllLabel)
             block.showAllLabel =
-              block.style === 'dropdown'
-                ? t('filter-all-categories')
-                : t('see-all-actions', getActionTermContext(plan));
+              block.style === 'dropdown' ? t('filter-all-categories') : tAction('see-all-actions');
           filters.push(createCategoryFilter(block, filterByCommonCategory, plan, t));
           break;
         case 'ActionAttributeTypeFilterBlock': {
@@ -1283,9 +1275,7 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
             })),
             label: asNonEmptyString(phaseBlock.fieldLabel) ?? t('filter-phase'),
             helpText:
-              asNonEmptyString(phaseBlock.fieldHelpText) ??
-              t('filter-phase-help', getActionTermContext(plan)) ??
-              '',
+              asNonEmptyString(phaseBlock.fieldHelpText) ?? tAction('filter-phase-help') ?? '',
             showAllLabel: asNonEmptyString(phaseBlock.showAllLabel) ?? t('filter-all-phases'),
           };
           filters.push(
@@ -1313,9 +1303,7 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
             })),
             label: asNonEmptyString(statusBlock.fieldLabel) ?? t('filter-status'),
             helpText:
-              asNonEmptyString(statusBlock.fieldHelpText) ??
-              t('filter-status-help', getActionTermContext(plan)) ??
-              '',
+              asNonEmptyString(statusBlock.fieldHelpText) ?? tAction('filter-status-help') ?? '',
             showAllLabel: asNonEmptyString(statusBlock.showAllLabel) ?? t('filter-all-statuses'),
           };
           filters.push(
@@ -1342,13 +1330,13 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
             })),
             label:
               asNonEmptyString(primaryOrgBlock.fieldLabel) ??
-              t('filter-primary-organization', { context: 'other' }),
+              tOrganization('filter-primary-organization', { context: 'other' }),
             helpText:
               asNonEmptyString(primaryOrgBlock.fieldHelpText) ??
-              t('filter-primary-organization-help', { context: 'other' }),
+              tOrganization('filter-primary-organization-help', { context: 'other' }),
             showAllLabel:
               asNonEmptyString(primaryOrgBlock.showAllLabel) ??
-              t('filter-all-organizations', { context: 'other' }),
+              tOrganization('filter-all-organizations', { context: 'other' }),
           };
           filters.push(
             createSelectFilter({
@@ -1376,7 +1364,7 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
             label: asNonEmptyString(scheduleBlock.fieldLabel) ?? t('filter-schedule'),
             helpText:
               asNonEmptyString(scheduleBlock.fieldHelpText) ??
-              t('filter-schedule-help', getActionTermContext(plan)) ??
+              tAction('filter-schedule-help') ??
               '',
             showAllLabel: asNonEmptyString(scheduleBlock.showAllLabel) ?? t('filter-all-schedules'),
           };
@@ -1403,9 +1391,7 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
             options: relatedPlans.map((p) => ({ id: p.id, label: p.name })),
             label: asNonEmptyString(planFilterBlock.fieldLabel) ?? t('filter-plan'),
             helpText:
-              asNonEmptyString(planFilterBlock.fieldHelpText) ??
-              t('filter-plan-help', getActionTermContext(plan)) ??
-              '',
+              asNonEmptyString(planFilterBlock.fieldHelpText) ?? tAction('filter-plan-help') ?? '',
             showAllLabel: asNonEmptyString(planFilterBlock.showAllLabel) ?? t('filter-all-plans'),
           };
           filters.push(
@@ -1423,12 +1409,11 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
             'fieldHelpText' in block ? asNonEmptyString(block.fieldHelpText) : undefined;
           const showAllLabelOverride =
             'showAllLabel' in block ? asNonEmptyString(block.showAllLabel) : undefined;
-          const label = fieldLabel ?? t('filter-action-type');
-          const showAllLabel =
-            showAllLabelOverride ?? t('see-all-actions', getActionTermContext(plan));
+          const label = fieldLabel ?? tAction('filter-action-type');
+          const showAllLabel = showAllLabelOverride ?? tAction('see-all-actions');
           const options: ActionListFilterOption[] = [
-            { id: 'continuous', label: t('actions-continuous') },
-            { id: 'non_continuous', label: t('actions-non-continuous') },
+            { id: 'continuous', label: tAction('actions-continuous') },
+            { id: 'non_continuous', label: tAction('actions-non-continuous') },
           ];
           filters.push(
             createContinuousActionFilter({
@@ -1446,10 +1431,10 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
             switch (block.field) {
               case 'level': {
                 const indicatorLevels = [
-                  { id: 'operational', label: t('operational-indicator') },
-                  { id: 'strategic', label: t('strategic-indicator') },
-                  { id: 'tactical', label: t('tactical-indicator') },
-                  { id: 'unspecified', label: t('unspecified-indicator') },
+                  { id: 'operational', label: tIndicator('operational-indicator') },
+                  { id: 'strategic', label: tIndicator('strategic-indicator') },
+                  { id: 'tactical', label: tIndicator('tactical-indicator') },
+                  { id: 'unspecified', label: tIndicator('unspecified-indicator') },
                 ];
                 const levelOpts = {
                   id: 'indicator-level',
@@ -1505,7 +1490,7 @@ ActionListFilters.constructFilters = (opts: ConstructFiltersOpts) => {
             label: obj.name,
           })),
           label: t('filter-impact'),
-          helpText: t('filter-impact-help', getActionTermContext(plan)) || '',
+          helpText: tAction('filter-impact-help') || '',
           showAllLabel: t('filter-all-impacts'),
         };
         filters.push(

@@ -1,9 +1,8 @@
 import styled from '@emotion/styled';
 
-import { useTranslations } from 'next-intl';
 import { readableColor } from 'polished';
 
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import type { ActionContentAction } from '@/components/actions/ActionContent';
 import { ActionSection, SectionHeader } from '@/components/actions/ActionContent';
 import { Col, Row } from '@/components/common/layout/LayoutGrid';
@@ -53,8 +52,7 @@ type ActionMergedActionsBlockProps = {
 };
 
 function ActionMergedActionsBlock({ actions }: ActionMergedActionsBlockProps) {
-  const t = useTranslations();
-  const plan = usePlan();
+  const tAction = useTermTranslations();
 
   if (!actions || !actions.length) {
     // render nothing
@@ -67,7 +65,7 @@ function ActionMergedActionsBlock({ actions }: ActionMergedActionsBlockProps) {
     <div>
       <Row>
         <Col>
-          <SectionHeader>{t('action-merged', getActionTermContext(plan))}</SectionHeader>
+          <SectionHeader>{tAction('action-merged')}</SectionHeader>
         </Col>
       </Row>
       <Row>

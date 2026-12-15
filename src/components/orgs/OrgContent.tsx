@@ -9,14 +9,14 @@ import { useTranslations } from 'next-intl';
 import { readableColor } from 'polished';
 
 import type { OrganizationDetailsQuery } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { OrganizationLink } from '@/common/links';
+import { PlanTermConcept } from '@/common/terms';
 import RichText from '@/components/common/RichText';
 import { Col, Container, Row } from '@/components/common/layout/LayoutGrid';
 import ActionStatusTable from '@/components/dashboard/ActionStatusTable';
 import type { ColumnConfig } from '@/components/dashboard/dashboard.types';
 import PlanChip from '@/components/plans/PlanChip';
-import { usePlan } from '@/context/plan';
 
 const Tab = styled.button`
   background: ${(props) => props.theme.orgPageBackgroundColor};
@@ -165,8 +165,9 @@ type Props = {
 };
 
 function OrgContent({ org, planFromOrgQuery, testId }: Props) {
-  const plan = usePlan();
   const t = useTranslations();
+  const tAction = useTermTranslations();
+  const tOrganization = useTermTranslations(PlanTermConcept.Organization);
   const theme = useTheme();
   // Light text on the tabs only when their background is dark
   const darkTabBackground =
@@ -216,11 +217,7 @@ function OrgContent({ org, planFromOrgQuery, testId }: Props) {
         <HeaderContainer>
           <Row>
             <Col md={{ size: 6, offset: org.logo?.rendition?.src ? 2 : 0 }}>
-              <SectionTitle>
-                {t('organizations', {
-                  context: plan.generalContent.organizationTerm,
-                })}
-              </SectionTitle>
+              <SectionTitle>{tOrganization('organizations')}</SectionTitle>
             </Col>
           </Row>
           <Row>
@@ -295,9 +292,8 @@ function OrgContent({ org, planFromOrgQuery, testId }: Props) {
         >
           <ActionTableHeader>
             <h2>
-              {t('org-responsible-in-actions', {
+              {tAction('org-responsible-in-actions', {
                 actionCount: selectedPlan.actions.length,
-                ...getActionTermContext(plan),
               })}
             </h2>
           </ActionTableHeader>

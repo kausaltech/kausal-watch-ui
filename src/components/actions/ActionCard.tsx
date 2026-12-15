@@ -19,7 +19,7 @@ import type {
   ActionDetailsQuery,
   PlanContextFragment,
 } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { ActionLink } from '@/common/links';
 import { cleanActionStatus } from '@/common/preprocess';
 import { actionIdentifierDot } from '@/common/theme-settings';
@@ -307,6 +307,7 @@ function ActionCard({
 }: ActionCardProps) {
   const plan = usePlan();
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const theme = useTheme();
 
   if (!action || !action.name) {
@@ -389,7 +390,7 @@ function ActionCard({
           >
             {mergedWith ? (
               <StatusName>
-                {t('action-status-merged', getActionTermContext(plan))}
+                {tAction('action-status-merged')}
                 <span> &rarr; </span>
                 {getMergedName(mergedWith, plan.id)}
               </StatusName>

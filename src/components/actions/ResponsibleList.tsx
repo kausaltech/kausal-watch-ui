@@ -1,9 +1,8 @@
 import styled from '@emotion/styled';
 
-import { useTranslations } from 'next-intl';
-
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
+import { PlanTermConcept } from '@/common/terms';
 import { usePaths } from '@/context/paths/paths';
-import { usePlan } from '@/context/plan';
 
 import OrganizationChip from '../common/OrganizationChip';
 import type { ActionContentAction } from './ActionContent';
@@ -39,17 +38,15 @@ type ResponsibleListProps = {
 };
 function ResponsibleList(props: ResponsibleListProps) {
   const { heading, responsibleParties } = props;
-  const t = useTranslations();
-  const plan = usePlan();
+  const tOrganization = useTermTranslations(PlanTermConcept.Organization);
   const pathsInstance = usePaths();
   // TODO: Remove this once we have a proper way to check if org page is supported
   const linkToOrganization = pathsInstance ? false : true;
-  const { organizationTerm } = plan.generalContent;
   /* TODO: a11y - this should probably be a list markup */
 
   return (
     <Responsibles>
-      <h3>{heading || t('responsible-parties', { context: organizationTerm })}</h3>
+      <h3>{heading || tOrganization('responsible-parties')}</h3>
       <ResponsiblesList>
         {responsibleParties.map((item) => (
           <ResponsibleItem key={item.id}>

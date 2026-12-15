@@ -6,7 +6,7 @@ import styled from '@emotion/styled';
 
 import { useTranslations } from 'next-intl';
 
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import type { ActionContentAction } from '@/components/actions/ActionContent';
 import FeedbackForm, { type FeedbackFormAdditionalField } from '@/components/common/FeedbackForm';
 import Icon from '@/components/common/Icon';
@@ -96,6 +96,7 @@ const ExpandableFeedbackFormBlock = ({
   pageId,
 }: Props) => {
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const plan = usePlan();
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
@@ -106,11 +107,9 @@ const ExpandableFeedbackFormBlock = ({
   const isAction = !!action;
   const isCategory = !!categoryId;
 
-  const defaultHeading = isAction
-    ? t('feedback-on-action', getActionTermContext(plan))
-    : t('feedback-on-category');
+  const defaultHeading = isAction ? tAction('feedback-on-action') : t('feedback-on-category');
   const defaultDescription = isAction
-    ? t('feedback-on-action-description', getActionTermContext(plan))
+    ? tAction('feedback-on-action-description')
     : t('feedback-on-category-description');
 
   return (

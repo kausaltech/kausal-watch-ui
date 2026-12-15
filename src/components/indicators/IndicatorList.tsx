@@ -18,7 +18,8 @@ import {
   type IndicatorListQuery,
 } from '@/common/__generated__/graphql';
 import { useUpdateSearchParams } from '@/common/hooks/update-search-params';
-import { getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
+import { PlanTermConcept } from '@/common/terms';
 import type { FilterValue } from '@/components/actions/ActionListFilters';
 import ErrorPage from '@/components/common/ErrorPage';
 import { Container } from '@/components/common/layout/LayoutGrid';
@@ -281,7 +282,7 @@ const IndicatorListPage = (props: IndicatorListPageProps) => {
 
   const plan = usePlan();
   const t = useTranslations();
-  const indicatorTermContext = getIndicatorTermContext(plan);
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
 
   const openIndicatorsInModal = plan.features.indicatorsOpenInModal === true;
   const searchParams = useSearchParams();
@@ -319,7 +320,8 @@ const IndicatorListPage = (props: IndicatorListPageProps) => {
     });
   };
 
-  if (error) return <ErrorPage message={t('error-loading-indicators')} details={error.message} />;
+  if (error)
+    return <ErrorPage message={tIndicator('error-loading-indicators')} details={error.message} />;
   if (loading || !data) return <ContentLoader fullPage message={t('loading')} />;
 
   /* Do we show the insights tab as an alternative to the list view? */
@@ -482,7 +484,6 @@ const IndicatorListPage = (props: IndicatorListPageProps) => {
           activeFilters={filters}
           onChange={handleFilterChange}
           actionCount={filteredIndicators.length}
-          actionCountLabel={t('indicators', indicatorTermContext)}
           filterGroupLabel={badgeType}
           filterValueLabel={badgeLabel}
         />

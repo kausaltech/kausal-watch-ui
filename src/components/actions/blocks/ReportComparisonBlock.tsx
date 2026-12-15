@@ -8,13 +8,12 @@ import { useTranslations } from 'next-intl';
 
 import type { ReportComparisonBlockActionContentFragment } from '@/common/__generated__/graphql';
 import dayjs from '@/common/dayjs';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import ActionAttribute from '@/components/common/ActionAttribute';
 import Button from '@/components/common/Button';
 import Icon from '@/components/common/Icon';
 import RichText from '@/components/common/RichText';
 import { Col, Row } from '@/components/common/layout/LayoutGrid';
-import { usePlan } from '@/context/plan';
 
 const ReportSection = styled.div`
   margin-bottom: ${(props) => props.theme.spaces.s200};
@@ -105,10 +104,10 @@ type ReportComparisonBlockProps = {
 const ReportComparisonBlock = (props: ReportComparisonBlockProps) => {
   const { block } = props;
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
   const toggle = () => setIsOpen(!isOpen);
-  const plan = usePlan();
 
   const { reportField, reportsToCompare } = block;
   // Augment each report with the field we're looking for. Action fields (attributes) are shown as on the action
@@ -174,7 +173,7 @@ const ReportComparisonBlock = (props: ReportComparisonBlockProps) => {
                 ) : report.formattedValue ? (
                   <RichText html={report.formattedValue} />
                 ) : (
-                  <div>{t('no-action-data-for-report', getActionTermContext(plan))}</div>
+                  <div>{tAction('no-action-data-for-report')}</div>
                 )}
               </ReportField>
             ))}

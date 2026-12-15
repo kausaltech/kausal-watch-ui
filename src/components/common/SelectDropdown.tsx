@@ -407,7 +407,7 @@ function useSelectMessages<Multi extends boolean>(label: string | undefined) {
     },
     onFilter: ({ inputValue, resultsMessage }) =>
       inputValue
-        ? t('select-results-for-term', { results: resultsMessage, term: inputValue })
+        ? t('select-results-for-term', { results: resultsMessage, query: inputValue })
         : `${resultsMessage}.`,
   };
 

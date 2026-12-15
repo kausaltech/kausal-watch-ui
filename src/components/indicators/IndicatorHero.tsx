@@ -1,17 +1,15 @@
 import styled from '@emotion/styled';
 
-import { useTranslations } from 'next-intl';
-
 import { titleHyphenation } from '@common/themes/styles/hyphenation';
 
 import { type IndicatorDetailsQuery } from '@/common/__generated__/graphql';
 import { useContainedLayout } from '@/common/hooks/use-contained-layout';
-import { getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { IndicatorListLink } from '@/common/links';
+import { PlanTermConcept } from '@/common/terms';
 import { Col, Container, Row } from '@/components/common/layout/LayoutGrid';
 import IndicatorValueSummary from '@/components/indicators/IndicatorValueSummary';
 import OrgSelector, { type OrganizationOption } from '@/components/orgs/OrgSelector';
-import { usePlan } from '@/context/plan';
 
 import IndicatorLevelChip from './IndicatorLevelChip';
 
@@ -96,9 +94,7 @@ type IndicatorHeroCardProps = Omit<IndicatorHeroProps, 'layout'> & {
 
 function IndicatorHeroCard(props: IndicatorHeroCardProps) {
   const { indicator, orgs, goals, legacyMode = false, flush } = props;
-  const t = useTranslations();
-  const plan = usePlan();
-  const indicatorTermContext = getIndicatorTermContext(plan);
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
 
   const options = {
     referenceValue: {
@@ -131,7 +127,7 @@ function IndicatorHeroCard(props: IndicatorHeroCardProps) {
         </PrimaryOrg>
       )}
       <IndicatorListLink>
-        <IndexLink>{t('indicators', indicatorTermContext)}</IndexLink>
+        <IndexLink>{tIndicator('indicators')}</IndexLink>
       </IndicatorListLink>
       <IndicatorHeadline>
         <span>{indicator.name}</span>

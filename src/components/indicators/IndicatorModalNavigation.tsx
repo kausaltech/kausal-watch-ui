@@ -1,8 +1,6 @@
-import { useTranslations } from 'next-intl';
-
-import { getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
+import { PlanTermConcept } from '@/common/terms';
 import Button from '@/components/common/Button';
-import { usePlan } from '@/context/plan';
 
 import { IndicatorCounter, ModalNavigation } from './IndicatorModal.styles';
 
@@ -25,8 +23,7 @@ export function IndicatorModalNavigation({
   onPrevious,
   onNext,
 }: IndicatorModalNavigationProps) {
-  const plan = usePlan();
-  const t = useTranslations();
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
   return (
     <ModalNavigation>
       <Button
@@ -35,7 +32,7 @@ export function IndicatorModalNavigation({
         disabled={!prevIndicatorId || loading}
         style={{ visibility: prevIndicatorId ? 'visible' : 'hidden' }}
       >
-        {t('previous-indicator', getIndicatorTermContext(plan))}
+        {tIndicator('previous-indicator')}
       </Button>
       <IndicatorCounter>
         {currentIndicatorNumber}/{indicatorCount}
@@ -46,7 +43,7 @@ export function IndicatorModalNavigation({
         disabled={!nextIndicatorId || loading}
         style={{ visibility: nextIndicatorId ? 'visible' : 'hidden' }}
       >
-        {t('next-indicator', getIndicatorTermContext(plan))}
+        {tIndicator('next-indicator')}
       </Button>
     </ModalNavigation>
   );

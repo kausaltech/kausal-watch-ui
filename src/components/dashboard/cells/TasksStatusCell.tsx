@@ -1,9 +1,8 @@
 import styled from '@emotion/styled';
 
-import { useTranslations } from 'next-intl';
-
 import { ActionTaskState } from '@/common/__generated__/graphql';
-import { getActionTaskTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
+import { PlanTermConcept, type TermTranslator } from '@/common/terms';
 
 import { type ActionListAction, type ActionListPlan } from '../dashboard.types';
 
@@ -12,11 +11,8 @@ interface Props {
   plan: ActionListPlan;
 }
 
-export const getTaskCounts = (
-  tasks: ActionListAction['tasks'] = [],
-  plan: ActionListPlan,
-  t: ReturnType<typeof useTranslations>
-) => {
+/** `tTask`: a term translator for the task concept */
+export const getTaskCounts = (tasks: ActionListAction['tasks'] = [], tTask: TermTranslator) => {
   let tasksCount = tasks.length;
   let ontimeTasks = 0;
   let lateTasks = 0;
@@ -41,8 +37,8 @@ export const getTaskCounts = (
 
   const displayTasksCount =
     tasksCount === 0
-      ? t('action-no-tasks', getActionTaskTermContext(plan))
-      : `${tasksCount} ${t('action-tasks-count', getActionTaskTermContext(plan))}`;
+      ? tTask('action-no-tasks')
+      : tTask('action-tasks-total', { count: tasksCount });
 
   return {
     total: tasksCount,
@@ -90,8 +86,8 @@ const VizLabel = styled.div`
 `;
 
 const TasksStatusCell = ({ action, plan }: Props) => {
-  const t = useTranslations();
-  const taskCounts = getTaskCounts(action.tasks, plan, t);
+  const tTask = useTermTranslations(PlanTermConcept.ActionTask, plan.generalContent);
+  const taskCounts = getTaskCounts(action.tasks, tTask);
 
   return (
     <>

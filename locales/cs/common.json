@@ -3,7 +3,7 @@
     "select-no-options": "Žádné možnosti",
     "select-loading": "Načítání…",
     "select-results-available": "{count, plural, one {# dostupný výsledek} few {# dostupné výsledky} many {# dostupného výsledku} other {# dostupných výsledků}}",
-    "select-results-for-term": "{results} pro hledaný výraz {term}.",
+    "select-results-for-term": "{results} pro hledaný výraz {query}.",
     "select-guidance-menu": "Šipkami nahoru a dolů procházejte možnosti, klávesou Enter vyberte aktuálně zvýrazněnou možnost, klávesou Esc zavřete nabídku{tabSelects, select, true {, klávesou Tab vyberte možnost a zavřete nabídku} other {}}.",
     "select-guidance-input": "Pole {label} je aktivní{searchable, select, true {, psaním můžete zúžit seznam} other {}}, šipkou dolů otevřete nabídku{multi, select, true {, šipkou doleva přejděte na vybrané hodnoty} other {}}.",
     "select-guidance-value": "Šipkami doleva a doprava přecházejte mezi vybranými hodnotami, klávesou Backspace odstraňte zvýrazněnou hodnotu.",

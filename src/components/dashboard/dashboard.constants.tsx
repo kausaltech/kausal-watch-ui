@@ -1,13 +1,9 @@
 import { type ReactNode } from 'react';
 
 import { type PlanContextFragment } from '@/common/__generated__/graphql';
-import {
-  getActionTaskTermContext,
-  getActionTermContext,
-  getIndicatorTermContext,
-} from '@/common/i18n';
 import { type TFunction } from '@/common/i18n';
 import { ActionLink } from '@/common/links';
+import { PlanTermConcept, createTermTranslator } from '@/common/terms';
 import ActionAttribute from '@/components/common/ActionAttribute';
 import Icon from '@/components/common/Icon';
 
@@ -79,7 +75,11 @@ export const COLUMN_CONFIG: { [key in ColumnBlock]: Column } = {
   // TODO: Add tooltip?
   StatusColumnBlock: {
     renderHeader: (t, _, label) => label || t('status'),
-    renderCell: (_, action, plan) => <StatusCell action={action} plan={plan} />,
+    // "Merged with ..." names the action merged into, which may be in another plan than the row's
+    // action: like before plan terms, the table plan's preset selects the wording
+    renderCell: (_, action, plan) => (
+      <StatusCell action={action} plan={plan} presets={plan.generalContent} />
+    ),
   },
 
   IdentifierColumnBlock: {
@@ -91,7 +91,7 @@ export const COLUMN_CONFIG: { [key in ColumnBlock]: Column } = {
     sortable: true,
     headerKey: 'name',
     rowHeader: true,
-    renderHeader: (t, plan, label) => label || t('action-name-title', getActionTermContext(plan)),
+    renderHeader: (t, plan, label) => label || createTermTranslator(t, plan)('action-name-title'),
     renderCell: (_, action, plan, planViewUrl) => {
       const { mergedWith } = action;
       const fromOtherPlan = action.plan ? action.plan.id !== plan.id : false;
@@ -149,7 +149,11 @@ export const COLUMN_CONFIG: { [key in ColumnBlock]: Column } = {
   },
 
   TasksColumnBlock: {
-    renderHeader: (t, plan, label) => label || t('action-tasks', getActionTaskTermContext(plan)),
+    renderHeader: (t, plan, label) =>
+      label ||
+      createTermTranslator(t, plan, { concept: PlanTermConcept.ActionTask })('action-tasks'),
+    // The cell shows the table plan's task term (its count uses the current plan's forms), the
+    // tooltip the term of the action's own plan
     renderCell: (_, action, plan) => <TasksStatusCell action={action} plan={plan} />,
     renderTooltipContent: (_, action, plan) => {
       const fromOtherPlan = action.plan ? action.plan.id !== plan.id : false;
@@ -177,7 +181,8 @@ export const COLUMN_CONFIG: { [key in ColumnBlock]: Column } = {
   },
 
   IndicatorsColumnBlock: {
-    renderHeader: (t, plan, label) => label || t('indicators', getIndicatorTermContext(plan)),
+    renderHeader: (t, plan, label) =>
+      label || createTermTranslator(t, plan, { concept: PlanTermConcept.Indicator })('indicators'),
     renderCell: (_, action) => <IndicatorsCell action={action} />,
     renderTooltipContent: (_, action, plan) => (
       <IndicatorsTooltipContent action={action} plan={plan} />

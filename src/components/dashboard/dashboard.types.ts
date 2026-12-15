@@ -11,6 +11,7 @@ import type {
   CategoryTypeHierarchy,
 } from '@/common/categories';
 import type { OrgMappedAction, OrganizationWithHierarchy } from '@/common/organizations';
+import type { TermSource } from '@/common/terms';
 
 type OrganizationInput = NonNullable<DashboardActionListQuery['planOrganizations']>[0];
 
@@ -61,12 +62,14 @@ export interface ActionListPlan {
   shortName?: string | null;
   viewUrl?: string | null;
   /* A plan may be either the plan context plan or a related plan; the latter
-   * only fetches the task and organization terms. */
+   * only fetches the action, task and organization presets, and no term forms
+   * (they are only fetched with the plan context, see `src/common/terms.ts`). */
+  terms?: TermSource['terms'];
   generalContent: Pick<
     PlanContextFragment['generalContent'],
-    'actionTaskTerm' | 'organizationTerm'
+    'actionTerm' | 'actionTaskTerm' | 'organizationTerm'
   > &
-    Partial<Pick<PlanContextFragment['generalContent'], 'actionTerm' | 'indicatorTerm'>>;
+    Partial<Pick<PlanContextFragment['generalContent'], 'indicatorTerm'>>;
   image?: {
     rendition?: {
       src: string;

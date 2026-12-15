@@ -11,8 +11,9 @@ import type {
   IndicatorHightlightListQueryVariables,
 } from '@/common/__generated__/graphql';
 import { SiteGeneralContentIndicatorTerm } from '@/common/__generated__/graphql';
-import { getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { IndicatorListLink } from '@/common/links';
+import { PlanTermConcept } from '@/common/terms';
 import Button from '@/components/common/Button';
 import Icon from '@/components/common/Icon';
 import { Col, Row } from '@/components/common/layout/LayoutGrid';
@@ -83,9 +84,8 @@ type IndicatorCardListProps = {
 function IndicatorCardList(props: IndicatorCardListProps) {
   const t = useTranslations();
   const plan = usePlan();
-  const indicatorContext = getIndicatorTermContext(plan).context;
   const buttonLabel =
-    indicatorContext === SiteGeneralContentIndicatorTerm.Measure
+    plan.generalContent.indicatorTerm === SiteGeneralContentIndicatorTerm.Measure
       ? t('see-all-measures')
       : t('see-all-indicators');
 
@@ -134,6 +134,7 @@ type IndicatorHighlightsListProps = {
 
 function IndicatorHighlightsList(props: IndicatorHighlightsListProps) {
   const t = useTranslations();
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
   const { planIdentifier } = props;
   const queryParams = {
     plan: planIdentifier,
@@ -146,7 +147,7 @@ function IndicatorHighlightsList(props: IndicatorHighlightsListProps) {
   });
 
   if (loading) return <ContentLoader message={t('loading')} />;
-  if (error) return <p>{t('error-loading-indicators')}</p>;
+  if (error) return <p>{tIndicator('error-loading-indicators')}</p>;
   return <IndicatorCardList indicators={data?.planIndicators} />;
 }
 

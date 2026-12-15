@@ -5,8 +5,9 @@ import { useTranslations } from 'next-intl';
 import { readableColor, shade } from 'polished';
 
 import type { ActionDetailsQuery } from '@/common/__generated__/graphql';
-import { getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { ActionLink, IndicatorLink } from '@/common/links';
+import { PlanTermConcept } from '@/common/terms';
 import { actionIdentifierDot } from '@/common/theme-settings';
 import { SectionHeader } from '@/components/actions/ActionContent';
 import BaseBadge from '@/components/common/Badge';
@@ -125,8 +126,7 @@ type ActionRelatedIndicatorsBlockProps = {
 
 const ActionRelatedIndicatorsBlock = (props: ActionRelatedIndicatorsBlockProps) => {
   const { indicators, actionId } = props;
-  const t = useTranslations();
-  const plan = usePlan();
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
 
   // FIXME: Assume indicator not connected to any plan are "draft" until we have API solution for this
   const filteredIndicators = indicators.filter(
@@ -141,7 +141,7 @@ const ActionRelatedIndicatorsBlock = (props: ActionRelatedIndicatorsBlockProps) 
     <div>
       <Row>
         <Col>
-          <SectionHeader>{t('indicators', getIndicatorTermContext(plan))}</SectionHeader>
+          <SectionHeader>{tIndicator('indicators')}</SectionHeader>
         </Col>
       </Row>
       <Row>

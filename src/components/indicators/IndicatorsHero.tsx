@@ -4,14 +4,13 @@ import { usePathname } from 'next/navigation';
 
 import styled from '@emotion/styled';
 
-import { useTranslations } from 'next-intl';
 import { readableColor } from 'polished';
 
-import { getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
+import { PlanTermConcept } from '@/common/terms';
 import { Nav, NavItem } from '@/components/common/NavParts';
 import RichText from '@/components/common/RichText';
 import { Col, Container, Row } from '@/components/common/layout/LayoutGrid';
-import { usePlan } from '@/context/plan';
 
 import { NavigationLink } from '../../common/links';
 
@@ -88,12 +87,10 @@ interface Props {
 }
 
 function IndicatorsHero({ title, leadContent = '', showInsights = true, children, testId }: Props) {
-  const t = useTranslations();
   const pathname = usePathname();
-  const plan = usePlan();
-  const indicatorTermContext = getIndicatorTermContext(plan);
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
 
-  const header = title ? title : t('indicators', indicatorTermContext);
+  const header = title ? title : tIndicator('indicators');
 
   return (
     <div data-testid={testId}>
@@ -121,14 +118,14 @@ function IndicatorsHero({ title, leadContent = '', showInsights = true, children
               <NavItem>
                 <NavigationLink slug="/indicators">
                   <Tab className={`nav-link ${pathname?.includes('/indicators') ? 'active' : ''}`}>
-                    {t('indicators-as-list', indicatorTermContext)}
+                    {tIndicator('indicators-as-list')}
                   </Tab>
                 </NavigationLink>
               </NavItem>
               <NavItem>
                 <NavigationLink slug="/insight">
                   <Tab className={`nav-link ${pathname?.includes('/insight') ? 'active' : ''}`}>
-                    {t('indicators-as-insight', indicatorTermContext)}
+                    {tIndicator('indicators-as-insight')}
                   </Tab>
                 </NavigationLink>
               </NavItem>

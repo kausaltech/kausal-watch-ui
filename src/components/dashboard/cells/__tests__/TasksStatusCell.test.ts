@@ -1,10 +1,9 @@
 import { ActionTaskState } from '@/common/__generated__/graphql';
 
-import type { ActionListAction, ActionListPlan } from '../../dashboard.types';
+import type { ActionListAction } from '../../dashboard.types';
 import { getTaskCounts } from '../TasksStatusCell';
 
-const plan = { id: '1', name: 'Plan' } as ActionListPlan;
-const t = ((key: string) => key) as Parameters<typeof getTaskCounts>[2];
+const t = (key: string) => key;
 
 function task(id: string, state: ActionTaskState, dueAt: string | null, isContinuous = false) {
   return {
@@ -25,7 +24,6 @@ describe('getTaskCounts', () => {
         task('3', ActionTaskState.Completed, '2000-01-01'),
         task('4', ActionTaskState.Cancelled, '2000-01-01'),
       ],
-      plan,
       t
     );
     expect(counts).toMatchObject({ total: 3, late: 1, onTime: 1, completed: 1 });
@@ -39,7 +37,6 @@ describe('getTaskCounts', () => {
         task('2', ActionTaskState.NotStarted, null, true),
         task('3', ActionTaskState.InProgress, '2000-01-01', true),
       ],
-      plan,
       t
     );
     expect(counts).toMatchObject({ total: 3, late: 1, onTime: 2, completed: 0 });

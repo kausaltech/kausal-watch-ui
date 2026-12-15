@@ -9,7 +9,7 @@
     "action-what-effect-this-has": "{context, select, STRATEGY {Miten tämä strategia vaikuttaa tavoitteeseen?} other {Miten tämä toimenpide vaikuttaa tavoitteeseen?}}",
     "action-meta-header": "Yhteenveto ja yhteystiedot",
     "action-tasks": "Tehtävät",
-    "action-tasks-count": "tehtävää",
+    "action-tasks-total": "{termPl} ({count})",
     "action-no-tasks": "Ei tehtäviä",
     "action-tasks-done": "Mitä on tehty?",
     "action-tasks-todo": "Mitä on tehtävä?",

@@ -6,7 +6,6 @@ import styled from '@emotion/styled';
 import { type TypedDocumentNode, gql } from '@apollo/client';
 import { skipToken, useSuspenseQuery } from '@apollo/client/react';
 import { filter, groupBy, map, sortBy, uniqBy } from 'lodash-es';
-import { useTranslations } from 'next-intl';
 
 import type {
   ActionCardFragment,
@@ -15,7 +14,7 @@ import type {
   ActionDetailsQuery,
   PlanContextQuery,
 } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import ErrorMessage from '@/components/common/ErrorMessage';
 import Icon from '@/components/common/Icon';
 import PopoverTip from '@/components/common/PopoverTip';
@@ -195,7 +194,7 @@ export function ActionDependenciesBlock({
   getFullAction,
   loading = false,
 }: Props) {
-  const t = useTranslations();
+  const tAction = useTermTranslations();
   const plan = usePlan();
   const skipFetchingDependencies =
     loading === true ||
@@ -220,7 +219,7 @@ export function ActionDependenciesBlock({
     return (
       <div>
         <SectionHeader>
-          {title || t('action-dependencies', getActionTermContext(plan))}
+          {title || tAction('action-dependencies')}
           {helpText && <PopoverTip content={helpText} identifier="action-dependencies-help" />}
         </SectionHeader>
         <StyledWrapper className="mb-5" $isVertical={true} $isSmall={true}>
@@ -237,12 +236,7 @@ export function ActionDependenciesBlock({
   }
 
   if (error)
-    return (
-      <ErrorMessage
-        message={t('error-loading-actions', getActionTermContext(plan))}
-        details={error?.message}
-      />
-    );
+    return <ErrorMessage message={tAction('error-loading-actions')} details={error?.message} />;
 
   const actionGroups = mapActionToDependencyGroups(
     skipFetchingDependencies ? (action ?? null) : ((data?.action ?? null) as Action),
@@ -257,7 +251,7 @@ export function ActionDependenciesBlock({
     <div>
       {showTitle && (
         <SectionHeader>
-          {title || t('action-dependencies', getActionTermContext(plan))}
+          {title || tAction('action-dependencies')}
           {helpText && <PopoverTip content={helpText} identifier="action-dependencies-help" />}
         </SectionHeader>
       )}

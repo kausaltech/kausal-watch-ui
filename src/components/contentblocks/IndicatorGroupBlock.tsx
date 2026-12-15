@@ -5,8 +5,9 @@ import { readableColor } from 'polished';
 
 import type { StreamFieldFragment } from '@/common/__generated__/graphql';
 import { SiteGeneralContentIndicatorTerm } from '@/common/__generated__/graphql';
-import { getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { IndicatorLink, IndicatorListLink } from '@/common/links';
+import { PlanTermConcept } from '@/common/terms';
 import Button from '@/components/common/Button';
 import Icon from '@/components/common/Icon';
 import { Col, Container, Row } from '@/components/common/layout/LayoutGrid';
@@ -113,13 +114,12 @@ export default function IndicatorGroupBlock(props: Props) {
   const { id = '', title, indicators } = props;
   const t = useTranslations();
   const plan = usePlan();
-  const indicatorContext = getIndicatorTermContext(plan).context;
-  const indicatorTermContext = { context: indicatorContext };
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
 
-  const displayHeader = title === '-' ? null : title || t('indicators', indicatorTermContext);
+  const displayHeader = title === '-' ? null : title || tIndicator('indicators');
 
   const buttonLabel =
-    indicatorContext === SiteGeneralContentIndicatorTerm.Measure
+    plan.generalContent.indicatorTerm === SiteGeneralContentIndicatorTerm.Measure
       ? t('see-all-measures')
       : t('see-all-indicators');
 

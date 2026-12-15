@@ -1,8 +1,6 @@
 import styled from '@emotion/styled';
 
-import { useTranslations } from 'next-intl';
-
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import ActionCard from '@/components/actions/ActionCard';
 import { type ActionContentAction, SectionHeader } from '@/components/actions/ActionContent';
 import PopoverTip from '@/components/common/PopoverTip';
@@ -30,7 +28,7 @@ type ActionRelatedActionsBlockProps = {
 
 const ActionRelatedActionsBlock = (props: ActionRelatedActionsBlockProps) => {
   const { relatedActions, plan, heading, helpText } = props;
-  const t = useTranslations();
+  const tAction = useTermTranslations();
 
   // Display the plan name only if there are related actions from other plans
   const hasRelatedActionsFromOtherPlans = relatedActions.some(
@@ -41,7 +39,7 @@ const ActionRelatedActionsBlock = (props: ActionRelatedActionsBlockProps) => {
       <Row>
         <Col>
           <SectionHeader>
-            {heading || t('related-actions', getActionTermContext(plan))}
+            {heading || tAction('related-actions')}
             {helpText && <PopoverTip identifier="related-actions-help" content={helpText} />}
           </SectionHeader>
           <RelatedActionList tag="ul">

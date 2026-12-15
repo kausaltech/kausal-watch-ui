@@ -19,7 +19,7 @@ const messages = {
   'select-no-options': 'Aucune option',
   'select-results-available':
     '{count, plural, one {# résultat disponible} other {# résultats disponibles}}',
-  'select-results-for-term': '{results} pour le terme de recherche {term}.',
+  'select-results-for-term': '{results} pour le terme de recherche {query}.',
 };
 
 const options = [

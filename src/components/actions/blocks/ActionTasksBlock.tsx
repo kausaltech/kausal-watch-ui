@@ -1,15 +1,13 @@
-import { useTranslations } from 'next-intl';
-
 import type {
   ActionDetailsQuery,
   ActionMainContentBlocksFragment,
 } from '@/common/__generated__/graphql';
-import { getActionTaskTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
+import { PlanTermConcept } from '@/common/terms';
 import { ActionSection, SectionHeader } from '@/components/actions/ActionContent';
 import TaskList from '@/components/actions/TaskList';
 import PopoverTip from '@/components/common/PopoverTip';
 import { Col, Row } from '@/components/common/layout/LayoutGrid';
-import { usePlan } from '@/context/plan';
 
 type ActionTasksBlockFragment = Extract<
   ActionMainContentBlocksFragment,
@@ -24,15 +22,14 @@ type ActionTasksBlockProps = {
 };
 
 const ActionTasksBlock = ({ tasks, sections, heading, helpText }: ActionTasksBlockProps) => {
-  const t = useTranslations();
-  const plan = usePlan();
+  const tTask = useTermTranslations(PlanTermConcept.ActionTask);
 
   return (
     <div>
       <Row>
         <Col>
           <SectionHeader>
-            {heading || t('action-tasks', getActionTaskTermContext(plan))}
+            {heading || tTask('action-tasks')}
             {helpText && <PopoverTip content={helpText} identifier="action-tasks" />}
           </SectionHeader>
         </Col>

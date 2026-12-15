@@ -1,4 +1,4 @@
-import type { PlanContextFragment } from '@/common/__generated__/graphql';
+import { type PlanContextFragment, PlanTermConcept } from '@/common/__generated__/graphql';
 
 export const MOCK_PLAN: PlanContextFragment = {
   id: 'sunnydale',
@@ -259,6 +259,48 @@ export const MOCK_PLAN: PlanContextFragment = {
     organizationTerm: 'ORGANIZATION',
     sitewideAnnouncement: null,
   },
+  terms: [
+    {
+      __typename: 'PlanTerm',
+      concept: PlanTermConcept.Action,
+      isCustom: false,
+      forms: [
+        { __typename: 'PlanTermForm', name: 'sg', value: 'action' },
+        { __typename: 'PlanTermForm', name: 'pl', value: 'actions' },
+      ],
+      attributes: [],
+    },
+    {
+      __typename: 'PlanTerm',
+      concept: PlanTermConcept.ActionTask,
+      isCustom: false,
+      forms: [
+        { __typename: 'PlanTermForm', name: 'sg', value: 'task' },
+        { __typename: 'PlanTermForm', name: 'pl', value: 'tasks' },
+      ],
+      attributes: [],
+    },
+    {
+      __typename: 'PlanTerm',
+      concept: PlanTermConcept.Indicator,
+      isCustom: false,
+      forms: [
+        { __typename: 'PlanTermForm', name: 'sg', value: 'indicator' },
+        { __typename: 'PlanTermForm', name: 'pl', value: 'indicators' },
+      ],
+      attributes: [],
+    },
+    {
+      __typename: 'PlanTerm',
+      concept: PlanTermConcept.Organization,
+      isCustom: false,
+      forms: [
+        { __typename: 'PlanTermForm', name: 'sg', value: 'organization' },
+        { __typename: 'PlanTermForm', name: 'pl', value: 'organizations' },
+      ],
+      attributes: [],
+    },
+  ],
   mainMenu: {
     items: [
       {

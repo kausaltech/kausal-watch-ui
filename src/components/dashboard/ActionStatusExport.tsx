@@ -5,6 +5,7 @@ import styled from '@emotion/styled';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import {
   DropdownItem,
   DropdownMenu,
@@ -43,6 +44,7 @@ function saveBlob(blob: Blob, filename: string) {
 
 export default function ActionStatusExport({ actions }: Props) {
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const plan = usePlan();
   const session = useSession();
   const [loading, setLoading] = useState(false);
@@ -97,7 +99,9 @@ export default function ActionStatusExport({ actions }: Props) {
           {t('export')}
         </DropdownToggle>
         <DropdownMenu>
-          <DropdownItem header>{t('export-action-count', { count: actions.length })}</DropdownItem>
+          <DropdownItem header>
+            {tAction('export-action-count', { count: actions.length })}
+          </DropdownItem>
           {canExportAllFields && (
             <>
               <DropdownItem divider />

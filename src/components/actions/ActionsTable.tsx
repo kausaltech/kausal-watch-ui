@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import type { IndicatorDetailsQuery } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { ActionLink } from '@/common/links';
 import ActionImpact from '@/components/actions/ActionImpact';
 import StatusBadge from '@/components/common/StatusBadge';
@@ -22,6 +22,7 @@ const getPlanUrl = (
 
 export default function ActionsTable({ actions }: { actions: Action[] }) {
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const plan = usePlan();
 
   const actionsUseImpact = actions.some((action) => action.impact != null);
@@ -30,7 +31,7 @@ export default function ActionsTable({ actions }: { actions: Action[] }) {
       <thead>
         <tr>
           <th colSpan={2} scope="col">
-            {t('action', getActionTermContext(plan))}
+            {tAction('action')}
           </th>
           <th scope="col">{t('action-progress')}</th>
           {actionsUseImpact && <th scope="col">{t('action-impact')}</th>}
@@ -68,7 +69,7 @@ export default function ActionsTable({ actions }: { actions: Action[] }) {
                     plan={plan}
                     statusName={
                       action.mergedWith
-                        ? t('action-status-merged', getActionTermContext(plan))
+                        ? tAction('action-status-merged')
                         : (action.status?.name ?? undefined)
                     }
                   />

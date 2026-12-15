@@ -2,11 +2,8 @@ import type { ReactNode } from 'react';
 
 import styled from '@emotion/styled';
 
-import { useTranslations } from 'next-intl';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 
-import { usePlan } from '@/context/plan';
-
-import { getActionTermContext } from '../../common/i18n';
 import type { ActionLinkProps } from '../../common/links';
 import { UnprefetchedLink, useActionHref } from '../../common/links';
 import Button from '../common/Button';
@@ -56,8 +53,7 @@ type Props = {
 };
 
 const ActionPager = ({ nextAction = null, previousAction = null }: Props) => {
-  const plan = usePlan();
-  const t = useTranslations();
+  const tAction = useTermTranslations();
 
   return (
     <Pager>
@@ -65,14 +61,14 @@ const ActionPager = ({ nextAction = null, previousAction = null }: Props) => {
         {previousAction && (
           <PageLink action={previousAction}>
             <Icon.ArrowLeft />
-            {t('action-previous', getActionTermContext(plan))}
+            {tAction('action-previous')}
           </PageLink>
         )}
       </Previous>
       <Next>
         {nextAction && (
           <PageLink action={nextAction}>
-            {t('action-next', getActionTermContext(plan))}
+            {tAction('action-next')}
             <Icon.ArrowRight />
           </PageLink>
         )}
