@@ -11,6 +11,7 @@ allowBuilds:
   '@swc/core': true
   es5-ext: false
   esbuild: false
+  iframe-resizer: false
   libxmljs2: false
   sharp: false
   unrs-resolver: false

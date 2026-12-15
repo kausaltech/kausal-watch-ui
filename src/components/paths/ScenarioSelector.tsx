@@ -41,15 +41,13 @@ const DropdownWrapper = styled.div<{ $isCustom: boolean }>`
   .scenario-select__control {
     font-size: 0.9rem !important;
     min-height: auto !important;
-    border-width: 0 !important;
-    // Using BS btn-secondary here for legacy support
-    ${({ $isCustom }) => $isCustom && `background-color: #d4ebff !important;`}
+    ${({ $isCustom }) => $isCustom && 'background-color: #d4ebff;'}
+    border-width: 0;
   }
 
   /* Style the value container to match original padding */
   .scenario-select__value-container {
     padding: ${({ theme }) => theme.spaces.s050} !important;
-    ${({ $isCustom }) => $isCustom && `background-color: #d4ebff !important;`}
   }
 
   /* Style the single value text */

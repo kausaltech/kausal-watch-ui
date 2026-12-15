@@ -47,6 +47,41 @@ function renderDropdown(
 }
 
 describe('SelectDropdown', () => {
+  it('keeps theme classes alongside the prefix and caller classes', async () => {
+    const user = userEvent.setup();
+    render(
+      <NextIntlClientProvider locale="fr" messages={messages}>
+        <SelectDropdown
+          id="sector"
+          label="Sector"
+          isMulti={false}
+          options={options}
+          value={null}
+          onChange={jest.fn()}
+          classNamePrefix="sector"
+          classNames={{
+            control: ({ isFocused }) => (isFocused ? 'has-focus' : ''),
+            menu: () => 'custom-menu',
+            option: ({ data }) => data.id,
+          }}
+        />
+      </NextIntlClientProvider>
+    );
+
+    const input = screen.getByLabelText('Sector');
+    await user.click(input);
+    expect(input.closest('.kausal-select__control')).toHaveClass('sector__control', 'has-focus');
+    expect(screen.getByRole('listbox').closest('.kausal-select__menu')).toHaveClass(
+      'sector__menu',
+      'custom-menu'
+    );
+    expect(screen.getByRole('option', { name: 'Energy' })).toHaveClass(
+      'kausal-select__option',
+      'sector__option',
+      'energy'
+    );
+  });
+
   it('shows the localized notice when no option matches', async () => {
     const user = userEvent.setup();
     renderDropdown();

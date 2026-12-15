@@ -148,8 +148,11 @@ function getSelectStyles<Option extends SelectDropdownOption>(
       };
       return ret;
     },
-    menu: ({ marginTop, ...provided }) => ({
+    menu: (provided) => ({
       ...provided,
+      marginTop: 0,
+      marginBottom: 0,
+      borderRadius: theme.inputBorderRadius,
     }),
     multiValue: (provided) => ({
       ...provided,
@@ -406,8 +409,33 @@ function useSelectMessages(label: string | undefined) {
   };
 }
 
+// Keep the theme hooks alongside react-select's prefix and any caller-supplied classes.
+function getSelectClassNames<Option extends SelectDropdownOption>(
+  classNames: ReactSelectProps<Option, boolean>['classNames']
+): ReactSelectProps<Option, boolean>['classNames'] {
+  return {
+    ...classNames,
+    control: (state) =>
+      ['kausal-select__control', classNames?.control?.(state)].filter(Boolean).join(' '),
+    menu: (state) => ['kausal-select__menu', classNames?.menu?.(state)].filter(Boolean).join(' '),
+    option: (state) =>
+      ['kausal-select__option', classNames?.option?.(state)].filter(Boolean).join(' '),
+  };
+}
+
 function SelectDropdown<Option extends SelectDropdownOption>(props: SelectDropdownProps<Option>) {
-  const { size, id, label, value, onChange, helpText, invert, isMulti = false, ...rest } = props;
+  const {
+    size,
+    id,
+    label,
+    value,
+    onChange,
+    helpText,
+    invert,
+    isMulti = false,
+    classNames,
+    ...rest
+  } = props;
   const theme = useTheme();
   const t = useTranslations();
   const selectMessages = useSelectMessages(label);
@@ -451,6 +479,7 @@ function SelectDropdown<Option extends SelectDropdownOption>(props: SelectDropdo
             theme={getSelectTheme}
             value={value}
             styles={styles}
+            classNames={getSelectClassNames(classNames)}
             getOptionLabel={(option) => option.label}
             getOptionValue={(option) => option.id}
             {...selectMessages}

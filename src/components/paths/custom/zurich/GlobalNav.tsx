@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 
-import { usePathname } from 'next/navigation';
 import Script from 'next/script';
 
 import { useTheme } from '@emotion/react';
@@ -27,12 +26,14 @@ import { ZURICH_ANALYTICS } from '@/constants/integrations';
 //import NavDropdown, { type NavDropdownProps } from '@/components/common/NavDropdown';
 //import type { GlobalNavProps } from '@/components/common/GlobalNav';
 
+// The published theme predates the v5 logo bar token.
+const darkNavBackground = 'var(--stzh-header-logobar-background-color, var(--stzh-color-primary))';
+
 const SecondaryNav = styled(Navbar, transientOptions)<{ $dark?: boolean }>`
   padding: 0;
   /* Lined up with the page content, not the design system's narrower header grid */
   ${({ theme }) => contentContainerStyles(theme)}
-  background-color: ${(props) =>
-    props.$dark ? 'var(--stzh-color-zueriblue)' : 'var(--stzh-color-white)'};
+  background-color: ${(props) => (props.$dark ? darkNavBackground : 'var(--stzh-color-white)')};
 
   &.show {
     padding: 0 0 ${(props) => props.theme.spaces.s150} 0;
@@ -57,7 +58,7 @@ const SecondaryNav = styled(Navbar, transientOptions)<{ $dark?: boolean }>`
       }
       &:active .highlighter,
       &:hover .highlighter {
-        color: ${(props) => props.$dark && 'var(--stzh-color-white64)'} !important;
+        color: ${(props) => props.$dark && 'var(--stzh-color-white60op, var(--stzh-color-white64))'} !important;
       }
 
       .highlighter.active {
@@ -147,8 +148,7 @@ const NavHighlighter = styled.span`
 const StyledCollapse = styled(NavbarCollapse, transientOptions)<{ $dark?: boolean }>`
   ${(props) => props.theme.breakpoints.up('md')} {
     display: flex;
-    background-color: ${(props) =>
-      props.$dark ? 'var(--stzh-color-zueriblue)' : 'var(--stzh-color-white)'};
+    background-color: ${(props) => (props.$dark ? darkNavBackground : 'var(--stzh-color-white)')};
     height: 4rem;
     justify-content: space-between;
     align-items: center;
@@ -163,8 +163,7 @@ const SiteTitle = styled.span`
 `;
 
 const SecondaryNavWrapper = styled.div<{ $dark?: boolean }>`
-  background-color: ${(props) =>
-    props.$dark ? 'var(--stzh-color-zueriblue)' : 'var(--stzh-color-white)'};
+  background-color: ${(props) => (props.$dark ? darkNavBackground : 'var(--stzh-color-white)')};
 `;
 
 const StyledHeaderMain = styled.div`
@@ -219,17 +218,10 @@ function GlobalNav(props: GlobalNavProps) {
   const { siteTitle, ownerName, navItems, activeBranch, activePath } = props;
   const theme = useTheme();
   const t = useTranslations();
-  const pathname = usePathname();
 
   // Handle custom category page hierarchy --------------------------------------
   const activePathParts = activePath.split('/');
   const isSubCategory = activePathParts[1] === 'bereiche' && activePathParts.length >= 4;
-  if (isSubCategory && navItems[0].children && navItems[0].children.length > 1) {
-    navItems[0].children[0].active = false;
-    navItems[0].children[1].active = true;
-  }
-  // ----------------------------------------------------------------------------
-
   // Check if we need to open subnav by default (active top level has children)
   const activeMainItemIndex = navItems.findIndex((item) => item.active);
   const initialSubnav =
@@ -238,6 +230,10 @@ function GlobalNav(props: GlobalNavProps) {
       : null;
 
   const [subNavState, setSubNavState] = useState<string | null>(initialSubnav);
+  const subNavItems = navItems.find((item) => item.id === subNavState)?.children;
+  // Detail pages belong under the second link in the Bereiche menu.
+  const highlightCategory =
+    isSubCategory && subNavState === navItems[0]?.id && (subNavItems?.length ?? 0) > 1;
   const [isOpen, toggleOpen] = useState(false);
 
   const orgLogo = useMemo(() => {
@@ -290,8 +286,8 @@ function GlobalNav(props: GlobalNavProps) {
           <SecondaryNavWrapper>
             <SecondaryNav expand="md" id="global-navigation-bar" container={false}>
               <StyledCollapse isOpen={isOpen}>
-                <Nav navbar className="stzh-appnav__items sc-stzh-appnav sc-stzh-appnav-s me-auto">
-                  <NavItem className="sc-stzh-link-h sc-stzh-link-s" active={false}>
+                <Nav navbar className="me-auto">
+                  <NavItem active={false}>
                     <NavLink>
                       <NavigationLink slug="/" onClick={() => setSubNavState(null)}>
                         <NavHighlighter
@@ -305,11 +301,7 @@ function GlobalNav(props: GlobalNavProps) {
                   {navItems &&
                     navItems.map((page) =>
                       page?.children ? (
-                        <NavItem
-                          className="sc-stzh-link-h sc-stzh-link-s"
-                          key={page.slug}
-                          active={page.active}
-                        >
+                        <NavItem key={page.slug} active={page.active}>
                           <NavLink>
                             <a
                               role="button"
@@ -323,11 +315,7 @@ function GlobalNav(props: GlobalNavProps) {
                           </NavLink>
                         </NavItem>
                       ) : (
-                        <NavItem
-                          className="sc-stzh-link-h sc-stzh-link-s"
-                          key={page.slug}
-                          active={page.active}
-                        >
+                        <NavItem key={page.slug} active={page.active}>
                           <NavLink>
                             <NavigationLink
                               slug={page.urlPath}
@@ -357,29 +345,21 @@ function GlobalNav(props: GlobalNavProps) {
                 $dark={true}
               >
                 <StyledCollapse $dark={true} isOpen={isOpen}>
-                  <Nav
-                    navbar
-                    className="stzh-appnav__items sc-stzh-appnav sc-stzh-appnav-s me-auto"
-                  >
-                    {navItems
-                      ?.find((item) => item.id === subNavState)
-                      ?.children?.map((item) => (
-                        <NavItem
-                          className="sc-stzh-link-h sc-stzh-link-s"
-                          key={item.id}
-                          active={activePath === item.urlPath}
-                        >
+                  <Nav navbar className="me-auto">
+                    {subNavItems?.map((item, index) => {
+                      const active = highlightCategory && index < 2 ? index === 1 : item.active;
+                      return (
+                        <NavItem key={item.id} active={activePath === item.urlPath}>
                           <NavLink>
                             <NavigationLink slug={item.urlPath}>
-                              <NavHighlighter
-                                className={`highlighter xxx ${item.active && 'active'}`}
-                              >
+                              <NavHighlighter className={`highlighter ${active && 'active'}`}>
                                 {item.name}
                               </NavHighlighter>
                             </NavigationLink>
                           </NavLink>
                         </NavItem>
-                      ))}
+                      );
+                    })}
                   </Nav>
                 </StyledCollapse>
               </SecondaryNav>
