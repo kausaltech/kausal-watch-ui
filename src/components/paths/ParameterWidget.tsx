@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
 import { type TypedDocumentNode, gql } from '@apollo/client';
-import { captureMessage } from '@sentry/nextjs';
+import { captureException, captureMessage } from '@sentry/nextjs';
 import { useTranslations } from 'next-intl';
 import { Range, getTrackBackground } from 'react-range';
 
@@ -62,11 +62,11 @@ const RangeValue = styled.div`
   line-height: 3;
 `;
 
-const Thumb = styled.div<{ $dragged: boolean }>`
+const Thumb = styled.div`
   height: 20px;
   width: 20px;
   border-radius: 16px;
-  background-color: ${(props) => (props.$dragged ? props.color : props.color)};
+  background-color: ${({ theme }) => theme.brandDark};
   color: white;
   display: flex;
   justify-content: center;
@@ -116,7 +116,7 @@ const SET_PARAMETER: TypedDocumentNode<SetParameterMutation, SetParameterMutatio
 type NumberWidgetProps = {
   parameter: NumberParameter;
   initialValue: number;
-  handleChange: (change: NumberChange) => void;
+  handleChange: (change: NumberChange, onError?: () => void) => void;
   loading: boolean;
 };
 
@@ -133,27 +133,32 @@ const NumberWidget = ({ parameter, initialValue, handleChange, loading }: Number
     step,
   } = parameter;
   const theme = useTheme();
-  const [values, setValues] = useState([initialValue]);
+  // Keep the draft through the mutation, then follow the refreshed model.
+  // Remounting the slider on each update would lose keyboard focus.
+  const [draft, setDraft] = useState<{ initialValue: number; values: number[] } | null>(null);
+  if (draft && draft.initialValue !== initialValue) setDraft(null);
+  const values = draft?.values ?? [initialValue];
 
-  useEffect(() => {
-    setValues([initialValue]);
-  }, [initialValue]);
-
-  if (!min || !max) return null;
+  if (min === null || max === null) return null;
+  if (min >= max) {
+    captureMessage('Invalid numeric parameter bounds', { level: 'warning', extra: { parameter } });
+    return null;
+  }
 
   return (
     <WidgetWrapper>
       <div>{description}</div>
       <RangeWrapper>
         <Range
-          key="Base"
           step={step ?? 1}
           min={min}
           max={max}
           values={values}
           disabled={loading}
-          onChange={setValues}
-          onFinalChange={([numberValue]) => handleChange({ parameterId: id, numberValue })}
+          onChange={(values) => setDraft({ initialValue, values })}
+          onFinalChange={([numberValue]) =>
+            handleChange({ parameterId: id, numberValue }, () => setDraft(null))
+          }
           renderTrack={({ props, children }) => (
             <div
               onMouseDown={props.onMouseDown}
@@ -184,16 +189,8 @@ const NumberWidget = ({ parameter, initialValue, handleChange, loading }: Number
               </div>
             </div>
           )}
-          renderThumb={({ props, isDragged }) => (
-            <Thumb
-              {...props}
-              $dragged={isDragged}
-              style={{
-                ...props.style,
-              }}
-              color={theme.brandDark}
-              aria-label={t('thumbSliderLabel')}
-            />
+          renderThumb={({ props: { key, ...props } }) => (
+            <Thumb key={key} {...props} aria-label={t('thumbSliderLabel')} />
           )}
         />
         <RangeValue>{`${values[0].toFixed(0)} ${unit?.htmlShort ?? ''}`}</RangeValue>
@@ -269,14 +266,17 @@ const ParameterWidget = (props: ParameterWidgetProps) => {
     refetchQueries: 'active',
   });
 
-  const handleUserSelection = (change: NumberChange | BoolChange) => {
-    void setParameter({
+  const handleUserSelection = (change: NumberChange | BoolChange, onError?: () => void) => {
+    setParameter({
       variables: {
         boolValue: undefined,
         numberValue: undefined,
         stringValue: undefined,
         ...change,
       },
+    }).catch((error: unknown) => {
+      onError?.();
+      captureException(error, { extra: { parameterId: change.parameterId } });
     });
   };
 

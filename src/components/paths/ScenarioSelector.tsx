@@ -3,6 +3,7 @@ import { Suspense, useEffect, useMemo } from 'react';
 import styled from '@emotion/styled';
 
 import { gql } from '@apollo/client';
+import { captureException } from '@sentry/nextjs';
 import { useTranslations } from 'next-intl';
 
 import { activeScenarioVar } from '@common/apollo/paths-cache';
@@ -16,8 +17,6 @@ import type {
 import SelectDropdown, { type SelectDropdownOption } from '@/components/common/SelectDropdown';
 import { GET_SCENARIOS } from '@/queries/paths/get-paths-scenarios';
 import { usePathsMutation, usePreloadedPathsQuery } from '@/utils/paths/hooks/usePathsApollo';
-
-const pathsQueries = 'active';
 
 const ACTIVATE_SCENARIO = gql`
   mutation ActivateScenario($scenarioId: ID!) {
@@ -90,24 +89,24 @@ const ScenarioSelectorContent = ({ disabled = false }: ScenarioSelectorProps) =>
     ActivateScenarioMutation,
     ActivateScenarioMutationVariables
   >(ACTIVATE_SCENARIO, {
-    refetchQueries: pathsQueries,
+    refetchQueries: 'active',
   });
 
-  const scenarios = data?.scenarios ?? [];
-  const activeScenario = scenarios.find((scen) => scen.isActive);
+  const scenarios = data?.scenarios;
+  const activeScenario = scenarios?.find((scenario) => scenario.isActive);
 
   useEffect(() => {
-    if (!data) return;
+    if (!scenarios) return;
     activeScenarioVar(activeScenario ?? null);
-  }, [activeScenario, data]);
+  }, [activeScenario, scenarios]);
 
   // Convert scenarios to SelectDropdownOption format
   const options: SelectDropdownOption[] = useMemo(
     () =>
-      scenarios.map((scenario) => ({
+      scenarios?.map((scenario) => ({
         id: scenario.id,
         label: scenario.name,
-      })),
+      })) ?? [],
     [scenarios]
   );
 
@@ -128,7 +127,9 @@ const ScenarioSelectorContent = ({ disabled = false }: ScenarioSelectorProps) =>
 
   const handleChange = (option: SelectDropdownOption | null) => {
     if (option && !disabled) {
-      activateScenario({ variables: { scenarioId: option.id } });
+      activateScenario({ variables: { scenarioId: option.id } }).catch((error: unknown) => {
+        captureException(error, { extra: { scenarioId: option.id } });
+      });
     }
   };
 
