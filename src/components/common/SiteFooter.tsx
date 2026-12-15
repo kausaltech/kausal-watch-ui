@@ -1,5 +1,4 @@
 import CircularProgress from '@mui/material/CircularProgress';
-
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
@@ -17,7 +16,6 @@ import { Container } from '@/components/common/layout/LayoutGrid';
 import PlanSelector from '@/components/plans/PlanSelector';
 import { usePlan } from '@/context/plan';
 import { useHandleSignOut } from '@/utils/auth.utils';
-
 import Button from './Button';
 import Icon, { type ValidIconName } from './Icon';
 
@@ -483,7 +481,7 @@ function SiteFooter(props: SiteFooterProps) {
     ownerLinks = [],
   } = props;
 
-  const showUiLogin = plan.features.allowPublicSiteLogin;
+  const showUiLogin = plan.features.showLoginLinkInPublicUi;
   const isAuthLoading = session.status === 'loading';
   const isAuthenticated = session.status === 'authenticated';
 

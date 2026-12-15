@@ -4,7 +4,6 @@ import { type TypedDocumentNode, gql } from '@apollo/client';
 
 import type { PlanContextQuery, PlanContextQueryVariables } from '@/common/__generated__/graphql';
 import images from '@/common/images';
-
 import { getClient } from '../utils/apollo-rsc-client';
 
 export type ActionStatusSummary = NonNullable<
@@ -189,10 +188,7 @@ const GET_PLAN_CONTEXT: TypedDocumentNode<PlanContextQuery, PlanContextQueryVari
     accessibilityStatementUrl
     externalFeedbackUrl
     features {
-      # Renamed to showLoginLinkInPublicUi in the backend, which still answers this name.
-      # Switch once every deployed backend has the new one: asking for a field the schema lacks
-      # fails the whole query.
-      allowPublicSiteLogin
+      showLoginLinkInPublicUi
       hasActionContactPersonRoles
       contactPersonsPublicData
       contactPersonsShowPicture
