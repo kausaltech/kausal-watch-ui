@@ -13,7 +13,6 @@ import ThemedGlobalStyles from '@common/themes/ThemedGlobalStyles';
 import { initializeMuiTheme } from '@common/themes/mui-theme/theme';
 
 import { DayjsLocaleProvider } from '@/common/dayjs';
-import { SharedIcons } from '@/components/common/Icon';
 import PlanProvider from '@/components/providers/PlanProvider';
 import { WorkflowProvider } from '@/context/workflow-selector';
 import { MOCK_PLAN } from '@/stories/mocks/plan.mocks';
@@ -76,7 +75,6 @@ export const withKausalThemes = ({ themes, defaultTheme }: WithKausalThemesOptio
                   <DayjsLocaleProvider locale={locale}>
                     <PlanProvider plan={MOCK_PLAN}>
                       <ThemedGlobalStyles />
-                      <SharedIcons />
                       {story(context)}
                     </PlanProvider>
                   </DayjsLocaleProvider>

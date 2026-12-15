@@ -8,20 +8,14 @@ import path from 'path';
 export async function loadThemes(): Promise<Record<string, any>> {
   const projectRoot = process.cwd();
 
-  function loadDirectoryNames(directoryPath: string): string[] {
-    return fs.readdirSync(directoryPath).filter((file) => {
-      return fs.statSync(path.join(directoryPath, file)).isDirectory();
-    });
-  }
-
   const themesDirectory = path.join(projectRoot, 'public/static/themes');
   const themesList: string[] = ['default'];
   try {
-    themesList.push(...loadDirectoryNames(themesDirectory));
-    // Remove common as it is not a theme
-    const commonIndex = themesList.indexOf('common');
-    if (commonIndex > -1) {
-      themesList.splice(commonIndex, 1);
+    // Shared assets (including sprites) live alongside the theme directories.
+    for (const name of fs.readdirSync(themesDirectory)) {
+      if (name !== 'default' && fs.existsSync(path.join(themesDirectory, name, 'theme.json'))) {
+        themesList.push(name);
+      }
     }
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : String(err);
