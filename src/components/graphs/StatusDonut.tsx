@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { useMediaQuery } from '@mui/material';
-
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
@@ -264,22 +263,6 @@ const StatusDonut = ({ data, currentValue, colors, header, helpText }: StatusDon
   const locale = useLocale();
   const showLegend = themeShowsActionDonutLegends(theme);
 
-  const fallbackColors = useMemo(
-    () => [
-      theme.graphColors.blue070,
-      theme.graphColors.blue050,
-      theme.graphColors.yellow050,
-      theme.graphColors.green050,
-      theme.graphColors.grey030,
-    ],
-    [
-      theme.graphColors.blue070,
-      theme.graphColors.blue050,
-      theme.graphColors.green050,
-      theme.graphColors.grey030,
-    ]
-  );
-
   const [isModalOpen, setIsModalOpen] = useState(false);
   const modalChartRef = useRef<ChartHandle>(null);
   // Room for a two-column legend
@@ -301,15 +284,15 @@ const StatusDonut = ({ data, currentValue, colors, header, helpText }: StatusDon
 
   const hasCustomTexts = data.texts != null && data.texts.length === data.values.length;
 
-  const chartColors = useMemo(
-    () =>
-      data.values.map((_, index) =>
-        isValidColor(colors[index])
-          ? String(colors[index])
-          : fallbackColors[index % fallbackColors.length]
-      ),
-    [colors, data.values, fallbackColors]
-  );
+  const chartColors = useMemo(() => {
+    const { blue070, blue050, yellow050, green050, grey030 } = theme.graphColors;
+    const fallbackColors = [blue070, blue050, yellow050, green050, grey030];
+    return data.values.map((_, index) =>
+      isValidColor(colors[index])
+        ? String(colors[index])
+        : fallbackColors[index % fallbackColors.length]
+    );
+  }, [colors, data.values, theme.graphColors]);
 
   const chartData = useMemo<DonutChartItem[]>(
     () =>
