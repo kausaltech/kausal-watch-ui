@@ -30,9 +30,14 @@ export function useActiveScenario() {
   return getInitialScenario(paths.scenarios) ?? null;
 }
 
-export function useYearRange() {
+export function useYearRange(): [number, number] {
   const yearRange = useReactiveVar(yearRangeVar);
   const paths = usePaths();
-  if (yearRange || !paths) return yearRange;
-  return getInitialYearRange(paths.instance);
+  const goal = useActiveGoal();
+  if (!paths) return yearRange;
+  // Fixed-year goals use the whole model span without overwriting the user's selection.
+  if (goal?.separateYears) {
+    return [paths.instance.minimumHistoricalYear, paths.instance.modelEndYear];
+  }
+  return yearRange ?? getInitialYearRange(paths.instance);
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 
 import { Global, css, useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
@@ -15,17 +15,15 @@ import {
   yearRangeVar,
 } from '@common/apollo/paths-cache';
 
+import { useHydrated } from '@/common/hooks/use-hydrated';
 import Button from '@/components/common/Button';
 import Icon from '@/components/common/Icon';
-import type { PathsInstanceType } from '@/components/providers/PathsProvider';
-//import type { GetInstanceContextQuery } from '@/common/__generated__/paths/graphql';
 import { usePaths } from '@/context/paths/paths';
 import {
   getDefaultGoal,
   getInitialScenario,
   getInitialYearRange,
 } from '@/utils/paths/paths-settings';
-
 import CompleteSettings from './CompleteSettings';
 import MediumSettings from './MediumSettings';
 
@@ -49,10 +47,6 @@ const FixedPanel = styled.aside`
   color: ${(props) => props.theme.graphColors.grey090};
   box-shadow: 0 0 4px 4px rgba(20, 20, 20, 0.05);
   transition: height 0.25s;
-
-  &.panel-sm {
-    height: 4rem;
-  }
 
   &.panel-md {
     height: ${PANEL_MD_HEIGHT};
@@ -92,91 +86,46 @@ const StyledButtonLabel = styled.span`
   font-size: ${({ theme }) => theme.fontSizeSm};
 `;
 
-// Handle panel states
-const MODE = {
-  MD: 'md',
-  LG: 'lg',
-  NONE: 'none',
-};
-
-/**
- * The Paths instance the reactive vars were initialised for. They are global,
- * so they outlive navigation to a plan that uses another instance.
- */
+// The reactive variables outlive navigation. Seed them once per model, even
+// on pages that don't show controls, before the scenario query publishes data.
 let initializedInstanceId: string | undefined;
 
-const SettingsPanelFull: React.FC = () => {
-  const paths = usePaths() as PathsInstanceType;
-  const showSettingsPanel = useReactiveVar(showSettingsPanelVar);
-
-  const t = useTranslations();
+export default function SettingsPanelFull() {
+  const paths = usePaths();
   const theme = useTheme();
+  const showOnPage = useReactiveVar(showSettingsPanelVar);
+  const hydrated = useHydrated();
 
-  // allowHidingSettingsPanel===false enables legacy behaviour of showing the panel on every page
-  // showSettingsPanel===false means the panel is always hidden
-  // showSettingsPanel controls the visibility of the panel from the page
-
-  const [mode, setMode] = useState(MODE.MD);
-
-  useEffect(() => {
-    if (!showSettingsPanel && theme.settings.paths.allowHidingSettingsPanel) {
-      setMode(MODE.NONE);
-    } else {
-      setMode(MODE.MD);
-    }
-  }, [showSettingsPanel]);
-  // Clear the values of a previous Paths instance. Layout effects run before all passive
-  // effects, so the effects below and in MediumSettings then initialize the values for the
-  // new instance the same way as on first mount.
   useLayoutEffect(() => {
-    const instanceId = paths?.instance.id;
-    if (!instanceId || instanceId === initializedInstanceId) return;
-    if (initializedInstanceId !== undefined) {
-      activeGoalVar(null);
-      activeScenarioVar(null);
-      yearRangeVar(null!);
-    }
-    initializedInstanceId = instanceId;
-  });
-
-  // Initialize default values only on mount. We don't want to reset user-modified values.
-  // We do not want to unmount this when page changes so hiding the panel on relevant pages
-  // is handled in the MediumSettings component.
-  useEffect(() => {
     if (!paths || paths.instance.id === 'unknown') return;
     const { instance, scenarios } = paths;
+    if (initializedInstanceId === instance.id) return;
+    initializedInstanceId = instance.id;
+    activeGoalVar(getDefaultGoal(instance.goals) ?? null);
+    activeScenarioVar(getInitialScenario(scenarios) ?? null);
+    yearRangeVar(getInitialYearRange(instance));
+  }, [paths]);
 
-    if (!activeGoalVar()) {
-      activeGoalVar(getDefaultGoal(instance.goals) ?? null);
-    }
-
-    if (!activeScenarioVar()) {
-      activeScenarioVar(getInitialScenario(scenarios) ?? undefined);
-    }
-
-    if (!yearRangeVar()) {
-      yearRangeVar(getInitialYearRange(instance));
-    }
-  });
-
-  if (!paths || paths.instance.id === 'unknown' || theme.settings.paths.disableScenarioEditing)
+  if (!paths || paths.instance.id === 'unknown' || theme.settings.paths.disableScenarioEditing) {
     return null;
+  }
 
-  const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    if (mode === MODE.LG) {
-      setMode(MODE.MD);
-    } else if (mode === MODE.MD) {
-      setMode(MODE.LG); // TODO: make SM mobile only
-    } else {
-      setMode(MODE.LG);
-    }
-  };
+  // The server streams the compact panel before the page signals visibility.
+  if (hydrated && theme.settings.paths.allowHidingSettingsPanel && !showOnPage) return null;
+
+  // Hiding the panel or changing models resets only its local expansion state.
+  return <SettingsPanel key={paths.instance.id} />;
+}
+
+function SettingsPanel() {
+  const t = useTranslations();
+  const theme = useTheme();
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <>
       <Spacer />
-      {mode === MODE.MD && (
+      {!expanded && (
         // Keeps focused elements clear of the panel when the page scrolls to them
         <Global
           styles={css`
@@ -190,30 +139,19 @@ const SettingsPanelFull: React.FC = () => {
           `}
         />
       )}
-      <FixedPanel className={`panel-${mode}`} aria-label={t('all-settings')}>
-        {mode !== MODE.NONE && (
-          <StyledSettingsButton
-            color="secondary"
-            onClick={(e: React.MouseEvent<HTMLButtonElement>) => handleToggle(e)}
-          >
-            {mode === MODE.MD && (
-              <>
-                <Icon name="gear" /> <StyledButtonLabel>{t('settings-expand')}</StyledButtonLabel>
-              </>
-            )}
-            {mode === MODE.LG && (
-              <>
-                <Icon name="angle-down" />{' '}
-                <StyledButtonLabel>{t('settings-collapse')}</StyledButtonLabel>
-              </>
-            )}
-          </StyledSettingsButton>
-        )}
-        {mode === MODE.MD && mode !== MODE.NONE && <MediumSettings />}
-        {mode === MODE.LG && <CompleteSettings />}
+      <FixedPanel className={expanded ? 'panel-lg' : 'panel-md'} aria-label={t('all-settings')}>
+        <StyledSettingsButton
+          color="secondary"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((open) => !open)}
+        >
+          <Icon name={expanded ? 'angle-down' : 'gear'} />
+          <StyledButtonLabel>
+            {expanded ? t('settings-collapse') : t('settings-expand')}
+          </StyledButtonLabel>
+        </StyledSettingsButton>
+        {expanded ? <CompleteSettings /> : <MediumSettings />}
       </FixedPanel>
     </>
   );
-};
-
-export default SettingsPanelFull;
+}

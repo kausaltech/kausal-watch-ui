@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
@@ -39,16 +39,11 @@ const ActiveYearDisplay = styled.div`
   text-align: center;
 `;
 
-type ThumbProps = {
-  $dragged: boolean;
-  color: string;
-};
-
-const Thumb = styled.div<ThumbProps>`
+const Thumb = styled.div`
   height: 28px;
   width: 28px;
   border-radius: 14px;
-  background-color: ${(props) => (props.$dragged ? props.color : props.color)};
+  background-color: ${({ theme }) => theme.brandDark};
   display: flex;
   justify-content: center;
   align-items: center;
@@ -72,58 +67,37 @@ type RangeSelectorProps = {
   min: number;
   max: number;
   referenceYear: number | null;
-  handleChange: (range: number[]) => void;
-  defaultMin: number;
-  defaultMax: number;
+  value: [number, number];
+  onChange: (range: [number, number]) => void;
 };
 
-const RangeSelector = (props: RangeSelectorProps) => {
-  const { min, max, referenceYear, handleChange, defaultMin, defaultMax } = props;
-
+const RangeSelector = ({ min, max, referenceYear, value, onChange }: RangeSelectorProps) => {
   const t = useTranslations();
   const theme = useTheme();
-  const [referenceYearActive, setReferenceYearActive] = useState(
-    referenceYear !== null ? referenceYear === defaultMin : false
-  );
-  const [values, setValues] = useState(
-    referenceYearActive ? [defaultMax] : [defaultMin, defaultMax]
-  );
+  const [start, end] = value;
+  // The user can unlock the start year even when the reference year equals min.
+  const [locked, setLocked] = useState(start === referenceYear);
+  const referenceYearActive = locked && start === referenceYear;
+  const values = referenceYearActive ? [end] : value;
+  const sliderMin = referenceYearActive ? start : min;
 
-  useEffect(() => {
-    handleChange([defaultMin, defaultMax]);
-  }, [defaultMin, defaultMax]);
-
-  const handleSliderChange = (changedValues: number[]) => {
-    setValues(changedValues);
-    const newRange = referenceYearActive
-      ? [referenceYear!, changedValues[0]]
-      : [changedValues[0], changedValues[1]];
-    handleChange(newRange);
-  };
-
-  const handleReferenceYear = (referenceYearIsActive: boolean) => {
-    if (referenceYearIsActive) {
-      setReferenceYearActive(true);
-      setValues([values[1]]);
-      handleChange([referenceYear!, values[1]]);
-    } else {
-      setReferenceYearActive(false);
-      setValues([min, values[0]]);
-      handleChange([min, values[0]]);
-    }
+  const toggleReferenceYear = () => {
+    if (referenceYear === null) return;
+    setLocked(!referenceYearActive);
+    if (!referenceYearActive) onChange([referenceYear, Math.max(referenceYear, end)]);
   };
 
   return (
     <SectionWrapper>
       <ActiveYearDisplay>
         <YearDescription>{t('comparison-year')}</YearDescription>
-        <ActiveYear>{referenceYearActive ? referenceYear : values[0]}</ActiveYear>
-        {referenceYear && (
+        <ActiveYear>{start}</ActiveYear>
+        {referenceYear !== null && (
           <StyledButtonToggle
             variant="text"
             size="small"
             aria-pressed={referenceYearActive}
-            onClick={() => handleReferenceYear(!referenceYearActive)}
+            onClick={toggleReferenceYear}
           >
             {referenceYearActive ? (
               <span>
@@ -138,133 +112,68 @@ const RangeSelector = (props: RangeSelectorProps) => {
           </StyledButtonToggle>
         )}
       </ActiveYearDisplay>
-      {referenceYearActive ? (
-        <RangeWrapper>
-          <Range
-            key="Reference"
-            step={1}
-            min={min}
-            max={max}
-            values={values}
-            onChange={(values) => handleSliderChange(values)}
-            renderTrack={({ props, children }) => (
+      <RangeWrapper>
+        <Range
+          key={values.length}
+          step={1}
+          min={sliderMin}
+          max={max}
+          values={values}
+          onChange={([first, second]) =>
+            onChange(referenceYearActive ? [start, first] : [first, second])
+          }
+          renderTrack={({ props, children }) => (
+            <div
+              onMouseDown={props.onMouseDown}
+              onTouchStart={props.onTouchStart}
+              style={{
+                ...props.style,
+                height: '36px',
+                display: 'flex',
+                width: '100%',
+              }}
+            >
               <div
-                onMouseDown={props.onMouseDown}
-                onTouchStart={props.onTouchStart}
+                ref={props.ref}
                 style={{
-                  ...props.style,
-                  height: '36px',
-                  display: 'flex',
+                  height: '5px',
                   width: '100%',
+                  borderRadius: '4px',
+                  background: getTrackBackground({
+                    values,
+                    colors: referenceYearActive
+                      ? [theme.brandDark, theme.graphColors.grey030]
+                      : [theme.graphColors.grey030, theme.brandDark, theme.graphColors.grey030],
+                    min: sliderMin,
+                    max,
+                  }),
+                  alignSelf: 'center',
                 }}
               >
-                <div
-                  ref={props.ref}
-                  style={{
-                    height: '5px',
-                    width: '100%',
-                    borderRadius: '4px',
-                    background: getTrackBackground({
-                      values,
-                      colors: [theme.brandDark, theme.graphColors.grey030],
-                      min,
-                      max,
-                    }),
-                    alignSelf: 'center',
-                  }}
-                >
-                  {children}
-                </div>
+                {children}
               </div>
-            )}
-            renderThumb={({ props, isDragged }) => {
-              const { key, ...thumbProps } = props;
-              return (
-                <Thumb
-                  key={key}
-                  {...thumbProps}
-                  $dragged={isDragged}
-                  style={{
-                    ...props.style,
-                  }}
-                  color={theme.brandDark}
-                >
-                  <Icon name="caret-left" color="#eee" />
-                </Thumb>
-              );
-            }}
-          />
-        </RangeWrapper>
-      ) : (
-        <RangeWrapper>
-          <Range
-            key="noReference"
-            step={1}
-            min={min}
-            max={max}
-            values={values}
-            onChange={(values) => handleSliderChange(values)}
-            renderTrack={({ props, children }) => (
-              <div
-                aria-hidden="true"
-                onMouseDown={props.onMouseDown}
-                onTouchStart={props.onTouchStart}
-                style={{
-                  ...props.style,
-                  height: '36px',
-                  display: 'flex',
-                  width: '100%',
-                }}
+            </div>
+          )}
+          renderThumb={({ props: { key, ...props }, index }) => {
+            const isStart = !referenceYearActive && index === 0;
+            return (
+              <Thumb
+                key={key}
+                {...props}
+                aria-label={t(isStart ? 'comparison-year' : 'target-year')}
               >
-                <div
-                  ref={props.ref}
-                  style={{
-                    height: '5px',
-                    width: '100%',
-                    borderRadius: '4px',
-                    background: getTrackBackground({
-                      values,
-                      colors: [
-                        theme.graphColors.grey030,
-                        theme.brandDark,
-                        theme.graphColors.grey030,
-                      ],
-                      min,
-                      max,
-                    }),
-                    alignSelf: 'center',
-                  }}
-                >
-                  {children}
-                </div>
-              </div>
-            )}
-            renderThumb={({ props, isDragged, index }) => {
-              const { key, ...thumbProps } = props;
-              return (
-                <Thumb
-                  key={key}
-                  {...thumbProps}
-                  $dragged={isDragged}
-                  style={{
-                    ...thumbProps.style,
-                  }}
-                  color={theme.brandDark}
-                >
-                  {index === 0 ? (
-                    <Icon name="caret-right" color={theme.graphColors.grey000} />
-                  ) : (
-                    <Icon name="caret-left" color={theme.graphColors.grey000} />
-                  )}
-                </Thumb>
-              );
-            }}
-          />
-        </RangeWrapper>
-      )}
+                <Icon
+                  name={isStart ? 'caret-right' : 'caret-left'}
+                  color={theme.graphColors.grey000}
+                />
+              </Thumb>
+            );
+          }}
+        />
+      </RangeWrapper>
       <ActiveYearDisplay>
         <YearDescription>{t('target-year')}</YearDescription>
-        <ActiveYear>{referenceYearActive ? values[0] : values[1]}</ActiveYear>
+        <ActiveYear>{end}</ActiveYear>
       </ActiveYearDisplay>
     </SectionWrapper>
   );

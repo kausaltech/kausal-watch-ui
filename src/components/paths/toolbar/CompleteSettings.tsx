@@ -1,12 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import Collapse from '@mui/material/Collapse';
 import styled from '@emotion/styled';
 
-import { useReactiveVar } from '@apollo/client/react';
 import { useTranslations } from 'next-intl';
 
-import { activeScenarioVar, yearRangeVar } from '@common/apollo/paths-cache';
+import { yearRangeVar } from '@common/apollo/paths-cache';
 
 import Button from '@/components/common/Button';
 import { CardBody } from '@/components/common/CardParts';
@@ -17,6 +16,11 @@ import RangeSelector from '@/components/paths/RangeSelector';
 import ScenarioSelector from '@/components/paths/ScenarioSelector';
 import GoalOutcomeBar from '@/components/paths/toolbar/GoalOutcomeBar';
 import { usePaths } from '@/context/paths/paths';
+import {
+  useActiveGoal,
+  useActiveScenario,
+  useYearRange,
+} from '@/utils/paths/hooks/usePathsSettings';
 import NormalizationWidget from '../NormalizationWidget';
 
 const SettingsHeader = styled.div`
@@ -81,29 +85,14 @@ const CompleteSettings = () => {
   const [isScenarioOpen, setIsScenarioOpen] = useState(true);
   const paths = usePaths();
   const instance = paths?.instance;
-  const activeScenario = useReactiveVar(activeScenarioVar);
-
-  //const hasGlobalParameters = paths?.parameters.find((param) => param.isCustomizable) !== undefined;
-  const hasNormalizations = paths?.availableNormalizations
-    ? paths?.availableNormalizations.length > 0
-    : false;
-
-  // State of display settings
-  // Year range
-  const yearRange = useReactiveVar(yearRangeVar);
-
-  const setYearRange = useCallback(
-    (newRange: [number, number]) => {
-      yearRangeVar(newRange);
-    },
-    [yearRangeVar]
-  );
+  const activeScenario = useActiveScenario();
+  const fixedYears = useActiveGoal()?.separateYears;
+  const yearRange = useYearRange();
+  const hasNormalizations = !!paths?.availableNormalizations.length;
 
   if (!instance) return null;
-  // Target
   const nrGoals = instance.goals.length;
 
-  // Normalization
   return (
     <>
       <SettingsHeader>
@@ -131,14 +120,17 @@ const CompleteSettings = () => {
                     <Row>
                       <Col md="5">
                         <h5>{t('comparing-years')}</h5>
-                        <RangeSelector
-                          min={instance.minimumHistoricalYear}
-                          max={instance.modelEndYear}
-                          referenceYear={instance.referenceYear}
-                          defaultMin={yearRange[0]}
-                          defaultMax={yearRange[1]}
-                          handleChange={setYearRange}
-                        />
+                        {fixedYears ? (
+                          fixedYears.join(', ')
+                        ) : (
+                          <RangeSelector
+                            min={instance.minimumHistoricalYear}
+                            max={instance.modelEndYear}
+                            referenceYear={instance.referenceYear}
+                            value={yearRange}
+                            onChange={yearRangeVar}
+                          />
+                        )}
                       </Col>
                       {hasNormalizations && (
                         <Col md="3">
@@ -176,16 +168,18 @@ const CompleteSettings = () => {
                 <CardBody>
                   <Widget>
                     <h5>{t('change-scenario')}</h5>
-                    <ScenarioSelector />
+                    <ScenarioSelector disabled={!!fixedYears} />
                   </Widget>
                   {/* TODO: Global parameters when requested */}
                 </CardBody>
               </Card>
             </Collapse>
           </SettingsSection>
-          <SettingsSection>
-            <GoalOutcomeBar />
-          </SettingsSection>
+          {!fixedYears && (
+            <SettingsSection>
+              <GoalOutcomeBar />
+            </SettingsSection>
+          )}
         </Container>
       </SettingsContent>
     </>

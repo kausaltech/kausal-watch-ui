@@ -1,13 +1,11 @@
-import type React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Fade, Popover } from '@mui/material';
 import styled from '@emotion/styled';
 
-import { useReactiveVar } from '@apollo/client/react';
 import { useTranslations } from 'next-intl';
 
-import { activeGoalVar, yearRangeVar } from '@common/apollo/paths-cache';
+import { yearRangeVar } from '@common/apollo/paths-cache';
 
 import { Col, Container, Row } from '@/components/common/layout/LayoutGrid';
 import GoalSelector from '@/components/paths/GoalSelector';
@@ -15,6 +13,7 @@ import RangeSelector from '@/components/paths/RangeSelector';
 import ScenarioSelector from '@/components/paths/ScenarioSelector';
 import GoalOutcomeBar from '@/components/paths/toolbar/GoalOutcomeBar';
 import { usePaths } from '@/context/paths/paths';
+import { useActiveGoal, useYearRange } from '@/utils/paths/hooks/usePathsSettings';
 
 const PanelContent = styled.div`
   padding: ${({ theme }) => `${theme.spaces.s150} ${theme.spaces.s050} ${theme.spaces.s050}`};
@@ -74,63 +73,31 @@ type YearRangeSelectorProps = {
   minYear: number;
   maxYear: number;
   referenceYear: number | null;
-  disabled?: boolean;
 };
 
-const YearRangeSelector = (props: YearRangeSelectorProps) => {
-  const { minYear, maxYear, referenceYear, disabled = false } = props;
+const YearRangeSelector = ({ minYear, maxYear, referenceYear }: YearRangeSelectorProps) => {
   const inputReference = useRef<HTMLDivElement>(null);
-  const triggerReference = useRef<HTMLButtonElement | null>(null);
-
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const popoverOpen = Boolean(anchorEl);
-
-  useEffect(() => {
-    if (disabled) {
-      setAnchorEl(null);
-      yearRangeVar([minYear, maxYear]);
-    }
-  }, [disabled, maxYear, minYear]);
-
-  // State of display settings
-  // Year range
-  const yearRange = useReactiveVar(yearRangeVar) ?? [minYear, maxYear];
-
-  const handleOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
+  const yearRange = useYearRange();
 
   const handleClose = () => {
     setAnchorEl(null);
-    // Return focus to the trigger when the popover closes
-    triggerReference?.current?.focus();
+    anchorEl?.focus();
   };
 
-  const setTriggerRef = useCallback((node: HTMLButtonElement | null) => {
-    triggerReference.current = node;
-  }, []);
-
-  const setYearRange = useCallback((newRange: [number, number]) => {
-    yearRangeVar(newRange);
-  }, []);
-  const t = useTranslations();
-  const buttonLabel = disabled ? '-' : `${yearRange[0]}–${yearRange[1]}`;
   return (
-    <div className="mb-3">
-      <ButtonLabel>{t('comparing-years')}</ButtonLabel>
+    <>
       <StyledButton
-        className={`btn btn-light paths-year-range-button ${disabled ? 'disabled' : ''}`}
-        aria-expanded={popoverOpen}
+        className="btn btn-light paths-year-range-button"
+        aria-expanded={!!anchorEl}
         aria-haspopup="dialog"
-        ref={setTriggerRef}
-        disabled={disabled}
-        onClick={handleOpen}
+        onClick={(event) => setAnchorEl(event.currentTarget)}
       >
-        {buttonLabel}
+        {`${yearRange[0]}–${yearRange[1]}`}
       </StyledButton>
       <Popover
         disableScrollLock
-        open={popoverOpen}
+        open={!!anchorEl}
         anchorEl={anchorEl}
         onClose={handleClose}
         anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
@@ -138,22 +105,21 @@ const YearRangeSelector = (props: YearRangeSelectorProps) => {
         // Fade avoids Grow's scale transform, which mis-positions react-range thumbs
         slots={{ transition: Fade }}
         // Focus the range selector once the popover has opened
-        slotProps={{ transition: { onEntered: () => inputReference?.current?.focus() } }}
+        slotProps={{ transition: { onEntered: () => inputReference.current?.focus() } }}
       >
         <PopoverBody>
           <div tabIndex={-1} ref={inputReference}>
             <RangeSelector
               min={minYear}
               max={maxYear}
-              defaultMin={yearRange[0]}
-              defaultMax={yearRange[1]}
+              value={yearRange}
               referenceYear={referenceYear}
-              handleChange={setYearRange}
+              onChange={yearRangeVar}
             />
           </div>
         </PopoverBody>
       </Popover>
-    </div>
+    </>
   );
 };
 
@@ -181,9 +147,8 @@ const MediumSettings = () => {
   const nrGoals = instance?.goals.length;
   const hasMultipleGoals = nrGoals ? nrGoals > 1 : false;
   const columnSizes = getColumnSizes(hasMultipleGoals);
-  const activeGoal = useReactiveVar(activeGoalVar);
-  // TODO: This is a hack. We should get this from the backend.
-  const goalHasSeparateYears = activeGoal?.separateYears;
+  const t = useTranslations();
+  const fixedYears = !!useActiveGoal()?.separateYears;
 
   if (!instance) return null;
   return (
@@ -197,18 +162,26 @@ const MediumSettings = () => {
           )}
 
           <StyledDropdownCol {...columnSizes.yearRange}>
-            <YearRangeSelector
-              minYear={instance.minimumHistoricalYear}
-              maxYear={instance.modelEndYear}
-              referenceYear={instance.referenceYear}
-              disabled={!!goalHasSeparateYears}
-            />
+            <div className="mb-3">
+              <ButtonLabel>{t('comparing-years')}</ButtonLabel>
+              {fixedYears ? (
+                <StyledButton className="btn btn-light paths-year-range-button disabled" disabled>
+                  -
+                </StyledButton>
+              ) : (
+                <YearRangeSelector
+                  minYear={instance.minimumHistoricalYear}
+                  maxYear={instance.modelEndYear}
+                  referenceYear={instance.referenceYear}
+                />
+              )}
+            </div>
           </StyledDropdownCol>
           <StyledDropdownCol {...columnSizes.scenario}>
-            <ScenarioSelector disabled={!!goalHasSeparateYears} />
+            <ScenarioSelector disabled={fixedYears} />
           </StyledDropdownCol>
           <StyledOutcomeCol className="text-right" {...columnSizes.outcome}>
-            {goalHasSeparateYears ? <div /> : <GoalOutcomeBar compact />}
+            {!fixedYears && <GoalOutcomeBar compact />}
           </StyledOutcomeCol>
         </StyledRow>
       </PanelContent>
