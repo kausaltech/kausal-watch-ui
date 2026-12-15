@@ -12,9 +12,10 @@ import { readableColor } from 'polished';
 import ContentLoader from '@common/components/ContentLoader';
 
 import type { SearchQuery } from '@/common/__generated__/graphql';
-import { getActionTermContext, getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { Link } from '@/common/links';
 import { SEARCH_QUERY } from '@/common/search';
+import { PlanTermConcept } from '@/common/terms';
 import Button from '@/components/common/Button';
 import { FormGroup, Input, Label } from '@/components/common/FormControls';
 import TextInput from '@/components/common/TextInput';
@@ -129,7 +130,8 @@ type SearchResultItemProps = {
 
 function SearchResultItem({ hit }: SearchResultItemProps) {
   const t = useTranslations();
-  const plan = usePlan();
+  const tAction = useTermTranslations();
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
   const { object, page } = hit;
   const primaryOrg = object && 'primaryOrg' in object ? object.primaryOrg : undefined;
   let hitTypeName;
@@ -137,9 +139,9 @@ function SearchResultItem({ hit }: SearchResultItemProps) {
   if (object) {
     const typename = object.__typename;
     if (typename === 'Action') {
-      hitTypeName = t('action', getActionTermContext(plan));
+      hitTypeName = tAction('action');
     } else if (typename === 'Indicator') {
-      hitTypeName = t('indicator', getIndicatorTermContext(plan));
+      hitTypeName = tIndicator('indicator');
     }
   } else if (page) {
     if ('category' in page && page.category) {

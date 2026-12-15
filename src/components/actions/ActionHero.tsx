@@ -10,7 +10,7 @@ import { getThemeStaticURL } from '@common/themes/theme';
 import type { ActionDetailsQuery } from '@/common/__generated__/graphql';
 import { getBreadcrumbsFromCategoryHierarchy } from '@/common/categories';
 import { useContainedLayout } from '@/common/hooks/use-contained-layout';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { type HeroImageRenditions, getImageSrcSet } from '@/common/images';
 import { ActionLink, ActionListLink, OrganizationLink } from '@/common/links';
 import { actionIdentifierDot } from '@/common/theme-settings';
@@ -291,7 +291,7 @@ function ActionHeroCard(props: ActionHeroCardProps) {
   } = props;
   const theme = useTheme();
   const t = useTranslations();
-  const plan = usePlan();
+  const tAction = useTermTranslations();
   const { status } = useSession();
   const isAuthenticated = status === 'authenticated';
 
@@ -327,9 +327,9 @@ function ActionHeroCard(props: ActionHeroCardProps) {
             </strong>
           </PrimaryOrg>
         )}
-        <ActionsNav aria-label={t('nav-actions-pager', getActionTermContext(plan))}>
+        <ActionsNav aria-label={tAction('nav-actions-pager')}>
           <ActionListLink>
-            <IndexLink>{t('actions-plural', getActionTermContext(plan))}</IndexLink>
+            <IndexLink>{tAction('actions-plural')}</IndexLink>
           </ActionListLink>
           {theme.settings?.actionView?.showPaginationTop && (
             <ActionsPagination>

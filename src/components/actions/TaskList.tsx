@@ -8,6 +8,8 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { type ActionDetailsQuery, ActionTaskState } from '@/common/__generated__/graphql';
 import dayjs from '@/common/dayjs';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
+import { PlanTermConcept } from '@/common/terms';
 import Button from '@/components/common/Button';
 import Icon from '@/components/common/Icon';
 import RichText from '@/components/common/RichText';
@@ -239,6 +241,7 @@ function formatTaskDate(date: string | null, locale: string, dateFormat?: string
 
 const Task = ({ task, late }: { task: TaskData; late: boolean }) => {
   const t = useTranslations();
+  const tOrganization = useTermTranslations(PlanTermConcept.Organization);
   const locale = useLocale();
   const theme = useTheme();
   const [isOpen, setIsOpen] = useState(false);
@@ -323,8 +326,7 @@ const Task = ({ task, late }: { task: TaskData; late: boolean }) => {
             {responsibleParties.length > 0 && (
               <div>
                 <dt>
-                  {t('action-task-responsible-parties', {
-                    context: plan.generalContent?.organizationTerm,
+                  {tOrganization('action-task-responsible-parties', {
                     count: responsibleParties.length,
                   })}
                   :

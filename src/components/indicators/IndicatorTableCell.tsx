@@ -10,11 +10,11 @@ import {
   type IndicatorListPageFragment,
   IndicatorTimeResolution,
 } from '@/common/__generated__/graphql';
-import { getActionTermContext, getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { IndicatorLink } from '@/common/links';
 import useNumberFormatter from '@/common/numbers';
+import { PlanTermConcept } from '@/common/terms';
 import Button from '@/components/common/Button';
-import { usePlan } from '@/context/plan';
 
 import BadgeTooltip from '../common/BadgeTooltip';
 import Icon from '../common/Icon';
@@ -437,8 +437,8 @@ interface IndicatorListColumnCellProps {
 const IndicatorListColumnCell = (props: IndicatorListColumnCellProps) => {
   const { sourceField, indicator } = props;
   const format = useFormatter();
-  const t = useTranslations();
-  const plan = usePlan();
+  const tAction = useTermTranslations();
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
 
   switch (sourceField) {
     case IndicatorDashboardFieldName.Name:
@@ -447,8 +447,8 @@ const IndicatorListColumnCell = (props: IndicatorListColumnCellProps) => {
       // TODO: Use action name context
       const indicatorLevelName =
         indicator.level === 'action'
-          ? t('action', getActionTermContext(plan))
-          : getIndicatorTranslation(indicator.level, t, getIndicatorTermContext(plan));
+          ? tAction('action')
+          : getIndicatorTranslation(indicator.level, tIndicator);
       return (
         <CellContent>
           {indicator.level !== 'unspecified' && (

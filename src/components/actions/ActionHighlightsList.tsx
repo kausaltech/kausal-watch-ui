@@ -5,7 +5,6 @@ import styled from '@emotion/styled';
 
 import { type TypedDocumentNode, gql } from '@apollo/client';
 import { useSuspenseQuery } from '@apollo/client/react';
-import { useTranslations } from 'next-intl';
 
 import { transientOptions } from '@common/themes/styles/styled';
 
@@ -14,7 +13,7 @@ import type {
   ActionHightlightListQueryVariables,
   PlanContextFragment,
 } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import images, { getActionImage } from '@/common/images';
 import { ActionListLink } from '@/common/links';
 import Button from '@/components/common/Button';
@@ -142,7 +141,7 @@ type ActionHighlightsCardListProps = {
 };
 
 function ActionHighlightsCardList(props: ActionHighlightsCardListProps) {
-  const t = useTranslations();
+  const tAction = useTermTranslations();
   const { actions, plan, displayHeader } = props;
   // Components which use the EmbedContext support embedding
   const embed = useContext(EmbedContext);
@@ -151,7 +150,7 @@ function ActionHighlightsCardList(props: ActionHighlightsCardListProps) {
     <Row>
       {displayHeader && (
         <ListHeader xs="12" $embed={embed}>
-          <h2>{t('recently-updated-actions', getActionTermContext(plan) || {})}</h2>
+          <h2>{tAction('recently-updated-actions')}</h2>
         </ListHeader>
       )}
       {actions?.map((item) => (
@@ -175,7 +174,7 @@ function ActionHighlightsCardList(props: ActionHighlightsCardListProps) {
         <Col xs="12" className="mt-5 mb-5">
           <ActionListLink>
             <Button color="primary">
-              {t('see-all-actions', getActionTermContext(plan) || {})} <Icon.ArrowRight />
+              {tAction('see-all-actions')} <Icon.ArrowRight />
             </Button>
           </ActionListLink>
         </Col>
@@ -192,7 +191,7 @@ type ActionHighlightsListProps = {
 
 function ActionHighlightsList(props: ActionHighlightsListProps) {
   const { plan, count, displayHeader } = props;
-  const t = useTranslations();
+  const tAction = useTermTranslations();
 
   const queryParams = {
     plan: plan.identifier,
@@ -205,12 +204,7 @@ function ActionHighlightsList(props: ActionHighlightsListProps) {
   });
 
   if (error || !data.planActions)
-    return (
-      <ErrorMessage
-        message={t('error-loading-actions', getActionTermContext(plan))}
-        details={error?.message}
-      />
-    );
+    return <ErrorMessage message={tAction('error-loading-actions')} details={error?.message} />;
 
   return (
     <ActionHighlightsCardList

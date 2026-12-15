@@ -4,7 +4,8 @@ import {
   CategoryTypeSelectWidget,
   type IndicatorListPageFiltersFragment,
 } from '@/common/__generated__/graphql';
-import { type TFunction, getIndicatorTermContext } from '@/common/i18n';
+import type { TFunction } from '@/common/i18n';
+import { PlanTermConcept } from '@/common/terms';
 import { usePlan } from '@/context/plan';
 
 import ActionListFilters, {
@@ -213,7 +214,6 @@ interface IndicatorListFiltersProps {
   activeFilters: Filters;
   onChange: (filterType: string, val: FilterValue) => void;
   actionCount: number;
-  actionCountLabel: string;
   filterLayout: {
     advancedFilters: IndicatorListPageFiltersFragment['advancedFilters'];
     primaryFilters: IndicatorListPageFiltersFragment['primaryFilters'];
@@ -287,7 +287,7 @@ const IndicatorListFilters = (props: IndicatorListFiltersProps) => {
       activeFilters={activeFilters}
       onChange={onChange}
       actionCount={actionCount}
-      actionCountLabel={t('indicators', getIndicatorTermContext(plan))}
+      countConcept={PlanTermConcept.Indicator}
       additionalFilterBadges={additionalFilterBadges}
     />
   );

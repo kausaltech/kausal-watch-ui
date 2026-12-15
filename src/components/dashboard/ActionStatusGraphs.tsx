@@ -15,9 +15,10 @@ import {
   Sentiment,
 } from '@/common/__generated__/graphql';
 import dayjs from '@/common/dayjs';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import type { TFunction } from '@/common/i18n';
-import { getActionTermContext } from '@/common/i18n';
 import { getPhaseData, getStatusData } from '@/common/preprocess';
+import { createTermTranslator } from '@/common/terms';
 import StatusBarChart from '@/components/common/StatusBarChart';
 import StatusDonut from '@/components/graphs/StatusDonut';
 import { usePlan } from '@/context/plan';
@@ -181,17 +182,12 @@ const DEFAULT_DATASETS: DatasetConfig = {
 const DAYS_IN_MONTH = 30.437;
 
 function getTimelinessHelpText(days: number, t: TFunction, plan: PlanContextFragment) {
+  const tAction = createTermTranslator(t, plan);
   if (days < 30) {
-    return t('actions-updated-help-days', {
-      count: days,
-      ...getActionTermContext(plan),
-    });
+    return tAction('actions-updated-help-days', { count: days });
   }
 
-  return t('actions-updated-help-months', {
-    count: Math.round(days / DAYS_IN_MONTH),
-    ...getActionTermContext(plan),
-  });
+  return tAction('actions-updated-help-months', { count: Math.round(days / DAYS_IN_MONTH) });
 }
 
 export interface ActionsStatusGraphsProps {
@@ -208,6 +204,7 @@ const ActionsStatusGraphs = ({
   const theme = useTheme();
   const plan = usePlan();
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const showTotals = theme.settings.dashboard.showActionDonutTotals ?? true;
 
   const progressData =
@@ -228,19 +225,9 @@ const ActionsStatusGraphs = ({
   if (chart === ChartType.BAR) {
     return (
       <>
-        {progressData && (
-          <StatusBarChart
-            title={t('actions-status', getActionTermContext(plan))}
-            data={progressData}
-          />
-        )}
+        {progressData && <StatusBarChart title={tAction('actions-status')} data={progressData} />}
 
-        {phaseData && (
-          <StatusBarChart
-            title={t('actions-phases', getActionTermContext(plan))}
-            data={phaseData}
-          />
-        )}
+        {phaseData && <StatusBarChart title={tAction('actions-phases')} data={phaseData} />}
       </>
     );
   }
@@ -254,8 +241,8 @@ const ActionsStatusGraphs = ({
             showTotals ? `${phaseData.ongoingAndCompleted}/${phaseData.total}` : undefined
           }
           colors={phaseData.colors.length > 0 ? phaseData.colors : []}
-          header={t('actions-phases', getActionTermContext(plan))}
-          helpText={t('actions-phases-help', getActionTermContext(plan))}
+          header={tAction('actions-phases')}
+          helpText={tAction('actions-phases-help')}
         />
       )}
 
@@ -269,8 +256,8 @@ const ActionsStatusGraphs = ({
           }}
           currentValue={showTotals ? progressData.total : undefined}
           colors={progressData.colors.length > 0 ? progressData.colors : []}
-          header={t('actions-status', getActionTermContext(plan))}
-          helpText={t('actions-status-help', getActionTermContext(plan))}
+          header={tAction('actions-status')}
+          helpText={tAction('actions-status-help')}
         />
       )}
 
@@ -282,7 +269,7 @@ const ActionsStatusGraphs = ({
           }}
           currentValue={showTotals ? timelinessData.total : undefined}
           colors={timelinessData.colors.length > 0 ? timelinessData.colors : []}
-          header={t('actions-updated', getActionTermContext(plan))}
+          header={tAction('actions-updated')}
           helpText={getTimelinessHelpText(daysVisible, t, plan)}
         />
       )}

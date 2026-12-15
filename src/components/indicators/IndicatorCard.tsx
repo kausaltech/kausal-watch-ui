@@ -6,14 +6,12 @@ import { readableColor } from 'polished';
 import { titleHyphenation } from '@common/themes/styles/hyphenation';
 import { transientOptions } from '@common/themes/styles/styled';
 
-import { SiteGeneralContentIndicatorTerm } from '@/common/__generated__/graphql';
 import dayjs from '@/common/dayjs';
-import type { TFunction } from '@/common/i18n';
-import { getActionTermContext, getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { IndicatorLink } from '@/common/links';
 import useNumberFormatter from '@/common/numbers';
+import { PlanTermConcept, type TermTranslator } from '@/common/terms';
 import { Card, CardBody, CardTitle } from '@/components/common/CardParts';
-import { usePlan } from '@/context/plan';
 
 const IndicatorValueDisplay = styled.div`
   margin-top: 1em;
@@ -207,24 +205,17 @@ function CardLink(props: CardLinkProps) {
   return <>{children}</>;
 }
 
-export function getIndicatorTranslation(
-  level: string | null,
-  t: TFunction,
-  indicatorTermContext: { context: string } = { context: SiteGeneralContentIndicatorTerm.Indicator }
-) {
-  if (!level) {
-    return t('indicator', indicatorTermContext);
-  }
-
+/** `tIndicator`: a term translator for the indicator concept */
+export function getIndicatorTranslation(level: string | null, tIndicator: TermTranslator) {
   switch (level) {
     case 'operational':
-      return t('operational-indicator');
+      return tIndicator('operational-indicator');
     case 'strategic':
-      return t('strategic-indicator');
+      return tIndicator('strategic-indicator');
     case 'tactical':
-      return t('tactical-indicator');
+      return tIndicator('tactical-indicator');
     default:
-      return t('indicator', indicatorTermContext);
+      return tIndicator('indicator');
   }
 }
 
@@ -261,17 +252,13 @@ function IndicatorCard({
   disabled = false,
   customHref = null,
 }: IndicatorCardProps) {
-  const plan = usePlan();
-  const t = useTranslations();
+  const tAction = useTermTranslations();
   // FIXME: We use default rounding here, indicator's custom rounding is not available for this component
   const formatNumber = useNumberFormatter();
-  const indicatorTermContext = getIndicatorTermContext(plan);
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
 
-  // FIXME: It sucks that we only use the context for the translation key 'action'
   const indicatorType =
-    level === 'action'
-      ? t('action', getActionTermContext(plan))
-      : getIndicatorTranslation(level, t, indicatorTermContext);
+    level === 'action' ? tAction('action') : getIndicatorTranslation(level, tIndicator);
 
   return (
     <CardLink level={level} indicatorId={objectid} customHref={customHref}>

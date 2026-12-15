@@ -34,7 +34,6 @@
     "action-task-contact-persons": "{count, plural, one {Pessoa de contato} other {Pessoas de contato}}",
     "action-task-responsible-parties": "{context, select, DIVISION {{count, plural, one {Divisão responsável} other {Divisões responsáveis}}} other {{count, plural, one {Organização responsável} other {Organizações responsáveis}}}}",
     "action-tasks": "{context, select, MILESTONE {Milestones} other {Tasks}}",
-    "action-tasks-count": "{context, select, MILESTONE {milestones} other {tasks}}",
     "action-tasks-done": "O que foi feito?",
     "action-tasks-doing": "O que estamos fazendo?",
     "action-tasks-todo": "O que falta fazer?",

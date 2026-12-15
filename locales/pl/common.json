@@ -3,7 +3,7 @@
     "select-no-options": "Brak opcji",
     "select-loading": "Ładowanie…",
     "select-results-available": "{count, plural, one {# dostępny wynik} few {# dostępne wyniki} many {# dostępnych wyników} other {# dostępnego wyniku}}",
-    "select-results-for-term": "{results} dla wyszukiwanej frazy {term}.",
+    "select-results-for-term": "{results} dla wyszukiwanej frazy {query}.",
     "select-guidance-menu": "Użyj strzałek w górę i w dół, aby przeglądać opcje, naciśnij Enter, aby wybrać zaznaczoną opcję, naciśnij Esc, aby zamknąć menu{tabSelects, select, true {, naciśnij Tab, aby wybrać opcję i zamknąć menu} other {}}.",
     "select-guidance-input": "Pole {label} jest aktywne{searchable, select, true {, wpisz tekst, aby zawęzić listę} other {}}, naciśnij strzałkę w dół, aby otworzyć menu{multi, select, true {, naciśnij strzałkę w lewo, aby przejść do wybranych wartości} other {}}.",
     "select-guidance-value": "Użyj strzałek w lewo i w prawo, aby przechodzić między wybranymi wartościami, naciśnij Backspace, aby usunąć zaznaczoną wartość.",

@@ -1,18 +1,17 @@
 import styled from '@emotion/styled';
 
 import type { Theme } from '@kausal/themes/types';
-import { useTranslations } from 'next-intl';
 import { readableColor } from 'polished';
 
 import { titleHyphenation } from '@common/themes/styles/hyphenation';
 
-import { getActionTermContext, getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { IndicatorLink } from '@/common/links';
 import useNumberFormatter from '@/common/numbers';
+import { PlanTermConcept } from '@/common/terms';
 import { cardHoverShadow, cardRestingShadow } from '@/components/common/Card';
 import { Card, CardBody, CardImgOverlay, CardTitle } from '@/components/common/CardParts';
 import { getSectionCardTextColor, getSectionColors } from '@/components/contentblocks/colorUtils';
-import { usePlan } from '@/context/plan';
 
 import { getIndicatorTranslation } from './IndicatorCard';
 
@@ -127,14 +126,12 @@ function IndicatorHighlightCard({
   value,
   unit = '',
 }: IndicatorHighlightCardProps) {
-  const t = useTranslations();
-  const plan = usePlan();
+  const tAction = useTermTranslations();
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
   const formatNumber = useNumberFormatter();
   // FIXME: It sucks that we only use the context for the translation key 'action'
   const indicatorType =
-    level === 'action'
-      ? t('action', getActionTermContext(plan))
-      : getIndicatorTranslation(level ?? null, t, getIndicatorTermContext(plan));
+    level === 'action' ? tAction('action') : getIndicatorTranslation(level ?? null, tIndicator);
 
   return (
     <StyledCard>

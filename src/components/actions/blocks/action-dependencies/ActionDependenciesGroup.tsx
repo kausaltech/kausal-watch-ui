@@ -1,10 +1,7 @@
 import styled from '@emotion/styled';
 
-import { useTranslations } from 'next-intl';
-
 import { type ActionCardFragment } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
-import { usePlan } from '@/context/plan';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 
 import ActionCard from '../../ActionCard';
 
@@ -52,8 +49,7 @@ export function ActionDependenciesGroup({
   size = 'default',
   isHighlighted = false,
 }: Props) {
-  const t = useTranslations();
-  const plan = usePlan();
+  const tAction = useTermTranslations();
 
   return (
     <StyledActionGroup $isSmall={size === 'small'}>
@@ -69,10 +65,7 @@ export function ActionDependenciesGroup({
           />
           {actions.length > 1 && (
             <StyledHelpText>
-              {t('n-more-actions', {
-                count: actions.length - 1,
-                ...getActionTermContext(plan),
-              })}
+              {tAction('n-more-actions', { count: actions.length - 1 })}
             </StyledHelpText>
           )}
         </>

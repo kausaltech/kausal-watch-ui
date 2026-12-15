@@ -142,6 +142,7 @@ import { ... } from '@/public/...'          // → public/
 - Translation files in `locales/{language}.json`
 - Use `next-intl` hooks and components
 - Fallback chain: locale → base language → English
+- Messages that name a plan concept (action, task, indicator, organization) must go through the term translator (`useTermTranslations()` in components, `createTermTranslator()` elsewhere; see `src/common/terms.ts`). It passes the plan's term forms as `{term}` / `{termPl}` and upper-cases a form that starts a sentence. Never hard-code the word, and never assemble a message from a term in code (`` `${count} ${label}` ``).
 
 ## Environment Variables
 

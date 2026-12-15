@@ -10,7 +10,7 @@ import {
   Sentiment,
 } from './__generated__/graphql';
 import type { TFunction } from './i18n';
-import { getActionTermContext } from './i18n';
+import { createTermTranslator } from './terms';
 
 type PlanActionStatus = PlanContextType['actionStatuses'][number];
 type ActionStatusSummary = PlanContextType['actionStatusSummaries'][number];
@@ -172,6 +172,7 @@ const getPhaseData = (
   if (phases.length == 0 || actions.length == 0) {
     return null;
   }
+  const tAction = createTermTranslator(t, plan);
   let phaseColors = phases.filter((p) => p.color).map((p) => getThemeColor(p.color, theme));
 
   /* We assume that if a custom color has not been set for *all*
@@ -216,7 +217,7 @@ const getPhaseData = (
   );
   const inactiveActionsDonutSector: DonutSector = new DonutSector(
     // Donut sector for inactive (cancelled, merged, etc.) actions
-    t('inactive-actions', getActionTermContext(plan)),
+    tAction('inactive-actions'),
     theme.graphColors.grey000,
     false
   );

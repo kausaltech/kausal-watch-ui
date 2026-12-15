@@ -8,12 +8,13 @@ import { getTranslations } from 'next-intl/server';
 import { getRequestOrigin } from '@common/utils/request.server';
 
 import type { WorkflowState } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
 import { getActionImage } from '@/common/images';
+import { createTermTranslator } from '@/common/terms';
 import ActionContent from '@/components/actions/ActionContent';
 import ErrorPage from '@/components/common/ErrorPage';
 import { SELECTED_WORKFLOW_COOKIE_KEY } from '@/constants/workflow';
 import { getActionDetails } from '@/queries/get-action';
+import { getPlan } from '@/queries/get-plan';
 import { tryRequest } from '@/utils/api.utils';
 import { isPdfExportConfigured } from '@/utils/pdf-export';
 
@@ -45,10 +46,12 @@ export async function generateMetadata(props: Props, parent: ResolvingMetadata):
   }
   const resolvedParent = await parent;
   const image = getActionImage({ image: null }, data.action);
-  const actionTerm = t('action', data.plan ? getActionTermContext(data.plan) : undefined);
-  const title = `${actionTerm}: ${
-    data.action.plan.hideActionIdentifiers ? data.action.name : data.action.identifier
-  }`;
+  // The same request as the plan layout's, so it is served from the request cache
+  const { data: planData } = await tryRequest(getPlan(params.domain, plan, origin));
+  const tTerm = createTermTranslator(t, planData?.plan ?? {});
+  const title = tTerm('action-page-title', {
+    name: data.action.plan.hideActionIdentifiers ? data.action.name : data.action.identifier,
+  });
 
   return {
     title: `${title} | ${resolvedParent.title?.absolute}`,

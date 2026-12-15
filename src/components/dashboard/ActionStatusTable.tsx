@@ -9,7 +9,8 @@ import { transientOptions } from '@common/themes/styles/styled';
 
 import { type PlanContextFragment } from '@/common/__generated__/graphql';
 import { actionStatusOrder } from '@/common/data/actions';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
+import { PlanTermConcept } from '@/common/terms';
 import Button from '@/components/common/Button';
 import Icon from '@/components/common/Icon';
 import Table from '@/components/common/Table';
@@ -19,6 +20,7 @@ import {
   mobileStickyTableStyles,
 } from '@/components/common/stickyTableStyles';
 import ActionTableRow from '@/components/dashboard/ActionTableRow';
+import { usePlan } from '@/context/plan';
 
 import ActionStatusExport from './ActionStatusExport';
 import { COLUMN_CONFIG } from './dashboard.constants';
@@ -235,6 +237,10 @@ const ActionStatusTable = (props: Props) => {
     planViewUrl,
     hasRelatedPlans = false,
   } = props;
+  // `plan` may be another plan than the current one (a tab of the organization page), which has
+  // no term forms: the table uses the current plan's forms and `plan`'s presets
+  const currentPlan = usePlan();
+  const headerPlan = { ...plan, terms: currentPlan.terms };
 
   const [sort, setSort] = useState<Sort>({ key: null, direction: 1 });
 
@@ -293,6 +299,8 @@ const ActionStatusTable = (props: Props) => {
 
   const t = useTranslations();
 
+  const tAction = useTermTranslations(PlanTermConcept.Action, plan.generalContent);
+
   /**
    * All columns except action identifier are controlled by the column configuration
    * in the Admin UI. Filter out the identifier column if disabled in the plan.
@@ -326,11 +334,7 @@ const ActionStatusTable = (props: Props) => {
         {enableExport && <ActionStatusExport actions={actions} />}
       </ToolBar>
       {/* Focusable, so keyboard users can scroll a table without links */}
-      <TableWrapper
-        tabIndex={0}
-        role="region"
-        aria-label={t('actions-plural', getActionTermContext(plan))}
-      >
+      <TableWrapper tabIndex={0} role="region" aria-label={tAction('actions-plural')}>
         <DashTable aria-rowcount={sortedActions.length}>
           <thead>
             <tr>
@@ -364,14 +368,14 @@ const ActionStatusTable = (props: Props) => {
                       onClick={sortHandler(headerKey)}
                       className={className}
                     >
-                      {columnConfig.renderHeader(t, plan, headerLabel)}
+                      {columnConfig.renderHeader(t, headerPlan, headerLabel)}
                     </SortableTableHeader>
                   );
                 }
 
                 return (
                   <th key={i} scope="col" className={className}>
-                    {columnConfig.renderHeader(t, plan, headerLabel)}
+                    {columnConfig.renderHeader(t, headerPlan, headerLabel)}
                   </th>
                 );
               })}

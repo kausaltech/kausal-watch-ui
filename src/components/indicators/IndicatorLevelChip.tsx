@@ -1,11 +1,10 @@
 import styled from '@emotion/styled';
 
-import { useTranslations } from 'next-intl';
 import { readableColor } from 'polished';
 
-import { getActionTermContext, getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { IndicatorListLink } from '@/common/links';
-import { usePlan } from '@/context/plan';
+import { PlanTermConcept } from '@/common/terms';
 
 import { getIndicatorTranslation } from './IndicatorCard';
 
@@ -68,14 +67,14 @@ const IndicatorLevel = styled.span<{ $level: string }>`
 `;
 
 const IndicatorLevelChip = ({ level }: { level: string }) => {
-  const t = useTranslations();
-  const plan = usePlan();
+  const tAction = useTermTranslations();
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
   // FIXME: It sucks that we only use the context for the translation key 'action'
   const indicatorType =
     level === 'action'
-      ? t('action', getActionTermContext(plan))
+      ? tAction('action')
       : level != null
-        ? getIndicatorTranslation(level, t, getIndicatorTermContext(plan))
+        ? getIndicatorTranslation(level, tIndicator)
         : null;
   return (
     <IndicatorLevel $level={level}>

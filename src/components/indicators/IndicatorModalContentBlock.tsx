@@ -10,9 +10,8 @@ import {
   type IndicatorDetailsQuery,
   type IndicatorValueSummaryContentBlockFragment,
 } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { IndicatorListLink } from '@/common/links';
-import { usePlan } from '@/context/plan';
 
 import ActionsTable from '../actions/ActionsTable';
 import BadgeTooltip from '../common/BadgeTooltip';
@@ -70,9 +69,9 @@ interface IndicatorContentBlockProps {
 
 const IndicatorContentBlock = (props: IndicatorContentBlockProps) => {
   const { block, indicator, hideLegacyLastUpdated } = props;
-  const plan = usePlan();
   const format = useFormatter();
   const t = useTranslations();
+  const tAction = useTermTranslations();
   if (!block.sourceField) return null;
   switch (block.sourceField) {
     case IndicatorDetailsFieldName.Description:
@@ -129,7 +128,7 @@ const IndicatorContentBlock = (props: IndicatorContentBlockProps) => {
         indicator.actions.length > 0 && (
           <ContentBlockWrapper>
             <BlockLabel>
-              {block.fieldLabel || t('indicator-related-actions', getActionTermContext(plan))}
+              {block.fieldLabel || tAction('indicator-related-actions')}
               {block.fieldHelpText && block.id && (
                 <PopoverTip content={block.fieldHelpText} identifier={block.id} />
               )}

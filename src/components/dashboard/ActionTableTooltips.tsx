@@ -6,11 +6,8 @@ import { useTranslations } from 'next-intl';
 import { getThemeColor } from '@/common/ActionStatusSummary';
 import { ActionStatusSummaryIdentifier } from '@/common/__generated__/graphql';
 import dayjs from '@/common/dayjs';
-import {
-  getActionTaskTermContext,
-  getActionTermContext,
-  getIndicatorTermContext,
-} from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
+import { PlanTermConcept } from '@/common/terms';
 import { PhaseTimeline } from '@/components/actions/PhaseTimeline';
 import ActionAttribute from '@/components/common/ActionAttribute';
 import Icon from '@/components/common/Icon';
@@ -63,48 +60,47 @@ interface AttributeTooltipProps {
 }
 
 export const OrganizationTooltipContent = ({ action, plan }: TooltipWithPlanProps) => {
-  const t = useTranslations();
-  const organizationTerm = plan?.generalContent?.organizationTerm;
+  const tOrganization = useTermTranslations(PlanTermConcept.Organization, plan?.generalContent);
 
   return (
     <div>
-      <TooltipTitle>{t('primary-organization', { context: organizationTerm })}</TooltipTitle>
+      <TooltipTitle>{tOrganization('primary-organization')}</TooltipTitle>
       {action.primaryOrg?.name}
     </div>
   );
 };
 
 export const TasksTooltipContent = ({ action, plan }: TooltipWithPlanProps) => {
-  const t = useTranslations();
-  const taskCounts = getTaskCounts(action.tasks, plan, t);
+  const tTask = useTermTranslations(PlanTermConcept.ActionTask, plan?.generalContent);
+  const taskCounts = getTaskCounts(action.tasks, tTask);
 
   if (taskCounts.total < 1)
     return (
       <div>
-        <TooltipTitle>{t('action-no-tasks', getActionTaskTermContext(plan))}</TooltipTitle>
+        <TooltipTitle>{tTask('action-no-tasks')}</TooltipTitle>
       </div>
     );
 
   return (
     <TaskTooltip>
-      <TooltipTitle>{t('action-tasks', getActionTaskTermContext(plan))} </TooltipTitle>
+      <TooltipTitle>{tTask('action-tasks')} </TooltipTitle>
       <table>
         <tbody>
           {taskCounts.completed > 0 && (
             <tr>
-              <td>{t('tasks-completed', getActionTaskTermContext(plan))}</td>
+              <td>{tTask('tasks-completed')}</td>
               <td>{taskCounts.completed}</td>
             </tr>
           )}
           {taskCounts.late > 0 && (
             <tr>
-              <td>{t('tasks-late', getActionTaskTermContext(plan))}</td>
+              <td>{tTask('tasks-late')}</td>
               <td>{taskCounts.late}</td>
             </tr>
           )}
           {taskCounts.onTime > 0 && (
             <tr>
-              <td>{t('tasks-on-time', getActionTaskTermContext(plan))}</td>
+              <td>{tTask('tasks-on-time')}</td>
               <td>{taskCounts.onTime}</td>
             </tr>
           )}
@@ -120,6 +116,7 @@ const StyledPhaseTimelineContainer = styled.div`
 
 export const ImplementationPhaseTooltipContent = ({ action, plan }: TooltipWithPlanProps) => {
   const t = useTranslations();
+  const tAction = useTermTranslations(PlanTermConcept.Action, plan?.generalContent);
   const theme = useTheme();
 
   const activePhase = action.implementationPhase;
@@ -151,10 +148,7 @@ export const ImplementationPhaseTooltipContent = ({ action, plan }: TooltipWithP
   if (merged) {
     return (
       <TooltipTitle>
-        {` ${t(
-          'action-status-merged',
-          getActionTermContext(plan)
-        )}: ${getMergedName(merged, plan.id)}.`}
+        {` ${tAction('action-status-merged')}: ${getMergedName(merged, plan.id)}.`}
       </TooltipTitle>
     );
   }
@@ -183,8 +177,8 @@ export const ImplementationPhaseTooltipContent = ({ action, plan }: TooltipWithP
 
 export const ResponsiblePartiesTooltipContent = ({ action, plan }: TooltipWithPlanProps) => {
   const t = useTranslations();
+  const tOrganization = useTermTranslations(PlanTermConcept.Organization, plan?.generalContent);
   const theme = useTheme();
-  const organizationTerm = plan?.generalContent?.organizationTerm;
 
   const parties = action.responsibleParties ?? [];
 
@@ -195,13 +189,13 @@ export const ResponsiblePartiesTooltipContent = ({ action, plan }: TooltipWithPl
   if (parties.length < 1)
     return (
       <div>
-        <TooltipTitle>{t('responsible-parties', { context: organizationTerm })}</TooltipTitle>
+        <TooltipTitle>{tOrganization('responsible-parties')}</TooltipTitle>
       </div>
     );
 
   return (
     <div>
-      <TooltipTitle>{t('responsible-parties', { context: organizationTerm })}</TooltipTitle>
+      <TooltipTitle>{tOrganization('responsible-parties')}</TooltipTitle>
       {/* TODO: Fix missing type property. hasContactPerson is added to actions higher in the component tree */}
       {parties.find((party) => party.hasContactPerson) && (
         <strong>{t('with-contact-persons')}:</strong>
@@ -250,21 +244,21 @@ export const ResponsiblePartiesTooltipContent = ({ action, plan }: TooltipWithPl
 export const IndicatorsTooltipContent = ({ action, plan }: TooltipWithPlanProps) => {
   const t = useTranslations();
   const theme = useTheme();
-  const indicatorTermContext = getIndicatorTermContext(plan);
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator, plan?.generalContent);
 
   const hasIndicators = action.indicatorsCount != null && action.indicatorsCount > 0;
   const hasGoals = action.hasIndicatorsWithGoals;
   return (
     <div>
-      <TooltipTitle>{t('indicators', indicatorTermContext)}</TooltipTitle>
+      <TooltipTitle>{tIndicator('indicators')}</TooltipTitle>
       <Icon.Tachometer
         color={hasIndicators ? theme.graphColors.green070 : theme.graphColors.grey030}
         height="1.2em"
         width="1.2em"
       />
       {hasIndicators
-        ? ` ${t('indicators', indicatorTermContext)}: ${action.indicatorsCount}`
-        : ` ${t('no-defined-indicators')}`}
+        ? ` ${tIndicator('indicators-count', { count: action.indicatorsCount ?? 0 })}`
+        : ` ${tIndicator('no-defined-indicators')}`}
       <br />
       <Icon.Bullseye
         color={hasGoals ? theme.graphColors.green070 : theme.graphColors.grey030}

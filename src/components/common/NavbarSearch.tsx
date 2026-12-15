@@ -16,9 +16,10 @@ import { SearchProvider, WithSearch } from '@elastic/react-search-ui';
 import { useTranslations } from 'next-intl';
 import { usePopper } from 'react-popper';
 
-import { getActionTermContext, getIndicatorTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { Link, usePrependPlanAndLocale } from '@/common/links';
 import WatchSearchAPIConnector, { type SearchHit } from '@/common/search';
+import { PlanTermConcept } from '@/common/terms';
 import { InputGroup } from '@/components/common/FormControls';
 import Icon from '@/components/common/Icon';
 import PlanChip from '@/components/plans/PlanChip';
@@ -219,7 +220,8 @@ const RESULTS_LIST_ID = 'navbar-search-results';
 
 function ResultItem(props: ResultItemProps) {
   const t = useTranslations();
-  const plan = usePlan();
+  const tAction = useTermTranslations();
+  const tIndicator = useTermTranslations(PlanTermConcept.Indicator);
   const { hit } = props;
   const itemImage = hit.plan.image?.rendition?.src;
   // FIXME: Group by hit.object.__typename?
@@ -229,9 +231,9 @@ function ResultItem(props: ResultItemProps) {
     if (object) {
       const typename = object.__typename;
       if (typename === 'Action') {
-        return t('action', getActionTermContext(plan));
+        return tAction('action');
       } else if (typename === 'Indicator') {
-        return t('indicator', getIndicatorTermContext(plan));
+        return tIndicator('indicator');
       }
     } else if (page) {
       if (page.__typename === 'CategoryPage' && page.category) {
@@ -295,7 +297,7 @@ const ResultList = (props: ResultListProps) => {
   return (
     <>
       <ResultsHeader>
-        {t('searching-for', { term: searchTerm })}
+        {t('searching-for', { query: searchTerm })}
         <ResultCount>
           {loading && <p>{t('loading')}...</p>}
           {!loading && results.length === 0 && t('search-no-results')}

@@ -30,7 +30,7 @@ import {
 } from 'react-bootstrap-icons';
 
 import { type PlanContextQuery, WorkflowState } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { usePlan } from '@/context/plan';
 import { useWorkflowSelector } from '@/context/workflow-selector';
 import { GET_ACCOUNT_MENU } from '@/queries/get-account-menu';
@@ -107,6 +107,7 @@ export const TopToolBar = () => {
   const [versionsAnchorEl, setVersionsAnchorEl] = useState<HTMLElement | null>(null);
   const [userAnchorEl, setUserAnchorEl] = useState<HTMLElement | null>(null);
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const plan = usePlan();
   const {
     workflow: selectedWorkflowId,
@@ -180,7 +181,7 @@ export const TopToolBar = () => {
             size="small"
             disabled={loading}
             onClick={openVersionsMenu}
-            aria-label="action-versions"
+            aria-haspopup="menu"
             startIcon={
               loading ? (
                 <CircularProgress size={14} color="inherit" />
@@ -197,9 +198,7 @@ export const TopToolBar = () => {
             open={Boolean(versionsAnchorEl)}
             onClose={() => setVersionsAnchorEl(null)}
           >
-            <ListSubheader disableSticky>
-              {t('action-versions', getActionTermContext(plan))}
-            </ListSubheader>
+            <ListSubheader disableSticky>{tAction('action-versions')}</ListSubheader>
             <Divider />
             {workflows.map((workflow) => {
               const StateIcon = WORKFLOW_STATE_ICONS[workflow.id];

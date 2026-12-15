@@ -14,7 +14,7 @@ import type {
   ActionListForBlockQuery,
   ActionListForBlockQueryVariables,
 } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { themeShowsActionColorLegend } from '@/common/theme-settings';
 import ActionCard from '@/components/actions/ActionCard';
 import ActionCardList from '@/components/actions/ActionCardList';
@@ -223,6 +223,7 @@ type ActionListBlockProps = {
 const ActionListBlock = (props: ActionListBlockProps) => {
   const { id = '', categoryId, heading, groupByLevel } = props;
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const theme = useTheme();
 
   const plan = usePlan();
@@ -250,7 +251,7 @@ const ActionListBlock = (props: ActionListBlockProps) => {
   // Don't group by primary org inside the cards when grouping by category level
   const innerGroupBy = !groupLevelId && plan.primaryOrgs.length > 0 ? 'primaryOrg' : 'none';
 
-  const displayHeader = heading ? heading : t('actions-plural', getActionTermContext(plan));
+  const displayHeader = heading ? heading : tAction('actions-plural');
 
   const namedGroupCount = groups
     ? groups.mode === 'oneLevel'
@@ -277,12 +278,7 @@ const ActionListBlock = (props: ActionListBlockProps) => {
   );
 
   if (error)
-    return (
-      <ErrorMessage
-        message={t('error-loading-actions', getActionTermContext(plan))}
-        details={error?.message}
-      />
-    );
+    return <ErrorMessage message={tAction('error-loading-actions')} details={error?.message} />;
   if (loading && !data) return <ContentLoader message={t('loading')} />;
 
   return (

@@ -11,7 +11,7 @@ import type {
   ActionListQueryVariables,
   CategoriesForTreeMapQuery,
 } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import ActionCard from '@/components/actions/ActionCard';
 import ErrorMessage from '@/components/common/ErrorMessage';
 import { Container } from '@/components/common/layout/LayoutGrid';
@@ -104,6 +104,7 @@ function findAllChildren(categoryId: string, categories: Category[]): string[] {
 
 const CategoryActionList = ({ activeCategory, categories }: CategoryActionListProps) => {
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const plan = usePlan();
   const { loading, error, data } = useQuery(GET_ACTION_LIST, {
     variables: {
@@ -113,23 +114,13 @@ const CategoryActionList = ({ activeCategory, categories }: CategoryActionListPr
   });
   if (loading) return <ContentLoader message={t('loading')} />;
   if (error)
-    return (
-      <ErrorMessage
-        message={t('error-loading-actions', getActionTermContext(plan))}
-        details={error?.message}
-      />
-    );
+    return <ErrorMessage message={tAction('error-loading-actions')} details={error?.message} />;
 
   const planActions = data?.planActions;
   const isCategoryRoot = activeCategory.parent == null;
 
   if (!planActions) {
-    return (
-      <ErrorMessage
-        message={t('error-loading-actions', getActionTermContext(plan))}
-        details={undefined}
-      />
-    );
+    return <ErrorMessage message={tAction('error-loading-actions')} details={undefined} />;
   }
 
   // Root categories show only directly connected actions.
@@ -143,22 +134,16 @@ const CategoryActionList = ({ activeCategory, categories }: CategoryActionListPr
   if (filteredActions.length === 0) {
     return (
       <EmptyActionListHeader>
-        {isCategoryRoot
-          ? t('select-sector-for-actions', getActionTermContext(plan))
-          : t('no-actions', getActionTermContext(plan))}
+        {isCategoryRoot ? tAction('select-sector-for-actions') : tAction('no-actions')}
       </EmptyActionListHeader>
     );
   }
-  const heading = t('filter-result-actions', getActionTermContext(plan));
-
   return (
     <ActionListSection>
       <Container>
-        {heading && (
-          <SectionHeader>
-            {filteredActions.length} {heading}
-          </SectionHeader>
-        )}
+        <SectionHeader>
+          {tAction('filter-result-count', { count: filteredActions.length })}
+        </SectionHeader>
         <ListRow>
           {filteredActions.map((action) => (
             <ListColumn key={action.id} className="mb-4 d-flex align-items-stretch">

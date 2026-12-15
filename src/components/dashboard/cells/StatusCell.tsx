@@ -1,9 +1,8 @@
 import styled from '@emotion/styled';
 
-import { useTranslations } from 'next-intl';
-
 import { type PlanContextFragment } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
+import { PlanTermConcept, type TermPresets } from '@/common/terms';
 import StatusBadge from '@/components/common/StatusBadge';
 
 import { type ActionListAction } from '../dashboard.types';
@@ -11,6 +10,8 @@ import { type ActionListAction } from '../dashboard.types';
 interface Props {
   action: ActionListAction;
   plan: PlanContextFragment;
+  /** The presets of the action's own plan, if it is from a related plan */
+  presets?: TermPresets | null;
 }
 
 const StatusDisplay = styled.div`
@@ -18,8 +19,8 @@ const StatusDisplay = styled.div`
   height: 100%;
 `;
 
-const StatusCell = ({ action, plan }: Props) => {
-  const t = useTranslations();
+const StatusCell = ({ action, plan, presets }: Props) => {
+  const tAction = useTermTranslations(PlanTermConcept.Action, presets);
 
   if (action.status == null) {
     return null;
@@ -31,11 +32,7 @@ const StatusCell = ({ action, plan }: Props) => {
         action={action}
         plan={plan}
         subtle
-        statusName={
-          action.mergedWith
-            ? t('action-status-merged', getActionTermContext(plan))
-            : action.status.name
-        }
+        statusName={action.mergedWith ? tAction('action-status-merged') : action.status.name}
       />
     </StatusDisplay>
   );

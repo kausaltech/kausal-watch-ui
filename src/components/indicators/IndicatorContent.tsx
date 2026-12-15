@@ -2,10 +2,8 @@
 
 import styled from '@emotion/styled';
 
-import { useTranslations } from 'next-intl';
-
 import type { IndicatorDetailsQuery } from '@/common/__generated__/graphql';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { IndicatorListLink } from '@/common/links';
 import ActionsTable from '@/components/actions/ActionsTable';
 import CategoryTags from '@/components/actions/CategoryTags';
@@ -70,7 +68,7 @@ type Props = {
 
 function IndicatorContent({ indicator, layout, testId }: Props) {
   const plan = usePlan();
-  const t = useTranslations();
+  const tAction = useTermTranslations();
 
   const hasLayout =
     layout != null &&
@@ -227,7 +225,7 @@ function IndicatorContent({ indicator, layout, testId }: Props) {
                 <Row>
                   <Col className="mb-4">
                     <Section>
-                      <h2>{t('indicator-related-actions', getActionTermContext(plan))}</h2>
+                      <h2>{tAction('indicator-related-actions')}</h2>
                       <ActionsTable actions={indicator.actions} />
                     </Section>
                   </Col>

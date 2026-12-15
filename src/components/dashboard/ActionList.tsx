@@ -17,7 +17,7 @@ import {
   type DashboardActionListQueryVariables,
 } from '@/common/__generated__/graphql';
 import { constructCatHierarchy, getCategoryString, mapActionCategories } from '@/common/categories';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import {
   constructOrgHierarchy,
   mapResponsibleParties,
@@ -222,6 +222,7 @@ const actionFragment = gql`
       }
       generalContent {
         id
+        actionTerm
         actionTaskTerm
         organizationTerm
       }
@@ -739,7 +740,7 @@ function ActionListLoader(props: StatusboardProps) {
     testId,
   } = props;
   const plan = usePlan();
-  const t = useTranslations();
+  const tAction = useTermTranslations();
   const { workflow, setLoading } = useWorkflowSelector();
   useEffect(() => setLoading(false));
   const { error, data } = useSuspenseQuery(GET_ACTION_LIST, {
@@ -753,12 +754,7 @@ function ActionListLoader(props: StatusboardProps) {
   });
 
   if (error || !data || !data.plan)
-    return (
-      <ErrorPage
-        message={t('error-loading-actions', getActionTermContext(plan))}
-        details={error?.message}
-      />
-    );
+    return <ErrorPage message={tAction('error-loading-actions')} details={error?.message} />;
 
   const { plan: loadedPlan, planOrganizations, planPage } = data;
   const { categoryTypes, primaryOrgs } = loadedPlan;

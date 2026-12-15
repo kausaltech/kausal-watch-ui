@@ -17,7 +17,7 @@ import {
 } from '@/common/__generated__/graphql';
 import dayjs from '@/common/dayjs';
 import { deploymentType } from '@/common/environment';
-import { getActionTermContext } from '@/common/i18n';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { getActionImage, getBgImageAlignment } from '@/common/images';
 import { getActionLinkProps } from '@/common/links';
 import ActionContactPersonsBlock from '@/components/actions/blocks/ActionContactPersonsBlock';
@@ -442,15 +442,14 @@ function ActionContentBlockGroup(props: ActionContentBlockGroupProps) {
 function ActionContentProgressContainer({ action }: Pick<ActionContentProps, 'action'>) {
   const plan = usePlan();
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const hasReason = !!action.manualStatusReason;
   const isBadgeVisible = action.status && action.status.identifier !== 'undefined' && !hasReason;
 
   const commonStatusBadgeProps = {
     action,
     plan,
-    statusName: action.mergedWith
-      ? t('action-status-merged', getActionTermContext(plan))
-      : action.status?.name,
+    statusName: action.mergedWith ? tAction('action-status-merged') : action.status?.name,
   };
 
   return (
@@ -537,6 +536,7 @@ function ActionContent(props: ActionContentProps) {
   const theme = useTheme();
   const router = useRouter();
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const { setLoading } = useWorkflowSelector();
 
   useEffect(() => {
@@ -778,9 +778,7 @@ function ActionContent(props: ActionContentProps) {
           <Container>
             <Row>
               <Col sm="12">
-                <SectionHeader>
-                  {t('action-what-effect-this-has', getActionTermContext(plan))}
-                </SectionHeader>
+                <SectionHeader>{tAction('action-what-effect-this-has')}</SectionHeader>
               </Col>
             </Row>
           </Container>
