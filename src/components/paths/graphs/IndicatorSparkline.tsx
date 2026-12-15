@@ -1,5 +1,5 @@
 import type React from 'react';
-import { memo, useEffect, useState } from 'react';
+import { memo } from 'react';
 
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
@@ -18,6 +18,7 @@ import {
   IndicatorNonQuantifiedGoal,
   type IndicatorSparklineGraphDataQuery,
 } from '@/common/__generated__/graphql';
+import { useHydrated } from '@/common/hooks/use-hydrated';
 import useNumberFormatter from '@/common/numbers';
 import { usePlan } from '@/context/plan';
 import { GET_INDICATOR_SPARKLINE } from '@/queries/get-indicator-sparkline';
@@ -81,11 +82,7 @@ const IndicatorSparkline = (props: IndicatorSparklineProps) => {
   const t = useTranslations();
   const formatNumber = useNumberFormatter({ scope: 'paths' });
   const plan = usePlan();
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  const hydrated = useHydrated();
 
   const { loading, error, data } = useQuery(GET_INDICATOR_SPARKLINE, {
     variables: {
@@ -95,7 +92,8 @@ const IndicatorSparkline = (props: IndicatorSparklineProps) => {
   });
 
   // Only show loader after client-side hydration to prevent hydration mismatch
-  if (loading && isMounted) {
+  if (loading) {
+    if (!hydrated) return null;
     return (
       <IndicatorSparklineContainer>
         <SparklineLoader />
@@ -103,10 +101,6 @@ const IndicatorSparkline = (props: IndicatorSparklineProps) => {
     );
   }
 
-  // Return null during SSR/initial hydration to match server render
-  if (loading && !isMounted) {
-    return null;
-  }
   if (error) return <p>Error :(</p>;
   const indicator = data?.indicator;
   if (!indicator) return null;

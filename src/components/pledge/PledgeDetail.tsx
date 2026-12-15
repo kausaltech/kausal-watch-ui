@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 
 import CircularProgress from '@mui/material/CircularProgress';
-
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
@@ -13,6 +12,7 @@ import { readableColor } from 'polished';
 import { transientOptions } from '@common/themes/styles/styled';
 
 import type { PledgeQuery } from '@/common/__generated__/graphql';
+import { useHydrated } from '@/common/hooks/use-hydrated';
 import { usePrependPlanAndLocale } from '@/common/links';
 import { actionIdentifierDot } from '@/common/theme-settings';
 import { excludeNullish } from '@/common/utils';
@@ -24,7 +24,6 @@ import Icon from '@/components/common/Icon';
 import RichText from '@/components/common/RichText';
 import { Container } from '@/components/common/layout/LayoutGrid';
 import { PLEDGE_PATH } from '@/constants/routes';
-
 import ConfirmPledge from './ConfirmPledge';
 import PledgeFeedback from './PledgeFeedback';
 import PledgeImpactComparison from './PledgeImpactComparison';
@@ -287,11 +286,7 @@ function PledgeDetail({ pledge, planIdentifier }: Props) {
   const theme = useTheme();
   const [showConfirmDrawer, setShowConfirmDrawer] = useState(false);
   const [isUpdatingCommitment, setIsUpdatingCommitment] = useState(false);
-  const isClient = useSyncExternalStore(
-    () => () => undefined,
-    () => true,
-    () => false
-  );
+  const hydrated = useHydrated();
   const t = useTranslations();
   const formFields = usePledgeFormFields();
   const accountsEnabled = usePledgeAccountsEnabled();
@@ -356,7 +351,7 @@ function PledgeDetail({ pledge, planIdentifier }: Props) {
                 )}
                 {isCommitted ? t('pledge-committed') : t('pledge-commit-to-this')}
               </StyledCommitButton>
-              {isClient && (
+              {hydrated && (
                 <ShareButton
                   variant="text"
                   size="medium"

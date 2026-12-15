@@ -1,4 +1,4 @@
-import { type JSX, createContext, useContext, useSyncExternalStore } from 'react';
+import { type JSX, createContext, useContext } from 'react';
 
 import { useTheme } from '@emotion/react';
 import type { Theme } from '@emotion/react';
@@ -21,6 +21,7 @@ import Select, {
   components,
 } from 'react-select';
 
+import { useHydrated } from '@/common/hooks/use-hydrated';
 import { Label as BSLabel, FormGroup } from '@/components/common/FormControls';
 import Icon from '@/components/common/Icon';
 import PopoverTip from '@/components/common/PopoverTip';
@@ -440,11 +441,7 @@ function SelectDropdown<Option extends SelectDropdownOption>(props: SelectDropdo
   const t = useTranslations();
   const selectMessages = useSelectMessages(label);
   const styles = getSelectStyles(theme, props.isMulti === true, size);
-  const isClient = useSyncExternalStore(
-    () => () => undefined,
-    () => true,
-    () => false
-  );
+  const hydrated = useHydrated();
 
   /* Do not wrap the tooltip icon on a new line alone */
   /* Join it with the last word of the label instead */
@@ -468,7 +465,7 @@ function SelectDropdown<Option extends SelectDropdownOption>(props: SelectDropdo
       )}
 
       {/* Select doesn't support SSR */}
-      {isClient && (
+      {hydrated && (
         <ClearLabelContext.Provider
           value={label ? `${t('filter-clear')}: ${label}` : t('filter-clear')}
         >
