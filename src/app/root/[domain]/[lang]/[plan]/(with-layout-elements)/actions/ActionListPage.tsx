@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useSearchParams } from 'next/navigation';
 
@@ -40,27 +40,18 @@ export function ActionListPage({ actionListPage, testId }: Props) {
   const [filters, setFilters] = useState<Filters<FilterValue>>(() => parseFilters(searchParams));
   const updateSearchParams = useUpdateSearchParams();
 
-  const handleFilterChange = useCallback(
-    (id: string, val: FilterValue) => {
-      setFilters((state) => {
-        const newFilters = {
-          ...state,
-          [id]: val,
-        };
+  const initialFilters = useRef(filters);
 
-        const query = {};
-        Object.entries(newFilters).forEach(([key, val]) => {
-          if (!val) return;
-          query[key] = val;
-        });
+  // React can replay state updaters during navigation. Only sync committed changes,
+  // skipping the initial filters read from the URL.
+  useEffect(() => {
+    if (initialFilters.current === filters) return;
+    updateSearchParams(filters);
+  }, [filters, updateSearchParams]);
 
-        updateSearchParams(newFilters);
-
-        return newFilters;
-      });
-    },
-    [setFilters, updateSearchParams]
-  );
+  const handleFilterChange = useCallback((id: string, val: FilterValue) => {
+    setFilters((state) => (state[id] === val ? state : { ...state, [id]: val }));
+  }, []);
 
   const availableFilters = useMemo(() => {
     const { primaryFilters, mainFilters, advancedFilters } = actionListPage || {};
