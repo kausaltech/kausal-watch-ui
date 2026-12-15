@@ -27,7 +27,7 @@ type AugmentedInstanceType = Omit<GetInstanceContextQuery['instance'], 'goals'> 
   showOutcomeNodeDetails: boolean;
 };
 
-export type PathsInstanceType = GetInstanceContextQuery & {
+export type PathsInstanceType = Omit<GetInstanceContextQuery, 'instance'> & {
   instance: AugmentedInstanceType;
 };
 

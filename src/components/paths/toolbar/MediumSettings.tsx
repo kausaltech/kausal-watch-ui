@@ -2,7 +2,6 @@ import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Fade, Popover } from '@mui/material';
-
 import styled from '@emotion/styled';
 
 import { useReactiveVar } from '@apollo/client/react';
@@ -71,7 +70,14 @@ const StyledButton = styled.button`
   }
 `;
 
-const YearRangeSelector = (props) => {
+type YearRangeSelectorProps = {
+  minYear: number;
+  maxYear: number;
+  referenceYear: number | null;
+  disabled?: boolean;
+};
+
+const YearRangeSelector = (props: YearRangeSelectorProps) => {
   const { minYear, maxYear, referenceYear, disabled = false } = props;
   const inputReference = useRef<HTMLDivElement>(null);
   const triggerReference = useRef<HTMLButtonElement | null>(null);

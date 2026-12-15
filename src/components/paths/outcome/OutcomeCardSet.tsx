@@ -8,7 +8,6 @@ import { getMetricValue } from '@common/utils/paths/metric';
 import OutcomeCard from '@/components/paths/outcome/OutcomeCard';
 import OutcomeNodeContent from '@/components/paths/outcome/OutcomeNodeContent';
 import { useActiveGoal } from '@/utils/paths/hooks/usePathsSettings';
-
 import type { OutcomenodeType } from '../contentblocks/PathsOutcomeBlock';
 
 type CardSetProps = {
@@ -52,9 +51,9 @@ const BarHeader = styled.h5`
 
 const DEFAULT_NODE_ORDER = 100;
 
-function orderByMetric(nodes) {
+function orderByMetric(nodes: OutcomenodeType[]) {
   // We use the most recent value to sort the nodes
-  function getLastValue(node) {
+  function getLastValue(node: OutcomenodeType) {
     const { metric } = node;
     // TODO: Use metricDim
     if (!metric) return undefined;
@@ -124,7 +123,7 @@ const OutcomeCardSet = ({
   subNodesTitle,
   refetching,
 }: OutcomeCardSetProps) => {
-  const [hoveredNodeId, setHoveredNodeId] = useState(undefined);
+  const [hoveredNodeId, setHoveredNodeId] = useState<string>();
 
   const cardNodes = useMemo(() => {
     const inputNodeIds = rootNode.inputNodes.map((node) => node.id);
@@ -148,12 +147,8 @@ const OutcomeCardSet = ({
   const chartType = activeGoal?.defaultOutcomeGraphType || 'bar';
   const colorAdjust = activeGoal?.colorAdjust;
 
-  const handleHover = useCallback((evt) => {
-    setHoveredNodeId(evt);
-  }, []);
-
   const handleClick = useCallback(
-    (segmentId) => {
+    (segmentId: string) => {
       // if active node clicked, make its parent active node
       const newActiveNode = segmentId === activeNodeId ? rootNode.id : segmentId;
       setLastActiveNodeId(newActiveNode);
@@ -195,7 +190,7 @@ const OutcomeCardSet = ({
                 state={activeNodeId === undefined ? 'closed' : 'open'}
                 hovered={hoveredNodeId === node.id}
                 active={activeNodeId === node.id}
-                onHover={handleHover}
+                onHover={setHoveredNodeId}
                 handleClick={handleClick}
                 color={node.color || parentColor}
                 colorAdjust={colorAdjust ?? undefined}

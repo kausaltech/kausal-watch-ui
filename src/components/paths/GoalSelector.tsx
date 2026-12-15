@@ -78,9 +78,7 @@ const GoalSelector = () => {
       // Make sure we're using the augmented goal object
       const newGoal = paths?.instance.goals.find((g) => g.id === option.id);
       if (newGoal && !newGoal.disabled) {
-        // Type assertion: goal comes from the same source as activeGoalVar expects
-        // The goal may be augmented with additional properties elsewhere
-        activeGoalVar(newGoal as any);
+        activeGoalVar(newGoal);
       }
     }
   };

@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-
 import Script from 'next/script';
 
 import { useTheme } from '@emotion/react';
@@ -17,14 +16,13 @@ import { getThemeStaticURL } from '@common/themes/theme';
 
 import { deploymentType } from '@/common/environment';
 import { NavigationLink } from '@/common/links';
-import { type NavItem as NavItemType } from '@/components/Header';
+import type { GlobalNavProps } from '@/components/common/GlobalNav';
 import Icon from '@/components/common/Icon';
 import { Nav, NavItem, Navbar, NavbarCollapse } from '@/components/common/NavParts';
 import NavbarSearch from '@/components/common/NavbarSearch';
 import { ZURICH_ANALYTICS } from '@/constants/integrations';
 
 //import NavDropdown, { type NavDropdownProps } from '@/components/common/NavDropdown';
-//import type { GlobalNavProps } from '@/components/common/GlobalNav';
 
 // The published theme predates the v5 logo bar token.
 const darkNavBackground = 'var(--stzh-header-logobar-background-color, var(--stzh-color-primary))';
@@ -205,17 +203,9 @@ const NavbarToggler = styled.button`
   }
 `;
 
-type GlobalNavProps = {
-  siteTitle: string;
-  ownerName: string;
-  navItems: NavItemType[];
-  activeBranch: string;
-  activePath: string;
-  isDark?: boolean;
-};
-
 function GlobalNav(props: GlobalNavProps) {
-  const { siteTitle, ownerName, navItems, activeBranch, activePath } = props;
+  const { siteTitle, ownerName, activeBranch, activePath = '' } = props;
+  const navItems = props.navItems ?? [];
   const theme = useTheme();
   const t = useTranslations();
 

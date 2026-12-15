@@ -324,7 +324,7 @@ function OutcomeNodeContent({
           {activeTabId === 'table' && node.metricDim && (
             <ContentWrapper tabIndex={0}>
               <DataTable
-                metric={node.metricDim as Parameters<typeof DataTable>[0]['metric']}
+                metric={node.metricDim}
                 goalName={activeGoal?.label ?? undefined}
                 separateYears={separateYears}
                 startYear={startYear}

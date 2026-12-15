@@ -3,11 +3,16 @@ import { useEffect, useState } from 'react';
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
-import { gql } from '@apollo/client';
+import { type TypedDocumentNode, gql } from '@apollo/client';
+import { captureMessage } from '@sentry/nextjs';
 import { useTranslations } from 'next-intl';
 import { Range, getTrackBackground } from 'react-range';
 
-import type { ActionParameterFragment } from '@/common/__generated__/paths/graphql';
+import type {
+  ActionParameterFragment,
+  SetParameterMutation,
+  SetParameterMutationVariables,
+} from '@/common/__generated__/paths/graphql';
 import Button from '@/components/common/Button';
 import Icon from '@/components/common/Icon';
 import Tooltip from '@/components/common/Tooltip';
@@ -73,13 +78,17 @@ const StyledResetButton = styled(Button)`
   padding: 0;
 `;
 
+type NumberParameter = Extract<ActionParameterFragment, { __typename: 'NumberParameterType' }>;
 type BoolParameter = Extract<ActionParameterFragment, { __typename: 'BoolParameterType' }>;
 type EnableParameter = Omit<BoolParameter, '__typename'> & {
   __typename: 'EnableParameterType';
 };
 export type Parameter = ActionParameterFragment | EnableParameter;
 
-const SET_PARAMETER = gql`
+type NumberChange = { parameterId: string; numberValue: number };
+type BoolChange = { parameterId: string; boolValue: boolean };
+
+const SET_PARAMETER: TypedDocumentNode<SetParameterMutation, SetParameterMutationVariables> = gql`
   mutation SetParameter(
     $parameterId: ID!
     $boolValue: Boolean
@@ -104,21 +113,25 @@ const SET_PARAMETER = gql`
   }
 `;
 
-const NumberWidget = (props) => {
+type NumberWidgetProps = {
+  parameter: NumberParameter;
+  initialValue: number;
+  handleChange: (change: NumberChange) => void;
+  loading: boolean;
+};
+
+const NumberWidget = ({ parameter, initialValue, handleChange, loading }: NumberWidgetProps) => {
   const t = useTranslations();
   const {
     id,
-    initialValue,
-    defaultValue,
-    min,
-    max,
+    numberDefaultValue: defaultValue,
+    minValue: min,
+    maxValue: max,
     isCustomized,
-    handleChange,
-    loading,
     description,
     unit,
     step,
-  } = props;
+  } = parameter;
   const theme = useTheme();
   const [values, setValues] = useState([initialValue]);
 
@@ -126,24 +139,7 @@ const NumberWidget = (props) => {
     setValues([initialValue]);
   }, [initialValue]);
 
-  const handleSlide = (newValues) => {
-    handleChange({ parameterId: id, numberValue: newValues[0] });
-  };
-
   if (!min || !max) return null;
-
-  const Reset = () =>
-    defaultValue !== null ? (
-      <StyledResetButton
-        id="reset-button"
-        variant="link"
-        size="small"
-        onClick={() => handleChange({ parameterId: id, numberValue: defaultValue })}
-        aria-label={t('reset-button')}
-      >
-        <Icon name="version" />
-      </StyledResetButton>
-    ) : null;
 
   return (
     <WidgetWrapper>
@@ -156,8 +152,8 @@ const NumberWidget = (props) => {
           max={max}
           values={values}
           disabled={loading}
-          onChange={(vals) => setValues(vals)}
-          onFinalChange={(vals) => handleSlide(vals)}
+          onChange={setValues}
+          onFinalChange={([numberValue]) => handleChange({ parameterId: id, numberValue })}
           renderTrack={({ props, children }) => (
             <div
               onMouseDown={props.onMouseDown}
@@ -200,8 +196,18 @@ const NumberWidget = (props) => {
             />
           )}
         />
-        <RangeValue>{`${values[0].toFixed(0)} ${unit?.htmlShort || ''}`}</RangeValue>
-        {isCustomized ? <Reset /> : null}
+        <RangeValue>{`${values[0].toFixed(0)} ${unit?.htmlShort ?? ''}`}</RangeValue>
+        {isCustomized && defaultValue !== null && (
+          <StyledResetButton
+            id="reset-button"
+            variant="link"
+            size="small"
+            onClick={() => handleChange({ parameterId: id, numberValue: defaultValue })}
+            aria-label={t('reset-button')}
+          >
+            <Icon name="version" />
+          </StyledResetButton>
+        )}
       </RangeWrapper>
     </WidgetWrapper>
   );
@@ -209,7 +215,7 @@ const NumberWidget = (props) => {
 
 type BoolWidgetProps = {
   parameter: BoolParameter | EnableParameter;
-  handleChange: (opts: { parameterId: string; boolValue: boolean }) => void;
+  handleChange: (change: BoolChange) => void;
   loading: boolean;
   hideLabel?: boolean;
 };
@@ -233,17 +239,17 @@ export const BoolWidget = (props: BoolWidgetProps) => {
             /* The tooltip's ARIA attributes land on SwitchWrapper, not on this
                input, so with the label hidden the switch needs its own name. */
             aria-label={hideLabel ? parameter.description || label : undefined}
-            id={id!}
-            name={id!}
-            checked={boolValue!}
-            onChange={() => handleChange({ parameterId: id!, boolValue: !boolValue })}
+            id={id}
+            name={id}
+            checked={boolValue ?? undefined}
+            onChange={() => handleChange({ parameterId: id, boolValue: !boolValue })}
             disabled={loading}
             style={{ transform: 'scale(1.5)' }}
           />
         </SwitchWrapper>
       </Tooltip>
       {!hideLabel && (
-        <label className="form-check-label" htmlFor={id!}>
+        <label className="form-check-label" htmlFor={id}>
           {label}
           {isCustomized ? '*' : ''}
         </label>
@@ -259,29 +265,36 @@ type ParameterWidgetProps = {
 const ParameterWidget = (props: ParameterWidgetProps) => {
   const { parameter } = props;
   // The scenario selector updates the active scenario from the refetch
-  const [SetParameter, { loading: mutationLoading }] = usePathsMutation(SET_PARAMETER, {
+  const [setParameter, { loading: mutationLoading }] = usePathsMutation(SET_PARAMETER, {
     refetchQueries: 'active',
   });
 
-  const handleUserSelection = (evt) => {
-    SetParameter({ variables: evt });
+  const handleUserSelection = (change: NumberChange | BoolChange) => {
+    void setParameter({
+      variables: {
+        boolValue: undefined,
+        numberValue: undefined,
+        stringValue: undefined,
+        ...change,
+      },
+    });
   };
 
   switch (parameter.__typename) {
     case 'NumberParameterType':
+      if (parameter.numberValue === null) {
+        captureMessage('Missing numeric parameter value', {
+          level: 'warning',
+          extra: { parameter },
+        });
+        return null;
+      }
       return (
         <NumberWidget
-          id={parameter.id}
+          parameter={parameter}
           initialValue={parameter.numberValue}
-          defaultValue={parameter.numberDefaultValue}
-          min={parameter.minValue}
-          max={parameter.maxValue}
           handleChange={handleUserSelection}
           loading={mutationLoading}
-          isCustomized={parameter.isCustomized}
-          description={parameter.description}
-          unit={parameter.unit}
-          step={parameter.step}
         />
       );
 

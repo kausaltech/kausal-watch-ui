@@ -14,11 +14,10 @@ import { usePaths } from '@/context/paths/paths';
 import { GET_NODE_CONTENT, getNodeContentVariables } from '@/queries/paths/get-paths-node';
 import { usePreloadedPathsQuery } from '@/utils/paths/hooks/usePathsApollo';
 import { useActiveGoal } from '@/utils/paths/hooks/usePathsSettings';
-
 import ActionNodeSummary from './ActionNodeSummary';
 import InventoryNodeSummary from './InventoryNodeSummary';
 
-const PathsContentLoader = (props) => {
+const PathsContentLoader = (props: React.ComponentProps<typeof ContentLoader>) => {
   const theme = useTheme();
   // Stable between server and browser, unlike the random default, so the
   // loader can be server-rendered; and unique per loader on the page
@@ -115,14 +114,7 @@ function PathsNodeSummaryContent(props: PathsNodeContentProps) {
         />
       );
     } else if (data.node.__typename && displayGoals) {
-      return (
-        <InventoryNodeSummary
-          node={data.node}
-          displayGoals={
-            displayGoals as React.ComponentProps<typeof InventoryNodeSummary>['displayGoals']
-          }
-        />
-      );
+      return <InventoryNodeSummary node={data.node} displayGoals={displayGoals} />;
     }
     return null;
   }

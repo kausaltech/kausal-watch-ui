@@ -1,6 +1,6 @@
-// @ts-nocheck
-// TODO: Use graphql generated types
-import { ActionNode, ForecastMetricType } from '@/common/__generated__/paths/graphql';
+import type { GetNodeContentQuery } from '@/common/__generated__/paths/graphql';
+
+type ActionNode = Extract<GetNodeContentQuery['node'], { __typename: 'ActionNode' }>;
 
 export default class PathsActionNode {
   private data: ActionNode;
@@ -9,22 +9,19 @@ export default class PathsActionNode {
     this.data = data;
   }
 
-  getImpactMetric(): ForecastMetricType | null {
-    return this.data.impactMetric ?? null;
+  getImpactMetric(): ActionNode['impactMetric'] {
+    return this.data.impactMetric;
   }
 
   isEnabled(): boolean {
     return this.data.isEnabled;
   }
 
-  getUnit(): string | null | undefined {
+  getUnit(): string | undefined {
     return (
       this.data.metricDim?.unit?.htmlShort ||
       this.data.metricDim?.unit?.short ||
-      this.data.unit?.htmlShort ||
-      this.data.unit?.htmlLong ||
-      this.data.unit?.short ||
-      this.data.unit?.long
+      this.data.unit?.htmlShort
     );
   }
 

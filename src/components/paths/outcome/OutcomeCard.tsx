@@ -137,7 +137,7 @@ type OutcomeCardProps = {
   state: 'open' | 'closed';
   hovered: boolean;
   active: boolean;
-  onHover: (evt) => void;
+  onHover: (nodeId: string | undefined) => void;
   handleClick: (segmentId: string) => void;
   color: string;
   colorAdjust?: number;

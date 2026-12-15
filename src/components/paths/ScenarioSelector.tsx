@@ -93,7 +93,7 @@ const ScenarioSelectorContent = ({ disabled = false }: ScenarioSelectorProps) =>
     refetchQueries: pathsQueries,
   });
 
-  const scenarios = (data as GetScenariosQuery | undefined)?.scenarios ?? [];
+  const scenarios = data?.scenarios ?? [];
   const activeScenario = scenarios.find((scen) => scen.isActive);
 
   useEffect(() => {

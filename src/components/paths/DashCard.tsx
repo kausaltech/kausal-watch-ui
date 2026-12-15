@@ -1,3 +1,5 @@
+import type { ReactNode, Ref } from 'react';
+
 import styled from '@emotion/styled';
 
 import { CardBody } from '@/components/common/CardParts';
@@ -77,7 +79,16 @@ const CardWithState = styled.div`
   }
 `;
 
-const DashCard = (props) => {
+type DashCardProps = {
+  children: ReactNode;
+  state: 'open' | 'closed';
+  hovered: boolean;
+  active: boolean;
+  color: string;
+  refProp: Ref<HTMLDivElement>;
+};
+
+const DashCard = (props: DashCardProps) => {
   const { children, state, hovered, active, color, refProp } = props;
 
   return (
