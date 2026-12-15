@@ -1,8 +1,15 @@
-import PropTypes from 'prop-types';
+import type { ChangeEventHandler } from 'react';
 
 import { Form, FormGroup, Input, Label } from '@/components/common/FormControls';
 
-function Switch(props) {
+type SwitchProps = {
+  id: string;
+  label?: string;
+  state?: boolean;
+  onChange: ChangeEventHandler<HTMLInputElement>;
+};
+
+function Switch(props: SwitchProps) {
   const { label, state, onChange, id } = props;
   return (
     <Form>
@@ -15,12 +22,5 @@ function Switch(props) {
     </Form>
   );
 }
-
-Switch.propTypes = {
-  onChange: PropTypes.func.isRequired,
-  state: PropTypes.bool,
-  label: PropTypes.string,
-  id: PropTypes.string.isRequired,
-};
 
 export default Switch;

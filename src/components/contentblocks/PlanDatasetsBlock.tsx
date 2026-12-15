@@ -7,7 +7,7 @@ import styled from '@emotion/styled';
 import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
 
-import type { ActionDateFormat, PlanDatasetsBlockFragment } from '@/common/__generated__/graphql';
+import { ActionDateFormat, type PlanDatasetsBlockFragment } from '@/common/__generated__/graphql';
 import useNumberFormatter from '@/common/numbers';
 import { SectionHeader } from '@/components/actions/ActionContent';
 import PopoverTip from '@/components/common/PopoverTip';
@@ -169,7 +169,7 @@ export default function PlanDatasetsBlock(props: PlanDatasetsBlockProps) {
 
   // TODO: Use timeResolution to format dates
   const formattedDates = dates.map((date) =>
-    new Date(date).toLocaleDateString(locale, getDateFormat('YEAR' as ActionDateFormat))
+    new Date(date).toLocaleDateString(locale, getDateFormat(ActionDateFormat.Year))
   );
 
   const headers = [unit, ...formattedDates];

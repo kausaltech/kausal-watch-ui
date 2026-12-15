@@ -1,16 +1,18 @@
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
-import { gql } from '@apollo/client';
+import { type TypedDocumentNode, gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { useTranslations } from 'next-intl';
-import PropTypes from 'prop-types';
 
 import { getThemeStaticURL } from '@common/themes/theme';
 
+import type {
+  ActionUpdatesQuery,
+  ActionUpdatesQueryVariables,
+} from '@/common/__generated__/graphql';
 import RichText from '@/components/common/RichText';
 import { Col, Row } from '@/components/common/layout/LayoutGrid';
-
 import dayjs from '../../common/dayjs';
 import { usePlan } from '../../context/plan';
 
@@ -46,7 +48,7 @@ const UpdateDate = styled.div`
   color: ${(props) => props.theme.themeColors.dark};
 `;
 
-const GET_ACTION_UPDATES = gql`
+const GET_ACTION_UPDATES: TypedDocumentNode<ActionUpdatesQuery, ActionUpdatesQueryVariables> = gql`
   query ActionUpdates($plan: ID!, $id: ID!) {
     action(plan: $plan, id: $id) {
       id
@@ -66,7 +68,9 @@ const GET_ACTION_UPDATES = gql`
   }
 `;
 
-function ActionStatusUpdate(props) {
+type StatusUpdate = NonNullable<ActionUpdatesQuery['action']>['statusUpdates'][number];
+
+function ActionStatusUpdate(props: StatusUpdate) {
   const { author = null, date, title, content } = props;
 
   const theme = useTheme();
@@ -96,7 +100,7 @@ function ActionStatusUpdate(props) {
   );
 }
 
-function ActionUpdatesList({ id }) {
+function ActionUpdatesList({ id }: { id: string }) {
   const t = useTranslations();
   const plan = usePlan();
   const { loading, error, data } = useQuery(GET_ACTION_UPDATES, {
@@ -105,38 +109,18 @@ function ActionUpdatesList({ id }) {
 
   if (loading) return <span>{t('loading')}</span>;
   if (error) return <span>{error.message}</span>;
-  const { action } = /** @type {{ action: any }} */ (/** @type {unknown} */ (data));
+  const action = data?.action;
+  if (!action) return null;
 
   return (
     <Row>
       {action.statusUpdates.map((update) => (
         <Col sm="12" key={update.id}>
-          <ActionStatusUpdate
-            author={update.author}
-            date={update.date}
-            title={update.title}
-            content={update.content}
-          />
+          <ActionStatusUpdate {...update} />
         </Col>
       ))}
     </Row>
   );
 }
-
-ActionStatusUpdate.propTypes = {
-  author: PropTypes.shape({
-    id: PropTypes.string.isRequired,
-    firstName: PropTypes.string.isRequired,
-    lastName: PropTypes.string.isRequired,
-    avatarUrl: PropTypes.string,
-  }),
-  date: PropTypes.string.isRequired,
-  title: PropTypes.string.isRequired,
-  content: PropTypes.string.isRequired,
-};
-
-ActionUpdatesList.propTypes = {
-  id: PropTypes.string.isRequired,
-};
 
 export default ActionUpdatesList;

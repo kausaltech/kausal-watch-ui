@@ -1,6 +1,6 @@
 import { ActionDateFormat } from '@/common/__generated__/graphql';
 
-export function getDateFormat(format?: ActionDateFormat): Intl.DateTimeFormatOptions {
+export function getDateFormat(format?: string | null): Intl.DateTimeFormatOptions {
   switch (format) {
     case ActionDateFormat.Year:
       return { year: 'numeric' };

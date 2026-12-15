@@ -1,19 +1,23 @@
 import styled from '@emotion/styled';
 
-import { gql } from '@apollo/client';
+import { type TypedDocumentNode, gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { useTranslations } from 'next-intl';
-import PropTypes from 'prop-types';
 
 import ContentLoader from '@common/components/ContentLoader';
 
+import type {
+  ActionListQuery,
+  ActionListQueryVariables,
+  CategoriesForTreeMapQuery,
+} from '@/common/__generated__/graphql';
 import { getActionTermContext } from '@/common/i18n';
 import ActionCard from '@/components/actions/ActionCard';
 import ErrorMessage from '@/components/common/ErrorMessage';
 import { Container } from '@/components/common/layout/LayoutGrid';
 import { usePlan } from '@/context/plan';
 
-const GET_ACTION_LIST = gql`
+const GET_ACTION_LIST: TypedDocumentNode<ActionListQuery, ActionListQueryVariables> = gql`
   query ActionList($plan: ID!, $clientUrl: String!) {
     planActions(plan: $plan) {
       ...ActionCard
@@ -85,42 +89,26 @@ const ListColumn = styled.li`
   }
 `;
 
-const childIds = (categoryID, cats) => {
-  const immediateChildren = cats.filter((cat) => {
-    if (categoryID === 0) return cat.parent === null;
-    return cat.parent?.id === categoryID;
-  });
-  return immediateChildren.length > 0 ? immediateChildren.map((child) => child.id) : null;
+type Category = NonNullable<CategoriesForTreeMapQuery['planCategories']>[number];
+
+type CategoryActionListProps = {
+  activeCategory: Category;
+  categories: Category[];
 };
 
-const findAllChildren = (categoryID, cats, children = []) => {
-  const immediateChildren = childIds(categoryID, cats);
-  let allChildren = immediateChildren ? children.concat(immediateChildren) : children;
-  if (immediateChildren?.length > 0)
-    immediateChildren.forEach((element) => {
-      allChildren = findAllChildren(element, cats, allChildren);
-    });
-  return allChildren;
-};
+function findAllChildren(categoryId: string, categories: Category[]): string[] {
+  return categories
+    .filter((category) => category.parent?.id === categoryId)
+    .flatMap((child) => [child.id, ...findAllChildren(child.id, categories)]);
+}
 
-const filterByCategory = (actions, catId, categories, categoryIsRoot) => {
-  // For the root category, don't show _all_ actions recursively but
-  // only the ones which are directly connected to the root category.
-  const recursiveCategories = categoryIsRoot ? [] : findAllChildren(catId, categories);
-  recursiveCategories.push(catId);
-  return actions.filter((action) =>
-    action.categories.find((cat) => recursiveCategories.indexOf(cat.id) > -1)
-  );
-};
-
-const CategoryActionList = (props) => {
-  const { activeCategory, categories } = props;
+const CategoryActionList = ({ activeCategory, categories }: CategoryActionListProps) => {
   const t = useTranslations();
   const plan = usePlan();
   const { loading, error, data } = useQuery(GET_ACTION_LIST, {
     variables: {
       plan: plan.identifier,
-      clientUrl: plan.viewUrl,
+      clientUrl: plan.viewUrl ?? '',
     },
   });
   if (loading) return <ContentLoader message={t('loading')} />;
@@ -132,9 +120,7 @@ const CategoryActionList = (props) => {
       />
     );
 
-  const { planActions } = /** @type {{ planActions: any[] | null }} */ (
-    /** @type {unknown} */ (data)
-  );
+  const planActions = data?.planActions;
   const isCategoryRoot = activeCategory.parent == null;
 
   if (!planActions) {
@@ -146,11 +132,13 @@ const CategoryActionList = (props) => {
     );
   }
 
-  const filteredActions = filterByCategory(
-    planActions,
+  // Root categories show only directly connected actions.
+  const categoryIds = new Set([
     activeCategory.id,
-    categories,
-    isCategoryRoot
+    ...(isCategoryRoot ? [] : findAllChildren(activeCategory.id, categories)),
+  ]);
+  const filteredActions = planActions.filter((action) =>
+    action.categories.some((category) => categoryIds.has(category.id))
   );
   if (filteredActions.length === 0) {
     return (
@@ -181,11 +169,6 @@ const CategoryActionList = (props) => {
       </Container>
     </ActionListSection>
   );
-};
-
-CategoryActionList.propTypes = {
-  activeCategory: PropTypes.any.isRequired,
-  categories: PropTypes.array,
 };
 
 export default CategoryActionList;

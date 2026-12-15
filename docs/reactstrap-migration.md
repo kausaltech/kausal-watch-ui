@@ -85,7 +85,7 @@ The widths include the gutters. Bootstrap's gutters were 12px, so from `sm` cont
 | `InputGroup`                                                                     | `TextField` + `InputAdornment`                                                |                                                                                                                                                      |
 | `ListGroup`, `ListGroupItem`                                                     | `List`, `ListItem`                                                            |                                                                                                                                                      |
 | `CloseButton`                                                                    | `IconButton` + close icon                                                     |                                                                                                                                                      |
-| `Media`                                                                          | styled `Box`                                                                  | reactstrap 9 dropped `Media`. `ActionUpdatesList.js` may be dead code; check it and delete it if so.                                                 |
+| `Media`                                                                          | styled `Box`                                                                  | reactstrap 9 dropped `Media`. `ActionContent.tsx` renders `ActionUpdatesList.tsx`.                                                                   |
 
 ## Work plan
 

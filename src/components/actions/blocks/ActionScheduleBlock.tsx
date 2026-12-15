@@ -2,11 +2,7 @@ import styled from '@emotion/styled';
 
 import { useTranslations } from 'next-intl';
 
-import type {
-  ActionDateFormat,
-  ActionDetailsQuery,
-  PlanContextFragment,
-} from '@/common/__generated__/graphql';
+import type { ActionDetailsQuery, PlanContextFragment } from '@/common/__generated__/graphql';
 import { ActionSection } from '@/components/actions/ActionContent';
 import ScheduleTimeline from '@/components/graphs/ScheduleTimeline';
 import Timeline from '@/components/graphs/Timeline';
@@ -25,7 +21,7 @@ type Props = {
 const ActionScheduleBlock = ({ action, plan, heading }: Props) => {
   const t = useTranslations();
 
-  const dateFormat = action.dateFormat || plan.actionListPage?.actionDateFormat || undefined;
+  const dateFormat = action.dateFormat || plan.actionListPage?.actionDateFormat;
   const headingText = heading != null && heading.trim().length > 0 ? heading : t('action-timeline');
 
   return (
@@ -40,7 +36,7 @@ const ActionScheduleBlock = ({ action, plan, heading }: Props) => {
         <ActionSection>
           <SideHeader>{headingText}</SideHeader>
           <Timeline
-            formatOptions={getDateFormat(dateFormat as ActionDateFormat | undefined)}
+            formatOptions={getDateFormat(dateFormat)}
             startDate={action.startDate ?? undefined}
             endDate={action.endDate ?? undefined}
             continuous={action.scheduleContinuous}

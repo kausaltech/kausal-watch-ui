@@ -144,7 +144,7 @@ const config: ConfigWithExtends[] = defineConfig(
   },
   {
     name: 'jest',
-    files: ['src/tests/**/*.js'],
+    files: ['src/tests/**/*.@(ts|tsx)'],
     languageOptions: {
       globals: globals.jest,
     },

@@ -1,7 +1,8 @@
+import type { ComponentProps } from 'react';
+
 import styled from '@emotion/styled';
 
 import { useTranslations } from 'next-intl';
-import PropTypes from 'prop-types';
 
 import ContactPerson from './ContactPerson';
 
@@ -20,7 +21,11 @@ const Note = styled.div`
   color: ${(props) => props.theme.themeColors.dark};
 `;
 
-function ContactPersons(props) {
+type ContactPersonsProps = {
+  persons: ComponentProps<typeof ContactPerson>['person'][];
+};
+
+function ContactPersons(props: ContactPersonsProps) {
   const { persons } = props;
   const t = useTranslations();
 
@@ -41,19 +46,5 @@ function ContactPersons(props) {
     </>
   );
 }
-
-ContactPersons.propTypes = {
-  persons: PropTypes.arrayOf(
-    PropTypes.shape({
-      firstName: PropTypes.string.isRequired,
-      lastName: PropTypes.string.isRequired,
-      avatarUrl: PropTypes.string,
-      title: PropTypes.string,
-      organization: PropTypes.shape({
-        name: PropTypes.string,
-      }),
-    })
-  ).isRequired,
-};
 
 export default ContactPersons;

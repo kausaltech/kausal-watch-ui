@@ -1,20 +1,54 @@
 import React from 'react';
-
 import Head from 'next/head';
 
-import PropTypes from 'prop-types';
-
 import { Container, Row } from '@/components/common/layout/LayoutGrid';
+import type { CytoGraphOwnProps } from './CytoGraph';
+
+type VisGraphProps = Pick<CytoGraphOwnProps, 'nodes' | 'edges'>;
+
+type VisNode = {
+  id: string;
+  label: string;
+  font: { face: string };
+  borderWidth: number;
+  shape?: string;
+  color?: string;
+};
+
+type VisEdge = {
+  id: string;
+  from: string;
+  to: string;
+  arrows: string;
+  width?: number;
+  color: { color?: string };
+  label?: string;
+  font: { size: number; align: string; strokeWidth: number; bold: boolean };
+};
+
+// The legacy script provides vis as a browser global.
+interface VisDataSet<T> {
+  get(): T[];
+}
+
+declare const vis: {
+  DataSet: new <T>(items: T[]) => VisDataSet<T>;
+  Network: new (
+    container: HTMLElement,
+    data: { nodes: VisDataSet<VisNode>; edges: VisDataSet<VisEdge> },
+    options: { layout: { hierarchical: { sortMethod: string; enabled: boolean } } }
+  ) => { destroy(): void };
+};
 
 /* eslint-disable @next/next/no-sync-scripts -- This legacy component requires the global before componentDidMount. */
 
-function wordWrap(inputStr, maxWidth) {
+function wordWrap(inputStr: string, maxWidth: number) {
   const newLineStr = '\n';
   let done = false;
   let res = '';
   let str = inputStr;
 
-  function testWhite(x) {
+  function testWhite(x: string) {
     const white = new RegExp(/^\s$/);
     return white.test(x.charAt(0));
   }
@@ -42,11 +76,9 @@ function wordWrap(inputStr, maxWidth) {
   return res + str;
 }
 
-class VisGraph extends React.Component {
-  constructor(props) {
-    super(props);
-    this.visRef = React.createRef();
-  }
+class VisGraph extends React.Component<VisGraphProps> {
+  private readonly visRef = React.createRef<HTMLDivElement>();
+  network?: InstanceType<typeof vis.Network>;
 
   componentDidMount() {
     if (!this.props.nodes) {
@@ -64,21 +96,19 @@ class VisGraph extends React.Component {
 
   renderNetwork() {
     const visNode = this.visRef.current;
-    const { vis } = /** @type {{ vis: any }} */ (/** @type {unknown} */ (window));
+    if (!visNode) return;
     const { nodes, edges } = this.props;
-    const nodesOut = [];
-    const edgesOut = [];
+    const nodesOut: VisNode[] = [];
+    const edgesOut: VisEdge[] = [];
 
-    /* eslint no-param-reassign: ["error", { "props": false }] */
     nodes.forEach((node) => {
-      const out = {};
-
-      out.label = wordWrap(node.name, 40);
-      out.id = node.id;
-      const { type } = node;
-      out.font = { face: 'HelsinkiGrotesk' };
-      out.borderWidth = 0;
-      switch (type) {
+      const out: VisNode = {
+        label: wordWrap(node.name, 40),
+        id: node.id,
+        font: { face: 'HelsinkiGrotesk' },
+        borderWidth: 0,
+      };
+      switch (node.type) {
         case 'action':
           out.shape = 'hexagon';
           out.color = '#009246';
@@ -107,12 +137,14 @@ class VisGraph extends React.Component {
       nodesOut.push(out);
     });
     edges.forEach((edge) => {
-      const out = {};
-
-      out.arrows = 'to';
-      out.id = edge.id;
-      out.from = edge.from;
-      out.to = edge.to;
+      const out: VisEdge = {
+        arrows: 'to',
+        id: edge.id,
+        from: edge.from,
+        to: edge.to,
+        color: {},
+        font: { size: 24, align: 'horizontal', strokeWidth: 4, bold: true },
+      };
 
       if (edge.confidence_level === 'high') {
         out.width = 4;
@@ -120,25 +152,17 @@ class VisGraph extends React.Component {
         out.width = 2;
       }
 
-      const color = {};
-      out.color = color;
-      out.font = {
-        size: 24,
-        align: 'horizontal',
-        strokeWidth: 4,
-        bold: true,
-      };
       switch (edge.effect_type) {
         case 'increases':
-          color.color = '#009246';
+          out.color.color = '#009246';
           out.label = '+';
           break;
         case 'decreases':
-          color.color = '#bd2719';
+          out.color.color = '#bd2719';
           out.label = '–';
           break;
         case 'part_of':
-          color.color = 'grey';
+          out.color.color = 'grey';
           break;
         default:
           break;
@@ -187,10 +211,5 @@ class VisGraph extends React.Component {
     );
   }
 }
-
-VisGraph.propTypes = {
-  edges: PropTypes.arrayOf(PropTypes.object).isRequired,
-  nodes: PropTypes.arrayOf(PropTypes.object).isRequired,
-};
 
 export default VisGraph;

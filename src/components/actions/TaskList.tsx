@@ -1,13 +1,12 @@
-import { Fragment, useId, useState, useSyncExternalStore } from 'react';
+import { Fragment, type ReactNode, useId, useState, useSyncExternalStore } from 'react';
 
 import Collapse from '@mui/material/Collapse';
-
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { PropTypes } from 'prop-types';
 
+import { type ActionDetailsQuery, ActionTaskState } from '@/common/__generated__/graphql';
 import dayjs from '@/common/dayjs';
 import Button from '@/components/common/Button';
 import Icon from '@/components/common/Icon';
@@ -210,14 +209,27 @@ const ListGroupItem = styled.li`
   }
 `;
 
+type TaskData = NonNullable<ActionDetailsQuery['action']>['tasks'][number];
+
+type TaskSection = {
+  field: string;
+  heading?: string | null;
+  highlightLateTasks?: boolean | null;
+};
+
+type TaskListProps = {
+  tasks: TaskData[];
+  sections?: (TaskSection | null)[] | null;
+};
+
 // The date a task is sorted and grouped by. Null for a continuous task without a due date.
-function getTaskDate(task) {
+function getTaskDate(task: TaskData) {
   return task.completedAt ?? task.dueAt ?? null;
 }
 
 // Due and completion dates are plain dates (YYYY-MM-DD), which parse as UTC
 // midnight; format them in UTC so they don't shift a day west of Greenwich
-function formatTaskDate(date, locale, dateFormat) {
+function formatTaskDate(date: string | null, locale: string, dateFormat?: string | null) {
   if (!date) return null;
   return new Date(date).toLocaleDateString(locale, {
     ...getDateFormat(dateFormat),
@@ -225,10 +237,10 @@ function formatTaskDate(date, locale, dateFormat) {
   });
 }
 
-const Task = (props) => {
+const Task = ({ task, late }: { task: TaskData; late: boolean }) => {
   const t = useTranslations();
   const locale = useLocale();
-  const { task, theme, late } = props;
+  const theme = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
   const toggle = () => setIsOpen(!isOpen);
@@ -242,15 +254,21 @@ const Task = (props) => {
   // Shown under the due date of a continuous task, or in its place when the task has none
   const continuousLabel = task.isContinuous ? t('action-continuous') : null;
 
-  let meta;
-  if (task.state === 'COMPLETED') {
+  let meta: {
+    icon: typeof Icon.Calendar;
+    color: string;
+    label: string;
+    date: string | null;
+    dateClassName?: string;
+  };
+  if (task.state === ActionTaskState.Completed) {
     meta = {
       icon: Icon.Check,
       color: theme.graphColors.green050,
       label: t('action-task-completed-on'),
       date: task.completedAt,
     };
-  } else if (task.state === 'CANCELLED') {
+  } else if (task.state === ActionTaskState.Cancelled) {
     meta = {
       icon: Icon.Times,
       color: theme.graphColors.grey050,
@@ -283,7 +301,7 @@ const Task = (props) => {
   const MetaIcon = meta.icon;
   const formattedDate = formatTaskDate(meta.date, locale, dateFormat);
   // Completed tasks show only when they were completed
-  const note = task.state === 'COMPLETED' ? null : continuousLabel;
+  const note = task.state === ActionTaskState.Completed ? null : continuousLabel;
 
   return (
     <TaskWrapper>
@@ -331,7 +349,7 @@ const Task = (props) => {
           </TaskAssignees>
         )}
         {/* Strip HTML tags to see if details field is actually empty */}
-        {task.details?.replace(/(<([^>]+)>)/gi, '').length > 0 && (
+        {task.details && task.details.replace(/(<([^>]+)>)/gi, '').length > 0 && (
           <>
             <ToggleButton
               variant="link"
@@ -355,70 +373,42 @@ const Task = (props) => {
   );
 };
 
-const taskShape = {
-  completedAt: PropTypes.string,
-  contactPersons: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.string.isRequired,
-      person: PropTypes.shape({
-        firstName: PropTypes.string,
-        lastName: PropTypes.string,
-        organization: PropTypes.shape({
-          name: PropTypes.string,
-        }),
-      }).isRequired,
-    })
-  ),
-  dateFormat: PropTypes.string,
-  details: PropTypes.string,
-  // Null only for a continuous task
-  dueAt: PropTypes.string,
-  id: PropTypes.string.isRequired,
-  isContinuous: PropTypes.bool,
-  name: PropTypes.string.isRequired,
-  responsibleParties: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.string.isRequired,
-      organization: PropTypes.shape({
-        name: PropTypes.string.isRequired,
-      }).isRequired,
-    })
-  ),
-  state: PropTypes.string.isRequired,
-};
-
-Task.propTypes = {
-  late: PropTypes.bool,
-  task: PropTypes.shape(taskShape).isRequired,
-  theme: PropTypes.shape({
-    graphColors: PropTypes.shape({
-      blue070: PropTypes.string.isRequired,
-      green050: PropTypes.string.isRequired,
-      grey050: PropTypes.string.isRequired,
-    }).isRequired,
-    taskStatusColors: PropTypes.shape({
-      late: PropTypes.string.isRequired,
-    }).isRequired,
-  }).isRequired,
-};
-
 // How each section of the task list shows its tasks, keyed by the task state the backend names
 // the section after.
-const SECTIONS = {
+type SectionConfig = {
+  state: ActionTaskState;
+  headingKey: string;
+  newestFirst: boolean;
+  highlightLateFrom?: string;
+};
+
+const SECTIONS: Record<string, SectionConfig> = {
   // Has no late-highlight setting of its own and follows the in-progress section's
   not_started: {
-    state: 'NOT_STARTED',
+    state: ActionTaskState.NotStarted,
     headingKey: 'action-tasks-todo',
     newestFirst: false,
     highlightLateFrom: 'in_progress',
   },
-  in_progress: { state: 'IN_PROGRESS', headingKey: 'action-tasks-doing', newestFirst: false },
-  completed: { state: 'COMPLETED', headingKey: 'action-tasks-done', newestFirst: true },
-  cancelled: { state: 'CANCELLED', headingKey: 'action-tasks-cancelled', newestFirst: true },
+  in_progress: {
+    state: ActionTaskState.InProgress,
+    headingKey: 'action-tasks-doing',
+    newestFirst: false,
+  },
+  completed: {
+    state: ActionTaskState.Completed,
+    headingKey: 'action-tasks-done',
+    newestFirst: true,
+  },
+  cancelled: {
+    state: ActionTaskState.Cancelled,
+    headingKey: 'action-tasks-cancelled',
+    newestFirst: true,
+  },
 };
 
 // The order the sections had before plan admins could choose it, for backends that don't send one.
-const DEFAULT_SECTIONS = [
+const DEFAULT_SECTIONS: TaskSection[] = [
   { field: 'not_started' },
   { field: 'in_progress' },
   { field: 'completed' },
@@ -426,23 +416,27 @@ const DEFAULT_SECTIONS = [
 
 // The sections to show, in order. Skips empty entries and the sections this version of the UI does
 // not know yet.
-function getSectionConfigs(sections) {
-  const entries = (sections ?? DEFAULT_SECTIONS).filter(
-    (section) => section && SECTIONS[section.field]
-  );
-  const highlightsLate = (field) =>
-    !!entries.find((section) => section.field === field)?.highlightLateTasks;
-  return entries.map((section) => ({
-    ...SECTIONS[section.field],
-    field: section.field,
-    heading: section.heading,
-    highlightLate: highlightsLate(SECTIONS[section.field].highlightLateFrom ?? section.field),
-  }));
+function getSectionConfigs(sections: TaskListProps['sections']) {
+  const entries = sections ?? DEFAULT_SECTIONS;
+  return entries.flatMap((section) => {
+    if (!section || !Object.hasOwn(SECTIONS, section.field)) return [];
+    const config = SECTIONS[section.field];
+    const highlightField = config.highlightLateFrom ?? section.field;
+    return [
+      {
+        ...config,
+        field: section.field,
+        heading: section.heading,
+        highlightLate: !!entries.find((entry) => entry?.field === highlightField)
+          ?.highlightLateTasks,
+      },
+    ];
+  });
 }
 
 // Whether any of the tasks is in a section that is shown, so that the tasks block can leave out its
 // heading when there is nothing to list under it.
-export function hasVisibleTasks(tasks, sections) {
+export function hasVisibleTasks(tasks: TaskData[], sections: TaskListProps['sections']) {
   const states = new Set(getSectionConfigs(sections).map((config) => config.state));
   return tasks.some((task) => states.has(task.state));
 }
@@ -452,8 +446,8 @@ const getToday = () => dayjs().format('YYYY-MM-DD');
 const getServerToday = () => null;
 
 // Notifies at each local midnight, so that tasks become late while the page stays open
-function subscribeToDate(onChange) {
-  let timeoutId;
+function subscribeToDate(onChange: () => void) {
+  let timeoutId: ReturnType<typeof setTimeout>;
   const schedule = () => {
     const untilMidnight = dayjs().add(1, 'day').startOf('day').diff(dayjs());
     timeoutId = setTimeout(() => {
@@ -465,7 +459,14 @@ function subscribeToDate(onChange) {
   return () => clearTimeout(timeoutId);
 }
 
-function TaskYearGroup(props) {
+type TaskYearGroupProps = {
+  label: number | string;
+  count: number;
+  defaultOpen: boolean;
+  children: ReactNode;
+};
+
+function TaskYearGroup(props: TaskYearGroupProps) {
   const { label, count, defaultOpen, children } = props;
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const panelId = useId();
@@ -488,17 +489,10 @@ function TaskYearGroup(props) {
   );
 }
 
-TaskYearGroup.propTypes = {
-  children: PropTypes.node.isRequired,
-  count: PropTypes.number.isRequired,
-  defaultOpen: PropTypes.bool.isRequired,
-  label: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
-};
-
 // Group the tasks by the year of their date, keeping their order. Tasks without a date get a group
 // of their own, with a null year.
-function groupTasksByYear(tasks) {
-  const groups = [];
+function groupTasksByYear(tasks: TaskData[]) {
+  const groups: { year: number | null; tasks: TaskData[] }[] = [];
   for (const task of tasks) {
     const date = getTaskDate(task);
     const year = date ? new Date(date).getUTCFullYear() : null;
@@ -509,19 +503,17 @@ function groupTasksByYear(tasks) {
   return groups;
 }
 
-function TaskList(props) {
-  const { tasks, sections } = props;
-  const theme = useTheme();
+function TaskList({ tasks, sections }: TaskListProps) {
   const t = useTranslations();
   const locale = useLocale();
   const { collapseLongListsBy } = TASK_LIST_SETTINGS;
 
   // Sort by date, breaking ties alphabetically whichever way the dates run. Tasks without a date
   // (continuous ones) come first, as ongoing work.
-  const compareTasks = (a, b, newestFirst) => {
+  const compareTasks = (a: TaskData, b: TaskData, newestFirst: boolean) => {
     const dateA = getTaskDate(a);
     const dateB = getTaskDate(b);
-    let byDate;
+    let byDate: number;
     if (!dateA || !dateB) byDate = (dateA ? 1 : 0) - (dateB ? 1 : 0);
     else {
       const diff = dayjs(dateA).diff(dayjs(dateB));
@@ -535,13 +527,13 @@ function TaskList(props) {
   // as late.
   const today = useSyncExternalStore(subscribeToDate, getToday, getServerToday);
   // A task without a due date is never late
-  const isLate = (task) =>
+  const isLate = (task: TaskData) =>
     today !== null && !!task.dueAt && dayjs(task.dueAt).isBefore(today, 'day');
 
-  const renderTasks = (sectionTasks, highlightLate) =>
+  const renderTasks = (sectionTasks: TaskData[], highlightLate: boolean) =>
     sectionTasks.map((item) => (
       <ListGroupItem key={item.id} className={`state--${item.state.toLowerCase()}`}>
-        <Task task={item} theme={theme} late={highlightLate && isLate(item)} />
+        <Task task={item} late={highlightLate && isLate(item)} />
       </ListGroupItem>
     ));
 
@@ -579,17 +571,5 @@ function TaskList(props) {
     </div>
   );
 }
-
-TaskList.propTypes = {
-  tasks: PropTypes.arrayOf(PropTypes.shape(taskShape)).isRequired,
-  sections: PropTypes.arrayOf(
-    // Stream field entries can be null
-    PropTypes.shape({
-      field: PropTypes.string.isRequired,
-      heading: PropTypes.string,
-      highlightLateTasks: PropTypes.bool,
-    })
-  ),
-};
 
 export default TaskList;

@@ -125,7 +125,7 @@ Cause (code): see F29. Tooltip content with a link, such as the one in `Indicato
 
 **F22. Skip link target can't take focus (9.2.4.1).** "Skip links are links at the start of a page that jump to parts of it. Their target is the id of another element on the same page. Important: the target must be focusable! If the target isn't, the jump works in a browser, but with a screen reader the focus lands on the element briefly and then jumps back to where it was. Keyboard focus must move with the jump. Set `tabindex="-1"` on the target, e.g. `<a href="#main">Skip to content</a> … <main id="main" tabindex="-1">`."
 
-Cause (code): `<main id="main">` in `(with-layout-elements)/layout.tsx` and in `AccessGate.tsx` has no `tabIndex={-1}`. The skip link is `SkipToContent.js`.
+Cause (code): `<main id="main">` in `(with-layout-elements)/layout.tsx` and in `AccessGate.tsx` has no `tabIndex={-1}`. The skip link is `SkipToContent.tsx`.
 
 **F23. Two adjacent links to the same page (9.2.4.3).** "The header has two adjacent links that go to the same place. Combine them into one link."
 

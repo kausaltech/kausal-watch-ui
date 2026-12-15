@@ -1,7 +1,6 @@
 import styled from '@emotion/styled';
 
 import { useTranslations } from 'next-intl';
-import PropTypes from 'prop-types';
 
 import DropDown from '@/components/common/DropDown';
 
@@ -22,14 +21,16 @@ const CompareTo = styled.div`
   flex: 0 1 220px;
 `;
 
-const IndicatorComparisonSelect = (props) => {
+type IndicatorComparisonSelectProps = {
+  handleChange: (value: string | undefined) => void;
+  currentValue?: string;
+  options: { id: string; name: string }[];
+  defaultOrg: { name: string };
+};
+
+const IndicatorComparisonSelect = (props: IndicatorComparisonSelectProps) => {
   const { handleChange, currentValue, options, defaultOrg } = props;
   const t = useTranslations();
-
-  const callback = (evt) => {
-    const value = evt.target.value;
-    handleChange(value === '' ? null : value);
-  };
 
   return (
     <CompareChooser>
@@ -49,7 +50,7 @@ const IndicatorComparisonSelect = (props) => {
           id="compare-select"
           name="compare-select"
           value={currentValue || ''}
-          onChange={callback}
+          onChange={(event) => handleChange(event.target.value || undefined)}
         >
           <option value="">-</option>
           {options.map((opt) => (
@@ -64,17 +65,3 @@ const IndicatorComparisonSelect = (props) => {
 };
 
 export default IndicatorComparisonSelect;
-
-IndicatorComparisonSelect.propTypes = {
-  handleChange: PropTypes.func.isRequired,
-  currentValue: PropTypes.string,
-  defaultOrg: PropTypes.shape({
-    name: PropTypes.string.isRequired,
-  }).isRequired,
-  options: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.string.isRequired,
-      name: PropTypes.string.isRequired,
-    })
-  ).isRequired,
-};

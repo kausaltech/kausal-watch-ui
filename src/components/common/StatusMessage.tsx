@@ -2,15 +2,19 @@ import Head from 'next/head';
 
 import styled from '@emotion/styled';
 
-import PropTypes from 'prop-types';
-
 import { Container } from '@/components/common/layout/LayoutGrid';
 
 const MessageText = styled.p`
   color: #888888;
 `;
 
-export default function StatusMessage({ message, noindex }) {
+export default function StatusMessage({
+  message,
+  noindex,
+}: {
+  message: string;
+  noindex?: boolean;
+}) {
   return (
     <div className="mb-5">
       <Head>
@@ -25,8 +29,3 @@ export default function StatusMessage({ message, noindex }) {
     </div>
   );
 }
-
-StatusMessage.propTypes = {
-  message: PropTypes.string.isRequired,
-  noindex: PropTypes.boolean,
-};

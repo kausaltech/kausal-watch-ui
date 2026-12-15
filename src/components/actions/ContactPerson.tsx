@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import Collapse from '@mui/material/Collapse';
-
 import { css, useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
@@ -210,8 +209,8 @@ type ContactPersonProps = {
     id: string;
     firstName: string;
     lastName: string;
-    avatarUrl?: string;
-    title?: string;
+    avatarUrl?: string | null;
+    title?: string | null;
     organization?: {
       name?: string;
     };

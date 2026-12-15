@@ -7,8 +7,8 @@ import { act, render, screen } from '@testing-library/react';
 
 import { initializeMuiTheme } from '@common/themes/mui-theme/theme';
 
+import { ActionTaskState } from '@/common/__generated__/graphql';
 import dayjs from '@/common/dayjs';
-
 import TaskList, { hasVisibleTasks } from '../TaskList';
 
 jest.mock('next-intl', () => ({
@@ -38,27 +38,59 @@ const theme = initializeMuiTheme(defaultThemeJson);
 const yesterday = dayjs().subtract(1, 'day').format('YYYY-MM-DD');
 const today = dayjs().format('YYYY-MM-DD');
 
-const tasks = [
-  { id: '1', name: 'Plan the route', state: 'NOT_STARTED', dueAt: yesterday },
-  { id: '2', name: 'Buy the bikes', state: 'IN_PROGRESS', dueAt: yesterday },
-  { id: '5', name: 'Train the staff', state: 'IN_PROGRESS', dueAt: today },
+type Task = ReactModule.ComponentProps<typeof TaskList>['tasks'][number];
+
+const taskDefaults = {
+  __typename: 'ActionTask',
+  dueAt: null,
+  completedAt: null,
+  dateFormat: null,
+  isContinuous: false,
+  details: null,
+  responsibleParties: [],
+  contactPersons: [],
+} satisfies Omit<Task, 'id' | 'name' | 'state'>;
+
+const tasks: Task[] = [
   {
+    ...taskDefaults,
+    id: '1',
+    name: 'Plan the route',
+    state: ActionTaskState.NotStarted,
+    dueAt: yesterday,
+  },
+  {
+    ...taskDefaults,
+    id: '2',
+    name: 'Buy the bikes',
+    state: ActionTaskState.InProgress,
+    dueAt: yesterday,
+  },
+  {
+    ...taskDefaults,
+    id: '5',
+    name: 'Train the staff',
+    state: ActionTaskState.InProgress,
+    dueAt: today,
+  },
+  {
+    ...taskDefaults,
     id: '3',
     name: 'Hire a coordinator',
-    state: 'COMPLETED',
+    state: ActionTaskState.Completed,
     dueAt: '2026-05-01',
     completedAt: '2026-05-10',
   },
-  { id: '4', name: 'Paint the lanes', state: 'CANCELLED', dueAt: '2026-04-01' },
+  {
+    ...taskDefaults,
+    id: '4',
+    name: 'Paint the lanes',
+    state: ActionTaskState.Cancelled,
+    dueAt: '2026-04-01',
+  },
 ];
 
-type Section = {
-  field: string;
-  heading?: string | null;
-  highlightLateTasks?: boolean | null;
-} | null;
-
-function sectionHeadings(sections?: Section[]) {
+function sectionHeadings(sections?: ReactModule.ComponentProps<typeof TaskList>['sections']) {
   render(
     <ThemeProvider theme={theme}>
       <TaskList tasks={tasks} sections={sections} />
@@ -149,7 +181,13 @@ describe('TaskList', () => {
     jest.useFakeTimers({ now: new Date(2026, 9, 30, 23, 59) });
     try {
       const dueToday = [
-        { id: '1', name: 'Buy the bikes', state: 'IN_PROGRESS', dueAt: '2026-10-30' },
+        {
+          ...taskDefaults,
+          id: '1',
+          name: 'Buy the bikes',
+          state: ActionTaskState.InProgress,
+          dueAt: '2026-10-30',
+        },
       ];
       render(
         <ThemeProvider theme={theme}>
@@ -180,13 +218,14 @@ describe('TaskList', () => {
 
   describe('continuous tasks', () => {
     const continuous = {
+      ...taskDefaults,
       id: '6',
       name: 'Run the summer lunches',
-      state: 'IN_PROGRESS',
+      state: ActionTaskState.InProgress,
       isContinuous: true,
     };
 
-    function renderSection(sectionTasks: object[], field = 'in_progress') {
+    function renderSection(sectionTasks: Task[], field = 'in_progress') {
       render(
         <ThemeProvider theme={theme}>
           <TaskList tasks={sectionTasks} sections={[{ field, highlightLateTasks: true }]} />
@@ -212,13 +251,14 @@ describe('TaskList', () => {
         .map((button) => button.textContent)
         .filter((text) => text?.endsWith(')'));
 
-    const datedTasks = (state: string) =>
+    const datedTasks = (state: ActionTaskState) =>
       Array.from({ length: 12 }, (_, i) => ({
+        ...taskDefaults,
         id: `d${i}`,
         name: `Task ${i}`,
         state,
         dueAt: `${2025 + (i % 2)}-06-01`,
-        completedAt: state === 'COMPLETED' ? `${2025 + (i % 2)}-06-01` : undefined,
+        completedAt: state === ActionTaskState.Completed ? `${2025 + (i % 2)}-06-01` : null,
       }));
 
     it('shows the continuous label instead of a date and is never late', () => {
@@ -240,7 +280,7 @@ describe('TaskList', () => {
     });
 
     it('shows the label for a cancelled task without a due date', () => {
-      renderSection([{ ...continuous, state: 'CANCELLED' }], 'cancelled');
+      renderSection([{ ...continuous, state: ActionTaskState.Cancelled }], 'cancelled');
       expect(taskMeta('Run the summer lunches')).toEqual({
         iconTitle: 'action-task-cancelled',
         text: 'action-continuous',
@@ -249,7 +289,7 @@ describe('TaskList', () => {
 
     it('shows only the completion date for a completed continuous task', () => {
       renderSection(
-        [{ ...continuous, state: 'COMPLETED', completedAt: '2000-06-15' }],
+        [{ ...continuous, state: ActionTaskState.Completed, completedAt: '2000-06-15' }],
         'completed'
       );
       const meta = taskMeta('Run the summer lunches');
@@ -260,7 +300,13 @@ describe('TaskList', () => {
 
     it('lists tasks without a due date first, by name', () => {
       renderSection([
-        { id: '1', name: 'Buy the bikes', state: 'IN_PROGRESS', dueAt: yesterday },
+        {
+          ...taskDefaults,
+          id: '1',
+          name: 'Buy the bikes',
+          state: ActionTaskState.InProgress,
+          dueAt: yesterday,
+        },
         { ...continuous, id: '7', name: 'Water the trees' },
         continuous,
       ]);
@@ -268,12 +314,24 @@ describe('TaskList', () => {
     });
 
     it('lists tasks without a due date first in a newest-first section too', () => {
-      const cancelled = { ...continuous, state: 'CANCELLED' };
+      const cancelled = { ...continuous, state: ActionTaskState.Cancelled };
       renderSection(
         [
-          { id: '1', name: 'Old task', state: 'CANCELLED', dueAt: '2024-01-01' },
+          {
+            ...taskDefaults,
+            id: '1',
+            name: 'Old task',
+            state: ActionTaskState.Cancelled,
+            dueAt: '2024-01-01',
+          },
           { ...cancelled, id: '7', name: 'Water the trees' },
-          { id: '2', name: 'New task', state: 'CANCELLED', dueAt: '2025-01-01' },
+          {
+            ...taskDefaults,
+            id: '2',
+            name: 'New task',
+            state: ActionTaskState.Cancelled,
+            dueAt: '2025-01-01',
+          },
           cancelled,
         ],
         'cancelled'
@@ -287,13 +345,16 @@ describe('TaskList', () => {
     });
 
     it('puts tasks without a due date in their own group before the years', () => {
-      renderSection([...datedTasks('IN_PROGRESS'), continuous]);
+      renderSection([...datedTasks(ActionTaskState.InProgress), continuous]);
       expect(groupToggles()).toEqual(['action-continuous (1)', '2025 (6)', '2026 (6)']);
     });
 
     it('puts the group of tasks without a due date first in a newest-first section', () => {
       renderSection(
-        [...datedTasks('CANCELLED'), { ...continuous, state: 'CANCELLED' }],
+        [
+          ...datedTasks(ActionTaskState.Cancelled),
+          { ...continuous, state: ActionTaskState.Cancelled },
+        ],
         'cancelled'
       );
       expect(groupToggles()).toEqual(['action-continuous (1)', '2026 (6)', '2025 (6)']);
@@ -314,7 +375,7 @@ describe('hasVisibleTasks', () => {
 
   /* Otherwise the tasks block would show its heading with nothing under it. */
   it('is false when all tasks are in sections that are not shown', () => {
-    const cancelledOnly = tasks.filter((task) => task.state === 'CANCELLED');
+    const cancelledOnly = tasks.filter((task) => task.state === ActionTaskState.Cancelled);
     expect(hasVisibleTasks(cancelledOnly, undefined)).toBe(false);
     expect(hasVisibleTasks(tasks, [null, { field: 'archived' }])).toBe(false);
     expect(hasVisibleTasks([], undefined)).toBe(false);

@@ -1,13 +1,10 @@
 import { useState } from 'react';
 
 import ClickAwayListener from '@mui/material/ClickAwayListener';
-
 import styled from '@emotion/styled';
 
-import PropTypes from 'prop-types';
-
+import type { CategoryFragment } from '@/common/__generated__/graphql';
 import Tooltip from '@/components/common/Tooltip';
-
 import Icon from '../common/Icon';
 
 const IconContainer = styled.button`
@@ -19,13 +16,19 @@ const IconContainer = styled.button`
   line-height: 0;
 `;
 
-const EmissionScopeIcon = (props) => {
+type EmissionScopeIconProps = {
+  category: Pick<CategoryFragment, 'id' | 'identifier' | 'name' | 'leadParagraph'>;
+  color: string;
+  size?: string;
+};
+
+const EmissionScopeIcon = (props: EmissionScopeIconProps) => {
   const { category, color, size } = props;
   const { id, identifier, name, leadParagraph } = category;
   const iconId = `em-sc-${id}`;
   const [tooltipOpen, setTooltipOpen] = useState(false);
 
-  function mapIcon(scope) {
+  function mapIcon(scope: string) {
     // TODO: move scope -> icon mapping somewhere else
     // TODO: use (create) more fitting icons
     switch (scope) {
@@ -71,17 +74,6 @@ const EmissionScopeIcon = (props) => {
       </Tooltip>
     </ClickAwayListener>
   );
-};
-
-EmissionScopeIcon.propTypes = {
-  category: PropTypes.shape({
-    id: PropTypes.string.isRequired,
-    identifier: PropTypes.string.isRequired,
-    leadParagraph: PropTypes.string,
-    name: PropTypes.string.isRequired,
-  }).isRequired,
-  color: PropTypes.string.isRequired,
-  size: PropTypes.string,
 };
 
 export default EmissionScopeIcon;
