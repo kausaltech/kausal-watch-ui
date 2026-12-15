@@ -58,7 +58,7 @@ jobs:
       run:
         working-directory: ./e2e-tests
     container:
-      image: harbor.kausal.tech/library/playwright:v1.62.0
+      image: harbor.kausal.tech/library/playwright:v1.66.0
     env:
       TEST_PLAN_IDENTIFIERS: ${{ inputs.instance_identifiers }}
       WATCH_BACKEND_URL: ${{ inputs.backend_base_url }}
