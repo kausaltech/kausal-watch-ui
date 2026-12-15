@@ -1,6 +1,7 @@
-import type { StorybookConfig } from '@storybook/nextjs-vite';
 import { promises as fs } from 'fs';
 import path from 'path';
+
+import type { StorybookConfig } from '@storybook/nextjs-vite';
 
 import { loadThemes } from './themes.ts';
 
@@ -70,13 +71,6 @@ const config: StorybookConfig = {
               'global-builtin',
               'color-4-api',
             ],
-          },
-        },
-      },
-      optimizeDeps: {
-        esbuildOptions: {
-          loader: {
-            '.js': 'jsx',
           },
         },
       },
