@@ -123,6 +123,7 @@ const YearRangeSelector = (props) => {
         {buttonLabel}
       </StyledButton>
       <Popover
+        disableScrollLock
         open={popoverOpen}
         anchorEl={anchorEl}
         onClose={handleClose}
