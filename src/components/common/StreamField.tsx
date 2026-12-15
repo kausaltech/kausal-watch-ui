@@ -532,7 +532,7 @@ function StreamFieldBlock(props: StreamFieldBlockProps) {
       if (category) {
         categories = category.children;
       } else if (categoryType) {
-        categories = categoryType.categories.filter((cat) => cat.parent == null);
+        categories = categoryType.categories;
       } else if (pageCategory) {
         categories = pageCategory.children;
       }

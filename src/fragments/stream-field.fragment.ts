@@ -2,7 +2,7 @@ import { gql } from '@apollo/client';
 
 import images from '@/common/images';
 
-import { CATEGORY_FRAGMENT, RECURSIVE_CATEGORY_FRAGMENT } from './category.fragment';
+import { RECURSIVE_CATEGORY_FRAGMENT } from './category.fragment';
 import { DASHBOARD_INDICATOR_BLOCK_FRAGMENT } from './dashboard-indicator-block.fragment';
 
 export const STREAM_FIELD_FRAGMENT = gql`
@@ -109,15 +109,14 @@ export const STREAM_FIELD_FRAGMENT = gql`
       lead
       categoryType: categoryType {
         id
-        hideCategoryIdentifiers
-        categories {
-          ...CategoryRecursive
+        categories(onlyRoot: true) {
+          ...CategoryListCard
         }
       }
       category {
         id
         children {
-          ...Category
+          ...CategoryListCard
         }
       }
     }
@@ -317,9 +316,34 @@ export const STREAM_FIELD_FRAGMENT = gql`
       ...DashboardIndicatorBlock
     }
   }
+
+  fragment CategoryListCard on Category {
+    id
+    identifier
+    name
+    leadParagraph
+    color
+    image {
+      ...CardImage
+    }
+    iconImage {
+      id
+      rendition(size: "400x400", crop: false) {
+        id
+        src
+      }
+    }
+    categoryPage {
+      urlPath
+      live
+    }
+    type {
+      id
+      hideCategoryIdentifiers
+    }
+  }
   ${images.fragments.heroImage}
   ${images.fragments.cardImage}
-  ${CATEGORY_FRAGMENT}
   ${RECURSIVE_CATEGORY_FRAGMENT}
   ${DASHBOARD_INDICATOR_BLOCK_FRAGMENT}
 `;

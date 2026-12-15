@@ -3188,11 +3188,21 @@ export type StreamFieldFragment_CardListBlock_cards = { __typename: 'CardBlock',
 
 export type StreamFieldFragment_CartographyVisualisationBlock_account = { __typename: 'CartographyProviderCredentials', provider: CartographyProviderCredentialsProvider, account: string, publicAccessToken: string };
 
-export type StreamFieldFragment_CategoryListBlock_categoryType_categories = { __typename: 'Category', id: string, identifier: string, name: string, leadParagraph: string, order: number, kausalPathsNodeUuid: string, color: string, iconSvgUrl: string | null, helpText: string, level: ActionListQuery_planActions_categories_level | null, image: ActionListQuery_planActions_categories_image | null, indicators: Array<ActionListQuery_planActions_categories_indicators>, indicatorRelationships: Array<ActionListQuery_planActions_categories_indicatorRelationships>, iconImage: ActionListQuery_planActions_categories_iconImage | null, categoryPage: ActionListQuery_planActions_categories_categoryPage | null, type: ActionListQuery_planActions_categories_type, attributes: Array<ActionListQuery_planActions_categories_attributes>, parent: ActionListQuery_planActions_categories_parent | null };
+export type StreamFieldFragment_CategoryListBlock_categoryType_categories_image = { __typename: 'Image', id: string, title: string, altText: string, imageCredit: string, width: number, height: number, focalPointX: number | null, focalPointY: number | null, focalPointWidth: number | null, focalPointHeight: number | null, small: CardImageFragment_small | null, large: CardImageFragment_large | null, rendition: CardImageFragment_rendition | null };
 
-export type StreamFieldFragment_CategoryListBlock_categoryType = { __typename: 'CategoryType', id: string, hideCategoryIdentifiers: boolean, categories: Array<StreamFieldFragment_CategoryListBlock_categoryType_categories> };
+export type StreamFieldFragment_CategoryListBlock_categoryType_categories_iconImage_rendition = { __typename: 'ImageRendition', id: string, src: string };
 
-export type StreamFieldFragment_CategoryListBlock_category_children = { __typename: 'Category', id: string, identifier: string, name: string, leadParagraph: string, order: number, kausalPathsNodeUuid: string, color: string, iconSvgUrl: string | null, helpText: string, level: ActionListQuery_planActions_categories_level | null, image: ActionListQuery_planActions_categories_image | null, indicators: Array<ActionListQuery_planActions_categories_indicators>, indicatorRelationships: Array<ActionListQuery_planActions_categories_indicatorRelationships>, iconImage: ActionListQuery_planActions_categories_iconImage | null, categoryPage: ActionListQuery_planActions_categories_categoryPage | null, type: ActionListQuery_planActions_categories_type, attributes: Array<ActionListQuery_planActions_categories_attributes> };
+export type StreamFieldFragment_CategoryListBlock_categoryType_categories_iconImage = { __typename: 'Image', id: string, rendition: StreamFieldFragment_CategoryListBlock_categoryType_categories_iconImage_rendition | null };
+
+export type StreamFieldFragment_CategoryListBlock_categoryType_categories_categoryPage = { __typename: 'CategoryPage', urlPath: string, live: boolean };
+
+export type StreamFieldFragment_CategoryListBlock_categoryType_categories_type = { __typename: 'CategoryType', id: string, hideCategoryIdentifiers: boolean };
+
+export type StreamFieldFragment_CategoryListBlock_categoryType_categories = { __typename: 'Category', id: string, identifier: string, name: string, leadParagraph: string, color: string, image: StreamFieldFragment_CategoryListBlock_categoryType_categories_image | null, iconImage: StreamFieldFragment_CategoryListBlock_categoryType_categories_iconImage | null, categoryPage: StreamFieldFragment_CategoryListBlock_categoryType_categories_categoryPage | null, type: StreamFieldFragment_CategoryListBlock_categoryType_categories_type };
+
+export type StreamFieldFragment_CategoryListBlock_categoryType = { __typename: 'CategoryType', id: string, categories: Array<StreamFieldFragment_CategoryListBlock_categoryType_categories> };
+
+export type StreamFieldFragment_CategoryListBlock_category_children = { __typename: 'Category', id: string, identifier: string, name: string, leadParagraph: string, color: string, image: StreamFieldFragment_CategoryListBlock_categoryType_categories_image | null, iconImage: StreamFieldFragment_CategoryListBlock_categoryType_categories_iconImage | null, categoryPage: StreamFieldFragment_CategoryListBlock_categoryType_categories_categoryPage | null, type: StreamFieldFragment_CategoryListBlock_categoryType_categories_type };
 
 export type StreamFieldFragment_CategoryListBlock_category = { __typename: 'Category', id: string, children: Array<StreamFieldFragment_CategoryListBlock_category_children> };
 
@@ -4974,6 +4984,8 @@ export type StreamFieldFragment =
   | StreamField_UrlBlock_Fragment
   | StreamField_UpdatedAtColumnBlock_Fragment
 ;
+
+export type CategoryListCardFragment = { __typename: 'Category', id: string, identifier: string, name: string, leadParagraph: string, color: string, image: StreamFieldFragment_CategoryListBlock_categoryType_categories_image | null, iconImage: StreamFieldFragment_CategoryListBlock_categoryType_categories_iconImage | null, categoryPage: StreamFieldFragment_CategoryListBlock_categoryType_categories_categoryPage | null, type: StreamFieldFragment_CategoryListBlock_categoryType_categories_type };
 
 export type AccountMenuQuery_me = { __typename: 'User', id: string, email: string, canAccessAdmin: boolean };
 
