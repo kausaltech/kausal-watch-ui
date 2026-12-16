@@ -3,7 +3,6 @@ import { screen } from '@testing-library/react';
 import type { PlanContextFragment } from '@/common/__generated__/graphql';
 import type { TFunction } from '@/common/i18n';
 import { render } from '@/tests/test-utils';
-
 import { COLUMN_CONFIG } from '../dashboard.constants';
 import type { ActionListAction, ColumnConfig } from '../dashboard.types';
 
@@ -76,5 +75,52 @@ describe('FieldColumnBlock cell', () => {
     render(<>{cell}</>);
 
     expect(screen.getByText('Ongoing')).toBeInTheDocument();
+  });
+
+  it('renders the categories of a category choice attribute', () => {
+    const attributeType = {
+      ...COLUMN_ATTRIBUTE_TYPE,
+      id: '2',
+      identifier: 'field-of-action',
+      name: 'Field of action',
+      format: 'CATEGORY_CHOICE',
+      choiceOptions: [],
+    };
+    const categoryAction = {
+      id: '101',
+      attributes: [
+        {
+          __typename: 'AttributeCategoryChoice' as const,
+          id: '1001',
+          type: attributeType,
+          categories: [
+            {
+              __typename: 'Category' as const,
+              id: '20',
+              identifier: '1',
+              name: 'Heating networks',
+              helpText: '',
+              color: null,
+              iconSvgUrl: null,
+              iconImage: null,
+              type: { __typename: 'CategoryType' as const, id: '5', hideCategoryIdentifiers: true },
+              parent: null,
+            },
+          ],
+        },
+      ],
+    } as unknown as ActionListAction;
+
+    const cell = COLUMN_CONFIG.FieldColumnBlock.renderCell(
+      t,
+      categoryAction,
+      plan,
+      undefined,
+      attributeType as unknown as ColumnConfig['attributeType']
+    );
+
+    render(<>{cell}</>);
+
+    expect(screen.getByText('Heating networks')).toBeInTheDocument();
   });
 });

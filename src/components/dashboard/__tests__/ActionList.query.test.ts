@@ -33,4 +33,22 @@ describe('DashboardActionList query', () => {
       }
     }
   });
+
+  it('fetches the categories of category choice attributes for the table columns', () => {
+    const categoryFields: string[] = [];
+    visit(GET_ACTION_LIST, {
+      InlineFragment(node) {
+        if (node.typeCondition?.name.value !== 'AttributeCategoryChoice') return;
+        visit(node, {
+          Field(field) {
+            categoryFields.push(field.name.value);
+          },
+        });
+      },
+    });
+
+    expect(categoryFields).toEqual(
+      expect.arrayContaining(['categories', 'name', 'type', 'hideCategoryIdentifiers'])
+    );
+  });
 });
