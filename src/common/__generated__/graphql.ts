@@ -766,13 +766,27 @@ export type ActionFragment_schedule = { __typename: 'ActionSchedule', id: string
 
 export type ActionFragment_impact = { __typename: 'ActionImpact', id: string, identifier: string };
 
+export type ActionFragment_attributes_categories_iconImage_rendition = { __typename: 'ImageRendition', id: string, src: string };
+
+export type ActionFragment_attributes_categories_iconImage = { __typename: 'Image', id: string, rendition: ActionFragment_attributes_categories_iconImage_rendition | null };
+
+export type ActionFragment_attributes_categories_type = { __typename: 'CategoryType', id: string, hideCategoryIdentifiers: boolean };
+
+export type ActionFragment_attributes_categories_parent_iconImage_rendition = { __typename: 'ImageRendition', id: string, src: string };
+
+export type ActionFragment_attributes_categories_parent_iconImage = { __typename: 'Image', id: string, rendition: ActionFragment_attributes_categories_parent_iconImage_rendition | null };
+
+export type ActionFragment_attributes_categories_parent = { __typename: 'Category', id: string, color: string, iconSvgUrl: string | null, iconImage: ActionFragment_attributes_categories_parent_iconImage | null };
+
+export type ActionFragment_attributes_categories = { __typename: 'Category', id: string, identifier: string, name: string, helpText: string, color: string, iconSvgUrl: string | null, iconImage: ActionFragment_attributes_categories_iconImage | null, type: ActionFragment_attributes_categories_type, parent: ActionFragment_attributes_categories_parent | null };
+
 export type ActionFragment_attributes_type_unit = { __typename: 'Unit', id: string, name: string, shortName: string | null };
 
 export type ActionFragment_attributes_type = { __typename: 'AttributeType', id: string, identifier: string, name: string, format: AttributeTypeFormat, unit: ActionFragment_attributes_type_unit | null };
 
 export type ActionFragment_attributes_AttributeChoice_choice = { __typename: 'AttributeTypeChoiceOption', id: string, name: string };
 
-export type ActionFragment_attributes_AttributeCategoryChoice = { __typename: 'AttributeCategoryChoice', id: string, type: ActionFragment_attributes_type };
+export type ActionFragment_attributes_AttributeCategoryChoice = { __typename: 'AttributeCategoryChoice', id: string, categories: Array<ActionFragment_attributes_categories>, type: ActionFragment_attributes_type };
 
 export type ActionFragment_attributes_AttributeChoice = { __typename: 'AttributeChoice', text: string | null, id: string, choice: ActionFragment_attributes_AttributeChoice_choice | null, type: ActionFragment_attributes_type };
 

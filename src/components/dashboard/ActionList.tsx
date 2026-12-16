@@ -318,6 +318,39 @@ const actionFragment = gql`
       ... on AttributeNumericValue {
         numericValue: value
       }
+      ... on AttributeCategoryChoice {
+        categories {
+          id
+          identifier
+          name
+          helpText
+          color
+          iconSvgUrl
+          iconImage {
+            id
+            rendition(size: "400x400", crop: false) {
+              id
+              src
+            }
+          }
+          type {
+            id
+            hideCategoryIdentifiers
+          }
+          parent {
+            id
+            color
+            iconSvgUrl
+            iconImage {
+              id
+              rendition(size: "400x400", crop: false) {
+                id
+                src
+              }
+            }
+          }
+        }
+      }
     }
     responsibleParties {
       id
