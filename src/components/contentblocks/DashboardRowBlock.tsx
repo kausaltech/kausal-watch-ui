@@ -127,6 +127,11 @@ const StyledLink = styled(IndicatorLink)`
   }
 `;
 
+/* RichText strips the bottom margin of its last element, so space the help text from the chart */
+const HelpText = styled(RichText)`
+  margin-bottom: ${({ theme }) => theme.spaces.s100};
+`;
+
 function getBlockComponent(block: DashboardBlock) {
   switch (block.__typename) {
     case 'DashboardHeaderBlock':
@@ -154,7 +159,7 @@ const DashboardCardContents = ({ block }: { block: DashboardBlock }) => {
   return (
     <>
       {!!title && <h2>{title}</h2>}
-      {!!helpText && <p>{helpText}</p>}
+      {!!helpText && <HelpText html={helpText} />}
       {component}
     </>
   );
