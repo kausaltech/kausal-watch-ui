@@ -254,7 +254,6 @@ export const MOCK_PLAN: PlanContextFragment = {
     creativeCommonsLicense: 'CC BY 4.0 (except photography)',
     ownerUrl: 'https://kausal.tech',
     ownerName: 'Kausal Ltd',
-    actionTerm: 'ACTION',
     actionTaskTerm: 'TASK',
     organizationTerm: 'ORGANIZATION',
     sitewideAnnouncement: null,

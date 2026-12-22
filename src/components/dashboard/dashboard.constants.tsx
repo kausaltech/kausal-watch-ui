@@ -6,7 +6,6 @@ import { ActionLink } from '@/common/links';
 import { PlanTermConcept, createTermTranslator } from '@/common/terms';
 import ActionAttribute from '@/components/common/ActionAttribute';
 import Icon from '@/components/common/Icon';
-
 import PlanChip from '../plans/PlanChip';
 import {
   AttributeTooltipContent,
@@ -75,11 +74,7 @@ export const COLUMN_CONFIG: { [key in ColumnBlock]: Column } = {
   // TODO: Add tooltip?
   StatusColumnBlock: {
     renderHeader: (t, _, label) => label || t('status'),
-    // "Merged with ..." names the action merged into, which may be in another plan than the row's
-    // action: like before plan terms, the table plan's preset selects the wording
-    renderCell: (_, action, plan) => (
-      <StatusCell action={action} plan={plan} presets={plan.generalContent} />
-    ),
+    renderCell: (_, action, plan) => <StatusCell action={action} plan={plan} />,
   },
 
   IdentifierColumnBlock: {

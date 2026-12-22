@@ -10,7 +10,6 @@ import { transientOptions } from '@common/themes/styles/styled';
 import { type PlanContextFragment } from '@/common/__generated__/graphql';
 import { actionStatusOrder } from '@/common/data/actions';
 import { useTermTranslations } from '@/common/hooks/use-term-translations';
-import { PlanTermConcept } from '@/common/terms';
 import Button from '@/components/common/Button';
 import Icon from '@/components/common/Icon';
 import Table from '@/components/common/Table';
@@ -21,7 +20,6 @@ import {
 } from '@/components/common/stickyTableStyles';
 import ActionTableRow from '@/components/dashboard/ActionTableRow';
 import { usePlan } from '@/context/plan';
-
 import ActionStatusExport from './ActionStatusExport';
 import { COLUMN_CONFIG } from './dashboard.constants';
 import {
@@ -238,7 +236,8 @@ const ActionStatusTable = (props: Props) => {
     hasRelatedPlans = false,
   } = props;
   // `plan` may be another plan than the current one (a tab of the organization page), which has
-  // no term forms: the table uses the current plan's forms and `plan`'s presets
+  // no term forms: the table uses the current plan's forms, and `plan`'s presets for the messages that
+  // still have preset variants (tasks, indicators, organizations)
   const currentPlan = usePlan();
   const headerPlan = { ...plan, terms: currentPlan.terms };
 
@@ -299,7 +298,7 @@ const ActionStatusTable = (props: Props) => {
 
   const t = useTranslations();
 
-  const tAction = useTermTranslations(PlanTermConcept.Action, plan.generalContent);
+  const tAction = useTermTranslations();
 
   /**
    * All columns except action identifier are controlled by the column configuration

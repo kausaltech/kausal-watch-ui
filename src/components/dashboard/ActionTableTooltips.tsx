@@ -12,7 +12,6 @@ import { PhaseTimeline } from '@/components/actions/PhaseTimeline';
 import ActionAttribute from '@/components/common/ActionAttribute';
 import Icon from '@/components/common/Icon';
 import PlanChip from '@/components/plans/PlanChip';
-
 import { getTaskCounts } from './cells/TasksStatusCell';
 import { type ActionListAction, type ActionListPlan, type ColumnConfig } from './dashboard.types';
 import { getActionPlanImage } from './dashboard.utils';
@@ -116,7 +115,7 @@ const StyledPhaseTimelineContainer = styled.div`
 
 export const ImplementationPhaseTooltipContent = ({ action, plan }: TooltipWithPlanProps) => {
   const t = useTranslations();
-  const tAction = useTermTranslations(PlanTermConcept.Action, plan?.generalContent);
+  const tAction = useTermTranslations();
   const theme = useTheme();
 
   const activePhase = action.implementationPhase;

@@ -275,16 +275,6 @@ export enum SiteGeneralContentActionTaskTerm {
 }
 
 /** An enumeration. */
-export enum SiteGeneralContentActionTerm {
-  /** Action */
-  Action = 'ACTION',
-  /** Case study */
-  CaseStudy = 'CASE_STUDY',
-  /** Strategy */
-  Strategy = 'STRATEGY'
-}
-
-/** An enumeration. */
 export enum SiteGeneralContentIndicatorTerm {
   /** Indicator */
   Indicator = 'INDICATOR',
@@ -750,7 +740,7 @@ export type RelatedPlanFragment_image_rendition = { __typename: 'ImageRendition'
 
 export type RelatedPlanFragment_image = { __typename: 'Image', id: string, rendition: RelatedPlanFragment_image_rendition | null };
 
-export type RelatedPlanFragment_generalContent = { __typename: 'SiteGeneralContent', id: string, actionTerm: SiteGeneralContentActionTerm, actionTaskTerm: SiteGeneralContentActionTaskTerm, organizationTerm: SiteGeneralContentOrganizationTerm };
+export type RelatedPlanFragment_generalContent = { __typename: 'SiteGeneralContent', id: string, actionTaskTerm: SiteGeneralContentActionTaskTerm, organizationTerm: SiteGeneralContentOrganizationTerm };
 
 export type RelatedPlanFragment_actionImplementationPhases = { __typename: 'ActionImplementationPhase', id: string, identifier: string, name: string, order: number, color: string };
 
@@ -6752,9 +6742,7 @@ export type ActionDetailsQuery_plan_actionListPage = { __typename: 'ActionListPa
 
 export type ActionDetailsQuery_plan_actionAttributeTypes = { __typename: 'AttributeType', id: string, format: AttributeTypeFormat, name: string, identifier: string, helpText: string, showChoiceNames: boolean, hasZeroOption: boolean, choiceOptions: Array<CategoryAttributeTypesQuery_plan_categoryTypes_attributeTypes_choiceOptions>, unit: CategoryAttributeTypesQuery_plan_categoryTypes_attributeTypes_unit | null };
 
-export type ActionDetailsQuery_plan_generalContent = { __typename: 'SiteGeneralContent', id: string, actionTerm: SiteGeneralContentActionTerm };
-
-export type ActionDetailsQuery_plan = { __typename: 'Plan', id: string, actionListPage: ActionDetailsQuery_plan_actionListPage | null, actionAttributeTypes: Array<ActionDetailsQuery_plan_actionAttributeTypes>, generalContent: ActionDetailsQuery_plan_generalContent };
+export type ActionDetailsQuery_plan = { __typename: 'Plan', id: string, actionListPage: ActionDetailsQuery_plan_actionListPage | null, actionAttributeTypes: Array<ActionDetailsQuery_plan_actionAttributeTypes> };
 
 export type ActionDetailsQuery = { __typename: 'Query', action: ActionDetailsQuery_action | null, plan: ActionDetailsQuery_plan | null };
 
@@ -8352,7 +8340,7 @@ export type PlanContextQuery_plan_impactGroups = { __typename: 'ImpactGroup', id
 
 export type PlanContextQuery_plan_primaryOrgs = { __typename: 'Organization', id: string };
 
-export type PlanContextQuery_plan_generalContent = { __typename: 'SiteGeneralContent', id: string, siteTitle: string, siteDescription: string, officialNameDescription: string, copyrightText: string, creativeCommonsLicense: string, ownerUrl: string, ownerName: string, actionTerm: SiteGeneralContentActionTerm, actionTaskTerm: SiteGeneralContentActionTaskTerm, indicatorTerm: SiteGeneralContentIndicatorTerm, organizationTerm: SiteGeneralContentOrganizationTerm, sitewideAnnouncement: string | null };
+export type PlanContextQuery_plan_generalContent = { __typename: 'SiteGeneralContent', id: string, siteTitle: string, siteDescription: string, officialNameDescription: string, copyrightText: string, creativeCommonsLicense: string, ownerUrl: string, ownerName: string, actionTaskTerm: SiteGeneralContentActionTaskTerm, indicatorTerm: SiteGeneralContentIndicatorTerm, organizationTerm: SiteGeneralContentOrganizationTerm, sitewideAnnouncement: string | null };
 
 export type PlanContextQuery_plan_mainMenu_items_PageMenuItem_page_AccessibilityStatementPage = { __typename: 'AccessibilityStatementPage', id: string | null, title: string, urlPath: string, slug: string };
 

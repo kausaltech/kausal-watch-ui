@@ -62,12 +62,12 @@ export interface ActionListPlan {
   shortName?: string | null;
   viewUrl?: string | null;
   /* A plan may be either the plan context plan or a related plan; the latter
-   * only fetches the action, task and organization presets, and no term forms
+   * only fetches the task and organization presets, and no term forms
    * (they are only fetched with the plan context, see `src/common/terms.ts`). */
   terms?: TermSource['terms'];
   generalContent: Pick<
     PlanContextFragment['generalContent'],
-    'actionTerm' | 'actionTaskTerm' | 'organizationTerm'
+    'actionTaskTerm' | 'organizationTerm'
   > &
     Partial<Pick<PlanContextFragment['generalContent'], 'indicatorTerm'>>;
   image?: {

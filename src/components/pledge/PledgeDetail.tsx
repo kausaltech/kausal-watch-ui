@@ -13,6 +13,7 @@ import { transientOptions } from '@common/themes/styles/styled';
 
 import type { PledgeQuery } from '@/common/__generated__/graphql';
 import { useHydrated } from '@/common/hooks/use-hydrated';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import { usePrependPlanAndLocale } from '@/common/links';
 import { actionIdentifierDot } from '@/common/theme-settings';
 import { excludeNullish } from '@/common/utils';
@@ -288,6 +289,7 @@ function PledgeDetail({ pledge, planIdentifier }: Props) {
   const [isUpdatingCommitment, setIsUpdatingCommitment] = useState(false);
   const hydrated = useHydrated();
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const formFields = usePledgeFormFields();
   const accountsEnabled = usePledgeAccountsEnabled();
   const feedbackEnabled = usePledgeFeedbackEnabled();
@@ -416,7 +418,7 @@ function PledgeDetail({ pledge, planIdentifier }: Props) {
                 </StyledActionIdentifier>{' '}
                 {action.name}
                 <StyledViewActionLink href={action.viewUrl} target="_blank">
-                  {t('pledge-view-action')}
+                  {tAction('pledge-view-action')}
                   <Icon name="arrow-up-right-from-square" width="14px" height="14px" />
                 </StyledViewActionLink>
               </StyledRelatedActionCard>

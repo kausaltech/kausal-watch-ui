@@ -14,9 +14,10 @@
  * Forms come in mid-sentence case. A form that starts a sentence is upper-cased (first character
  * only, as in the backend's `content.terms`), so "{term}: {name}" gives "Strategy: Foo".
  *
- * The translator also still passes `context` (the plan's preset, e.g. `STRATEGY`) for the messages
- * that have hand-written `{context, select, ...}` variants; those go away as the messages are
- * rewritten to use the forms.
+ * For the task, indicator and organization concepts, the translator also still passes `context` (the
+ * plan's preset, e.g. `MILESTONE`), as their messages have hand-written `{context, select, ...}`
+ * variants; those go away as the messages are rewritten to use the forms. The messages about actions
+ * have been rewritten, and an action translator passes no `context`.
  *
  * Term forms must not be cached past a request: fetch them only in the server-rendered plan
  * context query, never in `PlansByHostname` or a client-side cache-first query.
@@ -32,7 +33,6 @@ import type { TranslationValues } from 'next-intl';
 import {
   PlanTermConcept,
   SiteGeneralContentActionTaskTerm,
-  SiteGeneralContentActionTerm,
   SiteGeneralContentIndicatorTerm,
 } from './__generated__/graphql';
 
@@ -41,9 +41,8 @@ export { PlanTermConcept };
 type NamedValue = { name: string; value: string };
 type TermFormsAndAttributes = { forms: readonly NamedValue[]; attributes: readonly NamedValue[] };
 
-/** A plan's presets (`generalContent.actionTerm` etc.), which select the legacy message variants. */
+/** A plan's presets (`generalContent.actionTaskTerm` etc.), which select the legacy message variants. */
 export type TermPresets = {
-  actionTerm?: string | null;
   actionTaskTerm?: string | null;
   indicatorTerm?: string | null;
   organizationTerm?: string | null;
@@ -173,17 +172,16 @@ function getTerm(source: TermSource, concept: PlanTermConcept): TermFormsAndAttr
 
 /**
  * The value of the legacy `context` argument, which selects a message's hand-written preset
- * variant (`{context, select, STRATEGY {...} other {...}}`).
+ * variant (`{context, select, MILESTONE {...} other {...}}`). Undefined for actions, whose messages
+ * have no such variants.
  */
 export function getLegacyTermContext(
   presets: TermPresets | null | undefined,
   concept: PlanTermConcept
 ) {
   switch (concept) {
-    case PlanTermConcept.Action: {
-      const preset = presets?.actionTerm;
-      return preset === SiteGeneralContentActionTerm.Action ? '' : (preset ?? '');
-    }
+    case PlanTermConcept.Action:
+      return undefined;
     case PlanTermConcept.ActionTask: {
       const preset = presets?.actionTaskTerm;
       return preset === SiteGeneralContentActionTaskTerm.Task ? '' : (preset ?? '');
@@ -197,7 +195,7 @@ export function getLegacyTermContext(
 
 /**
  * The ICU arguments for a plan's terms: every form of every concept, the forms of `concept` again
- * as `term`, `termPl`, ..., and the legacy `context`. Forms are given as placeholders; `fill`
+ * as `term`, `termPl`, ..., and the legacy `context` for the concepts that still have it. Forms are given as placeholders; `fill`
  * puts them into the formatted message.
  */
 export function getTermArguments(
@@ -225,7 +223,8 @@ export function getTermArguments(
       }
     }
   }
-  values.context = getLegacyTermContext(presets, concept);
+  const context = getLegacyTermContext(presets, concept);
+  if (context !== undefined) values.context = context;
   return { values, fill: placeholders.fill };
 }
 
@@ -241,9 +240,9 @@ export type TermTranslatorOptions = {
   /** The concept whose forms are `{term}`, `{termPl}`, ... Default: action. */
   concept?: PlanTermConcept;
   /**
-   * Whose presets select the legacy message variants, if not those of `source`: an action
-   * from a related plan shows its own plan's preset, but the current plan's forms (only the
-   * current plan's terms are fetched).
+   * Whose presets select the legacy message variants, if not those of `source`: the tasks of an
+   * action from a related plan show that plan's preset, but the current plan's forms (only the
+   * current plan's terms are fetched). No effect for the action concept.
    */
   presets?: TermPresets | null;
 };

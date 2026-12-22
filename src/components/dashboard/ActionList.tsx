@@ -222,7 +222,6 @@ const actionFragment = gql`
       }
       generalContent {
         id
-        actionTerm
         actionTaskTerm
         organizationTerm
       }
