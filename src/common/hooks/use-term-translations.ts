@@ -10,7 +10,8 @@ import { usePlan } from '@/context/plan';
  * (see `src/common/terms.ts`). `{term}`, `{termPl}`, ... are the forms of `concept`.
  *
  * `presets` selects the legacy `{context, select, ...}` message variants for another plan's
- * presets, e.g. those of the related plan an action belongs to.
+ * presets, e.g. those of the related plan an action belongs to. Messages about actions have no such
+ * variants, so it has no effect for the action concept.
  */
 export function useTermTranslations(
   concept: PlanTermConcept = PlanTermConcept.Action,

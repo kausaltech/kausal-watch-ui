@@ -5,7 +5,6 @@ import { type TypedDocumentNode, gql } from '@apollo/client';
 import type { PlanContextQuery, PlanContextQueryVariables } from '@/common/__generated__/graphql';
 import images from '@/common/images';
 import { PLAN_TERMS_FRAGMENT } from '@/fragments/plan-terms.fragment';
-
 import { getClient } from '../utils/apollo-rsc-client';
 
 export type ActionStatusSummary = NonNullable<
@@ -125,7 +124,6 @@ const GET_PLAN_CONTEXT: TypedDocumentNode<PlanContextQuery, PlanContextQueryVari
       creativeCommonsLicense
       ownerUrl
       ownerName
-      actionTerm
       actionTaskTerm
       indicatorTerm
       organizationTerm

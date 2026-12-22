@@ -1,22 +1,3 @@
 {
-    "action-merged": "Zusammengeführte Massnahmen",
-    "action-name-title": "Titel der Massnahme",
-    "action-next": "Nächste Massnahme",
-    "action-previous": "Vorherige Massnahme",
-    "action-status-merged": "Zusammengeführt mit Massnahme",
-    "action-what-effect-this-has": "Wie diese Massnahme zum Ergebnis beiträgt",
-    "actions-phases": "Massnahmen nach Phasen",
-    "actions-phases-help": "Anzahl der laufenden und abgeschlossenen Massnahmen",
-    "actions-status": "Massnahmen nach Status",
-    "actions-status-help": "Massnahmen, die wie geplant voranschreiten",
-    "actions-updated": "Aktive Massnahmen zuletzt aktualisiert",
-    "actions-updated-help-days": "Anteil der Massnahmen, die innerhalb von {count} Tagen aktualisiert wurden",
-    "actions-updated-help-months": "Anteil der Massnahmen, die innerhalb {count, plural, =1 {des letzten Monats} other {von # Monaten}} aktualisiert wurden",
-    "related-actions": "Verbundene Massnahmen",
-    "org-responsible-in-actions": "Verantwortlich für {actionCount} Massnahmen",
-    "inactive-actions": "Inaktive Massnahmen",
-    "action-timeline": "Frist",
-    "actions-continuous": "Kontinuierliche Massnahmen",
-    "actions-non-continuous": "Nicht kontinuierliche Massnahmen",
-    "filter-action-type": "Art der Massnahmen"
+    "action-timeline": "Frist"
 }

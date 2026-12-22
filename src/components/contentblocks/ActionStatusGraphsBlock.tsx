@@ -11,6 +11,7 @@ import type {
   ActionListForGraphsQueryVariables,
 } from '@/common/__generated__/graphql';
 import type { CommonContentBlockProps } from '@/common/blocks.types';
+import { useTermTranslations } from '@/common/hooks/use-term-translations';
 import ErrorMessage from '@/components/common/ErrorMessage';
 import { Col, Container, Row } from '@/components/common/layout/LayoutGrid';
 import type { ActionsStatusGraphsProps } from '@/components/dashboard/ActionStatusGraphs';
@@ -51,6 +52,7 @@ const ActionStatusGraphsBlock = (props: Props) => {
   const { id = '', categoryId, columnProps, withContainer = true, ...graphsProps } = props;
   const plan = usePlan();
   const t = useTranslations();
+  const tAction = useTermTranslations();
   const theme = useTheme();
 
   // add plan.feature.showActionUpdateStatus to backend
@@ -68,7 +70,7 @@ const ActionStatusGraphsBlock = (props: Props) => {
   if (loading || !data) return <ContentLoader message={t('loading')} />;
   const { planActions } = data;
   if (!planActions) {
-    return <ErrorMessage message={t('error-loading-data')} details={t('actions')} />;
+    return <ErrorMessage message={t('error-loading-data')} details={tAction('actions-plural')} />;
   }
 
   if (withContainer) {

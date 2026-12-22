@@ -7,7 +7,6 @@ import type {
 } from '@/common/__generated__/graphql';
 import images from '@/common/images';
 import { WORKFLOW_DEFAULT } from '@/constants/workflow';
-
 import {
   ATTRIBUTE_FRAGMENT,
   ATTRIBUTE_TYPE_FRAGMENT,
@@ -363,10 +362,6 @@ const GET_ACTION_DETAILS: TypedDocumentNode<ActionDetailsQuery, ActionDetailsQue
       }
       actionAttributeTypes {
         ...AttributesBlockAttributeType
-      }
-      generalContent {
-        id
-        actionTerm
       }
     }
   }

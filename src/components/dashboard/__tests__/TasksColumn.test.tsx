@@ -8,7 +8,6 @@ import {
 import type { TFunction } from '@/common/i18n';
 import PlanContext from '@/context/plan';
 import { render } from '@/tests/test-utils';
-
 import { COLUMN_CONFIG } from '../dashboard.constants';
 import type { ActionListAction } from '../dashboard.types';
 
@@ -28,7 +27,6 @@ const tablePlan = {
     },
   ],
   generalContent: {
-    actionTerm: 'ACTION',
     actionTaskTerm: 'TASK',
     organizationTerm: 'ORGANIZATION',
   },
@@ -41,7 +39,6 @@ const action = {
   plan: {
     id: '2',
     generalContent: {
-      actionTerm: 'ACTION',
       actionTaskTerm: 'MILESTONE',
       organizationTerm: 'ORGANIZATION',
     },

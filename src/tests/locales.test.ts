@@ -20,10 +20,26 @@ import { DEFAULT_LOCALE, LOCALE_FILES } from '@/config/i18n.fallbacks';
  *   passed to every message rendered with the term translator, so a translation of such a message
  *   may use them even where the English source does not, and select on a term attribute with
  *   keywords of its own. A message counts as one if its source depends on the plan's terms (uses
- *   a term argument or selects on the preset `context`); others are rendered with plain `t()`.
+ *   a term argument or selects on the preset `context`), or if it is listed in
+ *   `TERM_MESSAGES_WITHOUT_TERM_IN_SOURCE`; others are rendered with plain `t()`.
+ * - Messages about actions use the term forms, not variants for the presets (`STRATEGY`,
+ *   `CASE_STUDY`): the action term translator passes no `context`, so a select on it would fail.
  */
 
 const LOCALES_DIR = path.join(process.cwd(), 'locales');
+
+/**
+ * Messages rendered with the term translator whose English source does without the term, which
+ * other languages may name. Check that the call site uses `useTermTranslations()` or
+ * `createTermTranslator()` before adding one.
+ */
+const TERM_MESSAGES_WITHOUT_TERM_IN_SOURCE = new Set([
+  'action-name-title',
+  'action-next',
+  'action-previous',
+  'action-what-effect-this-has',
+  'pledge-view-action',
+]);
 
 type Messages = Record<string, string>;
 
@@ -230,6 +246,15 @@ describe('locale catalogs', () => {
     expect(Object.fromEntries(duplicates)).toEqual({});
   });
 
+  it.each(locales)('%s: no message has variants for the action presets', (locale) => {
+    const withVariants = LOCALE_FILES.flatMap((file) =>
+      Object.entries(readMessages(locale, file) ?? {})
+        .filter(([, message]) => /\b(STRATEGY|CASE_STUDY)\s*\{/.test(message))
+        .map(([key]) => `${file}.json "${key}"`)
+    );
+    expect(withVariants).toEqual([]);
+  });
+
   it.each(locales)('%s: arguments and select keywords match the English source', (locale) => {
     const problems: string[] = [];
     for (const file of LOCALE_FILES) {
@@ -245,9 +270,9 @@ describe('locale catalogs', () => {
         }
         if (!(key in source)) continue;
         const scannedSource = scanMessage(source[key]);
-        const usesTerms = [...scannedSource.args].some(
-          (arg) => arg === 'context' || TERM_ARGUMENT_RE.test(arg)
-        );
+        const usesTerms =
+          TERM_MESSAGES_WITHOUT_TERM_IN_SOURCE.has(key) ||
+          [...scannedSource.args].some((arg) => arg === 'context' || TERM_ARGUMENT_RE.test(arg));
         const isAllowedTermArg = (arg: string) => usesTerms && TERM_ARGUMENT_RE.test(arg);
         const unknownArgs = [...translated.args].filter(
           (arg) => !scannedSource.args.has(arg) && !isAllowedTermArg(arg)

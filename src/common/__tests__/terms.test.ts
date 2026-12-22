@@ -6,7 +6,7 @@ import { createTranslator } from 'next-intl';
 
 import {
   PlanTermConcept,
-  SiteGeneralContentActionTerm,
+  SiteGeneralContentActionTaskTerm,
   SiteGeneralContentIndicatorTerm,
 } from '@/common/__generated__/graphql';
 import {
@@ -38,7 +38,7 @@ const plan: TermSource = {
     term(PlanTermConcept.Organization, 'organization', 'organizations'),
   ],
   generalContent: {
-    actionTerm: SiteGeneralContentActionTerm.Strategy,
+    actionTaskTerm: SiteGeneralContentActionTaskTerm.Milestone,
     indicatorTerm: SiteGeneralContentIndicatorTerm.Indicator,
   },
 };
@@ -49,7 +49,7 @@ const messages: Record<string, string> = {
   middle: 'Show {termPl} of this plan',
   sentences: 'Done. {term} is late.\n{termPl} too',
   both: 'Show {actionTermPl} of the selected {organizationTerm}',
-  legacy: '{context, select, STRATEGY {Strategies} other {Actions}}',
+  legacy: '{context, select, MILESTONE {Milestones} other {Tasks}}',
   gender: '{termGender, select, f {Neue} other {Neuer}} {term}',
 };
 
@@ -168,11 +168,11 @@ describe('getTermArguments', () => {
     }
   });
 
-  it('gives the legacy context of the preset', () => {
-    expect(getTermArguments(plan, PlanTermConcept.Action).values.context).toBe('STRATEGY');
-    const actionPlan = { ...plan, generalContent: { actionTerm: 'ACTION' } };
-    expect(getTermArguments(actionPlan, PlanTermConcept.Action).values.context).toBe('');
-    expect(getTermArguments(plan, PlanTermConcept.ActionTask).values.context).toBe('');
+  it('gives the legacy context of the preset, except for actions', () => {
+    expect(getTermArguments(plan, PlanTermConcept.Action).values).not.toHaveProperty('context');
+    expect(getTermArguments(plan, PlanTermConcept.ActionTask).values.context).toBe('MILESTONE');
+    const taskPlan = { ...plan, generalContent: { actionTaskTerm: 'TASK' } };
+    expect(getTermArguments(taskPlan, PlanTermConcept.ActionTask).values.context).toBe('');
     expect(getTermArguments(plan, PlanTermConcept.Organization).values.context).toBe('');
   });
 });
@@ -200,11 +200,10 @@ describe('createTermTranslator', () => {
   });
 
   it('still selects the legacy preset variants', () => {
-    expect(tAction('legacy')).toBe('Strategies');
-    const relatedPlanPresets = { actionTerm: SiteGeneralContentActionTerm.Action };
-    expect(createTermTranslator(t, plan, { presets: relatedPlanPresets })('legacy')).toBe(
-      'Actions'
-    );
+    const concept = PlanTermConcept.ActionTask;
+    expect(createTermTranslator(t, plan, { concept })('legacy')).toBe('Milestones');
+    const presets = { actionTaskTerm: SiteGeneralContentActionTaskTerm.Task };
+    expect(createTermTranslator(t, plan, { concept, presets })('legacy')).toBe('Tasks');
   });
 
   it('lets the caller override arguments', () => {
