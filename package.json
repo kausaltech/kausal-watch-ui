@@ -16,7 +16,7 @@
     "@mui/material": "^9.6.0",
     "@mui/material-nextjs": "^9.6.0",
     "@n8tb1t/use-scroll-position": "^4.0.0",
-    "@next/bundle-analyzer": "16.5.1",
+    "@next/bundle-analyzer": "16.5.3",
     "@opentelemetry/api": "~1.10.0",
     "@opentelemetry/context-async-hooks": "^3.1.2",
     "@opentelemetry/instrumentation": "^0.302.0",
@@ -57,7 +57,7 @@
     "mapboxgl-legend": "^2.0.0",
     "motion": "^15.0.2",
     "nanoid": "^6.0.2",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "next-auth": "5.0.0-beta.32",
     "next-intl": "^4.17.1",
     "pino": "^10.4.0",
@@ -124,7 +124,7 @@
     "@graphql-codegen/typescript-operations": "^7.0.4",
     "@graphql-eslint/eslint-plugin": "^5.0.0",
     "@jest/globals": "^30.5.2",
-    "@next/eslint-plugin-next": "^16.5.1",
+    "@next/eslint-plugin-next": "^16.5.3",
     "@opentelemetry/core": "^3.1.2",
     "@schemastore/package": "^1.0.7",
     "@sentry/node-cpu-profiler": "^2.4.6",
@@ -156,7 +156,7 @@
     "ansi-styles": "^7.0.0",
     "chromatic": "^18.17.0",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.5.1",
+    "eslint-config-next": "16.5.3",
     "eslint-formatter-summary": "^2.0.2",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -189,12 +189,12 @@
     "url": "https://github.com/kausaltech/kausal-watch-ui"
   },
   "engines": {
-    "node": "26.15.0"
+    "node": "26.15.1"
   },
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "26.15.0",
+      "version": "26.15.1",
       "onFail": "warn"
     }
   },
