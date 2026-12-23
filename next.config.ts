@@ -20,6 +20,8 @@ const baseConfig = getNextConfig(__dirname);
 
 let nextConfig: NextConfig = {
   ...baseConfig,
+  // webpack resolves the package's .js imports to .ts
+  transpilePackages: ['@kausal/themes'],
   turbopack: {
     ...baseConfig.turbopack,
     resolveAlias: {
