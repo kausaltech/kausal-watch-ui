@@ -1,23 +1,28 @@
 import styled from '@emotion/styled';
 
+import type { Theme } from '@kausal/themes/types';
 import { useTranslations } from 'next-intl';
-import { readableColor } from 'polished';
 
 import { IndicatorLink } from '@/common/links';
 import Icon from '@/components/common/Icon';
 import { Col, Container, Row } from '@/components/common/layout/LayoutGrid';
 import IndicatorVisualisation from '@/components/indicators/IndicatorVisualisation';
+import { getReadableThemeTextColor, getSectionColors } from './colorUtils';
+
+// Older themes lack the indicatorGroup settings
+const getBackgroundColor = (theme: Theme) =>
+  getSectionColors(theme, 'indicatorGroup').background || theme.neutralLight;
 
 const IndicatorGraphSection = styled.div`
-  background-color: ${(props) => props.theme.neutralLight};
+  background-color: ${({ theme }) => getBackgroundColor(theme)};
   padding: ${(props) => props.theme.spaces.s300};
   /* --footer-clearance is set when the block ends the page */
   padding-bottom: max(${(props) => props.theme.spaces.s300}, var(--footer-clearance, 0px));
-  color: ${(props) =>
-    readableColor(
-      props.theme.neutralLight,
-      props.theme.themeColors.black,
-      props.theme.themeColors.white
+  color: ${({ theme }) =>
+    getReadableThemeTextColor(
+      getBackgroundColor(theme),
+      theme.themeColors.black,
+      theme.themeColors.white
     )};
 `;
 

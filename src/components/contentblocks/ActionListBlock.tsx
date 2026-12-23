@@ -23,7 +23,6 @@ import ErrorMessage from '@/components/common/ErrorMessage';
 import { Container } from '@/components/common/layout/LayoutGrid';
 import { usePlan } from '@/context/plan';
 import { useWorkflowSelector } from '@/context/workflow-selector';
-
 import { getReadableThemeTextColor } from './colorUtils';
 
 const GET_ACTION_LIST_FOR_BLOCK: TypedDocumentNode<
@@ -60,6 +59,15 @@ export const SectionHeader = styled.h2`
   ${(props) => props.theme.breakpoints.up('md')} {
     font-size: ${(props) => props.theme.fontSizeXl};
   }
+`;
+
+const ActionListHeader = styled(SectionHeader)`
+  color: ${({ theme }) =>
+    getReadableThemeTextColor(
+      theme.section.actionListBlock.background,
+      theme.headingsColor,
+      theme.themeColors.white
+    )};
 `;
 
 const ParentGroupHeading = styled.h3`
@@ -286,7 +294,7 @@ const ActionListBlock = (props: ActionListBlockProps) => {
       <Container>
         {/* Terrible hack to be able to hide header completely if it's set to '-' */}
         {displayHeader && displayHeader !== '-' ? (
-          <SectionHeader>{displayHeader}</SectionHeader>
+          <ActionListHeader>{displayHeader}</ActionListHeader>
         ) : null}
         {themeShowsActionColorLegend(theme) && (
           <ActionColorLegend

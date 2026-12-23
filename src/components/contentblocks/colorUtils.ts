@@ -17,7 +17,8 @@ export const getReadableThemeTextColor = (
   }
 };
 
-type SectionColorKey = 'actionHighlights' | 'indicatorHighlights' | 'categoryList';
+type SectionColorKey =
+  'actionHighlights' | 'indicatorHighlights' | 'categoryList' | 'cardList' | 'indicatorGroup';
 
 type SectionColors = {
   background?: string;
