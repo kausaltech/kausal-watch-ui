@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 
+import type { Theme } from '@kausal/themes/types';
 import { useTranslations } from 'next-intl';
-import { readableColor } from 'polished';
 
 import type { StreamFieldFragment } from '@/common/__generated__/graphql';
 import { SiteGeneralContentIndicatorTerm } from '@/common/__generated__/graphql';
@@ -14,25 +14,38 @@ import { Col, Container, Row } from '@/components/common/layout/LayoutGrid';
 import IndicatorHighlightCard from '@/components/indicators/IndicatorHighlightCard';
 import IndicatorVisualisation from '@/components/indicators/IndicatorVisualisation';
 import { usePlan } from '@/context/plan';
-
 import { SectionHeader } from './ActionListBlock';
+import { getReadableThemeTextColor, getSectionColors } from './colorUtils';
+
+// Older themes lack the indicatorGroup settings
+const getBackgroundColor = (theme: Theme) =>
+  getSectionColors(theme, 'indicatorGroup').background || theme.neutralLight;
 
 const IndicatorGraphSection = styled.div`
-  background-color: ${(props) => props.theme.neutralLight};
+  background-color: ${({ theme }) => getBackgroundColor(theme)};
   padding: ${(props) => props.theme.spaces.s300} 0;
   /* --footer-clearance is set when the block ends the page */
   padding-bottom: max(${(props) => props.theme.spaces.s300}, var(--footer-clearance, 0px));
-  color: ${(props) =>
-    readableColor(
-      props.theme.neutralLight,
-      props.theme.themeColors.black,
-      props.theme.themeColors.white
+  color: ${({ theme }) =>
+    getReadableThemeTextColor(
+      getBackgroundColor(theme),
+      theme.themeColors.black,
+      theme.themeColors.white
     )};
 
   h2 {
     text-align: center;
     margin-bottom: ${(props) => props.theme.spaces.s300};
   }
+`;
+
+const IndicatorGroupHeader = styled(SectionHeader)`
+  color: ${({ theme }) =>
+    getReadableThemeTextColor(
+      getBackgroundColor(theme),
+      theme.headingsColor,
+      theme.themeColors.white
+    )};
 `;
 
 const IndicatorContainer = styled.div`
@@ -140,7 +153,7 @@ export default function IndicatorGroupBlock(props: Props) {
         {displayHeader ? (
           <Row>
             <Col>
-              <SectionHeader>{displayHeader}</SectionHeader>{' '}
+              <IndicatorGroupHeader>{displayHeader}</IndicatorGroupHeader>{' '}
             </Col>
           </Row>
         ) : null}

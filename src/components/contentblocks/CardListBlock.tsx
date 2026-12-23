@@ -1,15 +1,31 @@
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 
-import { readableColor } from 'polished';
+import type { Theme } from '@kausal/themes/types';
 
 import type { StreamFieldFragment } from '@/common/__generated__/graphql';
 import { CARD_GRID_IMAGE_SIZES, getBgImageAlignment, getImageSrcSet } from '@/common/images';
 import Card from '@/components/common/Card';
 import { Col, Container, Row } from '@/components/common/layout/LayoutGrid';
+import { getReadableThemeTextColor, getSectionColors } from './colorUtils';
+
+// Older themes lack the cardList settings
+const getBackgroundColor = (theme: Theme) =>
+  getSectionColors(theme, 'cardList').background || theme.brandDark;
+
+const getCardBackgroundColor = (theme: Theme) =>
+  getSectionColors(theme, 'cardList').cardBackground || theme.brandDark;
+
+const getReadableColor = (theme: Theme, backgroundColor: string) =>
+  getReadableThemeTextColor(backgroundColor, theme.themeColors.black, theme.themeColors.white);
+
+const getColor = (theme: Theme) =>
+  getSectionColors(theme, 'cardList').color || getReadableColor(theme, getBackgroundColor(theme));
+
+const getCardColor = (theme: Theme) => getReadableColor(theme, getCardBackgroundColor(theme));
 
 const CardListSection = styled.div`
-  background-color: ${(props) => props.theme.brandDark};
+  background-color: ${({ theme }) => getBackgroundColor(theme)};
   padding: var(--block-padding-top) 0 var(--block-padding-bottom) 0;
 
   a.card-wrapper {
@@ -35,12 +51,7 @@ const CardListSection = styled.div`
 
 const SectionHeader = styled.h2`
   text-align: center;
-  color: ${(props) =>
-    readableColor(
-      props.theme.brandDark,
-      props.theme.themeColors.black,
-      props.theme.themeColors.white
-    )} !important;
+  color: ${({ theme }) => getColor(theme)} !important;
   margin-bottom: var(--block-header-margin-bottom);
 `;
 
@@ -48,12 +59,7 @@ const Content = styled.p`
   max-width: 720px;
   margin: 0 auto;
   text-align: center;
-  color: ${(props) =>
-    readableColor(
-      props.theme.brandDark,
-      props.theme.themeColors.black,
-      props.theme.themeColors.white
-    )};
+  color: ${({ theme }) => getColor(theme)};
   font-size: ${(props) => props.theme.fontSizeBase};
   line-height: ${(props) => props.theme.lineHeightMd};
   margin-bottom: ${(props) => props.theme.spaces.s300};
@@ -65,12 +71,7 @@ const Content = styled.p`
 `;
 
 const CardHeader = styled.h3`
-  color: ${(props) =>
-    readableColor(
-      props.theme.brandDark,
-      props.theme.themeColors.black,
-      props.theme.themeColors.white
-    )};
+  color: ${({ theme }) => getCardColor(theme)};
   font-size: ${(props) => props.theme.fontSizeMd};
   line-height: ${(props) => props.theme.lineHeightSm};
 `;
@@ -97,12 +98,8 @@ const CardListBlock = (props: CardListBlockProps) => {
                   imageSizes={CARD_GRID_IMAGE_SIZES}
                   imageAlign={getBgImageAlignment(card.image ?? null)}
                   altText={card.image?.altText}
-                  customBackgroundColor={theme.brandDark}
-                  customColor={readableColor(
-                    theme.brandDark,
-                    theme.themeColors.black,
-                    theme.themeColors.white
-                  )}
+                  customBackgroundColor={getCardBackgroundColor(theme)}
+                  customColor={getCardColor(theme)}
                   outline
                 >
                   <div>

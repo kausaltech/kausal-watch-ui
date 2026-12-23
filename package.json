@@ -12,7 +12,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/server": "^11.11.0",
     "@emotion/styled": "^11.14.1",
-    "@kausal/themes": "0.10.0",
+    "@kausal/themes": "0.10.1",
     "@mui/material": "^9.6.0",
     "@mui/material-nextjs": "^9.6.0",
     "@n8tb1t/use-scroll-position": "^4.0.0",
@@ -200,7 +200,7 @@
   },
   "packageManager": "pnpm@12.28.0",
   "optionalDependencies": {
-    "@kausal-private/themes-private": "0.7.0"
+    "@kausal-private/themes-private": "0.7.2"
   },
   "lint-staged": {
     "*.{tsx,ts,js,css,scss,md,json}": "prettier --write"
