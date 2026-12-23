@@ -210,8 +210,8 @@ importers:
         specifier: ^11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1)
       '@kausal/themes':
-        specifier: 0.10.0
-        version: 0.10.0
+        specifier: 0.10.1
+        version: 0.10.1
       '@mui/material':
         specifier: ^9.6.0
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -636,10 +636,6 @@ importers:
       webpack:
         specifier: ^5.113.0
         version: 5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))
-    optionalDependencies:
-      '@kausal-private/themes-private':
-        specifier: 0.7.0
-        version: 0.7.0
 
   kausal_common:
     dependencies:
@@ -657,7 +653,7 @@ importers:
         version: 6.0.3(lodash@4.18.1)(marked@4.3.0)(react-dom@19.3.1(react@19.3.1))(react-responsive-carousel@3.2.23)(react@19.3.1)(supports-color@8.1.1)
       '@kausal/themes':
         specifier: '*'
-        version: 0.10.0
+        version: 0.10.1
       '@mui/material':
         specifier: '>=7'
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2717,11 +2713,8 @@ packages:
   '@js-sdsl/ordered-map@4.4.2':
     resolution: {integrity: sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw==}
 
-  '@kausal-private/themes-private@0.7.0':
-    resolution: {integrity: sha512-zEKb3M/6Dv+IXsj3KVhVCwhO9KAb73q2XAzDTlRDHiT/UjEYjS0M28CQVG0la7KMMB6JgJmx4FJmT7VcsWlRjA==}
-
-  '@kausal/themes@0.10.0':
-    resolution: {integrity: sha512-SCbweTbwpK9NZAde6EoVu9KN6ET94gNwOuozPkh5c+MLYjln2AWsIKpvyGbuqlsTprvGugoP747W6PbA3kjqXg==}
+  '@kausal/themes@0.10.1':
+    resolution: {integrity: sha512-YOM6JytKi3p6EyWNxjk1quYa/jbeK4MePsdtkZ5MXDxTR//32IXiOtybog7OJsxMDuNzV7dPlIStpNBtRTwGIQ==}
 
   '@linaria/core@4.5.4':
     resolution: {integrity: sha512-vMs/5iU0stxjfbBCxobIgY+wSQx4G8ukNwrhjPVD+6bF9QrTwi5rl0mKaCMxaGMjnfsLRiiM3i+hnWLIEYLdSg==}
@@ -5861,7 +5854,7 @@ packages:
     engines: {node: '>= 0.4'}
 
   duplexer2@0.1.4:
-    resolution: {integrity: sha512-asLFVfWWtJ90ZyOUHMqk7/S2w2guQKxUI2itj3d92ADHhxUSbCMGi1f1cBcJ7xM1To+pE/Khbwo1yuNbMEPKeA==}
+    resolution: {integrity: sha1-ixLauHjA1p4+eJEFFmKjL8a93ME=}
 
   duplexer@0.1.2:
     resolution: {integrity: sha512-jtD6YG370ZCIi/9GTaJKQxWTZD045+4R4hTk/x1UyoqadyJ9x9CgSi1RlVDQF8U2sxLLSnFkCaMihqljHIWgMg==}
@@ -8513,7 +8506,7 @@ packages:
     engines: {node: '>=0.10.0'}
 
   setimmediate@1.0.5:
-    resolution: {integrity: sha512-MATJdZp8sLqDl/68LfQmbP8zKPLQNV6BIZoIgrscFDQ+RsvK/BxeDQOgyxKKoh0y/8h3BqVFnCqQ/gd+reiIXA==}
+    resolution: {integrity: sha1-KQy7Iy4waULX1+qbg3Mqt4VvgoU=}
 
   sharp@0.35.6:
     resolution: {integrity: sha512-6MTx2/BiKtKIqmYG49Rovjaw9pSk/CM8w4Dy6gMCPFKw+ZpK/icwIJQnEGlkIzCR+HS4arUBzxNM6sE9CgNyeA==}
@@ -11851,10 +11844,7 @@ snapshots:
 
   '@js-sdsl/ordered-map@4.4.2': {}
 
-  '@kausal-private/themes-private@0.7.0':
-    optional: true
-
-  '@kausal/themes@0.10.0': {}
+  '@kausal/themes@0.10.1': {}
 
   '@linaria/core@4.5.4(supports-color@8.1.1)':
     dependencies:
