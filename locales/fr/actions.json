@@ -43,7 +43,7 @@
     "actions-phases": "{termPl} par phase",
     "actions-phases-help": "{termPl} en cours ou à l’état terminé",
     "actions-status": "{termPl} par statut",
-    "actions-status-help": "{termPl} en cours ou à l’état terminé",
+    "actions-status-help": "{termPl} (total)",
     "actions-updated": "{termPl} en activité par date de mise à jour",
     "actions-updated-help-days": "{termPl} ayant fait l’objet d’une mise à jour au cours des {count} derniers jours",
     "actions-updated-help-months": "{termPl} ayant fait l’objet d’une mise à jour au cours {count, plural, =1 {du dernier mois} other {des # derniers mois}}",

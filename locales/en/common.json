@@ -230,7 +230,7 @@
     "filter-phase-help": "Show {termPl} in selected implementation phase",
     "filter-plan-help": "Show {termPl} in selected plan",
     "filter-primary-organization-help": "{context, select, DIVISION {Show {actionTermPl} of selected division} other {Show {actionTermPl} of selected municipality}}",
-    "filter-primary-responsible-party": "as the responsible party",
+    "filter-primary-responsible-party": "as the primary responsible party",
     "filter-schedule-help": "Show {termPl} spanning across selected schedule",
     "filter-status-help": "Show {termPl} with selected status",
     "additional-filters": "Additional filters",

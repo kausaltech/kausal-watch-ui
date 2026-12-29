@@ -38,7 +38,7 @@
     "actions-phases": "Δράσεις ανά φάσεις",
     "actions-phases-help": "Συνεχιζόμενες και ολοκληρωμένες δράσεις",
     "actions-status": "Ενέργειες ανά κατάσταση",
-    "actions-status-help": "Δράσεις που εξελίσσονται σύμφωνα με τον προγραμματισμό",
+    "actions-status-help": "{termPl} (σύνολο)",
     "actions-updated": "Ενεργές δράσεις τελευταία ενημέρωση",
     "actions-updated-help-days": "Ενέργειες που έχουν ενημερωθεί τις τελευταίες {count} ημέρες",
     "actions-updated-help-months": "Ενέργειες που έχουν ενημερωθεί κατά τους τελευταίους {count, plural, =1 {μήνα} other {# μήνες}}",

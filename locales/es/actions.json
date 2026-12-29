@@ -38,7 +38,7 @@
     "actions-phases": "Acciones por fases",
     "actions-phases-help": "Acciones en curso y finalizadas",
     "actions-status": "Acciones por estado",
-    "actions-status-help": "Acciones avanzando según lo planeado",
+    "actions-status-help": "{termPl} (total)",
     "actions-updated": "Acciones activas actualizadas por última vez",
     "actions-updated-help-days": "Acciones que se han actualizado en los últimos {count} días",
     "actions-updated-help-months": "Acciones que se han actualizado en {count, plural, =1 {el último mes} other {los últimos # meses}}",
