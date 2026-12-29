@@ -44,7 +44,7 @@
     "actions-phases": "{termPl} by phase",
     "actions-phases-help": "Ongoing and completed {termPl}",
     "actions-status": "{termPl} by status",
-    "actions-status-help": "Ongoing and completed {termPl}",
+    "actions-status-help": "All {termPl}",
     "actions-updated": "Active {termPl} by last update",
     "actions-updated-help-days": "{termPl} that have been updated within the last {count} days",
     "actions-updated-help-months": "{termPl} that have been updated within the last {count, plural, =1 {month} other {# months}}",

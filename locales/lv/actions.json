@@ -16,7 +16,7 @@
     "action-merged": "Apvienošana: {termPl}",
     "action-name-title": "Nosaukums",
     "actions-phases": "Rīcības pa posmiem",
-    "actions-status-help": "Rīcības, kas notiek atbilstoši plānam",
+    "actions-status-help": "{termPl} (kopā)",
     "action-what-effect-this-has": "Ieguldījums rezultātā",
     "other": "Cits",
     "emission-scopes": "Emisijas tvērums",
